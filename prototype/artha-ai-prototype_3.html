@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ArthaAI — Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   ARTHA AI — DESIGN TOKENS
+   ============================================================ */
+:root{
+  --ink:#0E1210;
+  --surface:#171D19;
+  --surface-2:#1F2621;
+  --surface-3:#262F28;
+  --border:#2B342E;
+  --border-soft:#212823;
+  --lime:#C9E436;
+  --lime-dim:#9AB02A;
+  --lime-soft:rgba(201,228,54,0.12);
+  --lime-soft-2:rgba(201,228,54,0.22);
+  --lime-ink:#16210A;
+  --text:#F2F6EC;
+  --text-dim:#97A392;
+  --text-faint:#5B655B;
+  --coral:#FF7A68;
+  --coral-soft:rgba(255,122,104,0.12);
+  --coral-text:#FFA99C;
+  --radius-lg:28px;
+  --radius-md:18px;
+  --radius-sm:12px;
+  --radius-xs:8px;
+  --font-display:'Sora',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --shadow-card:0 1px 0 rgba(255,255,255,0.02) inset, 0 6px 20px rgba(0,0,0,0.25);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(201,228,54,0.07), transparent 45%),
+    radial-gradient(circle at 85% 100%, rgba(201,228,54,0.05), transparent 40%),
+    #050705;
+  font-family:var(--font-body);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:28px 16px 48px;
+}
+body[dir="rtl"]{direction:rtl;}
+::selection{background:var(--lime);color:var(--lime-ink);}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visible,.tab:focus-visible{
+  outline:2px solid var(--lime);outline-offset:2px;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+}
+
+/* ============================================================
+   BUILD RIBBON
+   ============================================================ */
+.build-context{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;
+  color:var(--text-faint);background:rgba(20,24,21,0.7);
+  border:1px solid var(--border-soft);padding:6px 12px;border-radius:100px;
+  z-index:500;backdrop-filter:blur(6px);
+  text-transform:uppercase;
+}
+.build-context b{color:var(--lime-dim);font-weight:600;}
+
+/* ============================================================
+   PHONE FRAME
+   ============================================================ */
+.device-wrap{
+  position:relative;
+  padding-top:34px;
+}
+.phone-frame{
+  width:392px;
+  max-width:92vw;
+  height:832px;
+  max-height:88vh;
+  background:#050705;
+  border-radius:52px;
+  border:10px solid #14181580;
+  box-shadow:0 40px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03) inset;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:26px;background:#050705;border-radius:0 0 18px 18px;
+  z-index:60;display:flex;align-items:center;justify-content:center;
+}
+.notch::after{content:"";width:46px;height:6px;border-radius:4px;background:#171b17;}
+
+.status-bar{
+  flex-shrink:0;
+  height:46px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px 0 24px;
+  font-family:var(--font-mono);font-size:12px;color:var(--text);
+  background:var(--ink);
+  position:relative;z-index:40;
+}
+.status-icons{display:flex;align-items:center;gap:5px;}
+.status-icons svg{display:block;}
+
+.screen-area{
+  flex:1;
+  min-height:0;
+  position:relative;
+  background:var(--ink);
+}
+.screen{
+  position:absolute;inset:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  display:none;
+  flex-direction:column;
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none;}
+.screen.active{display:flex;}
+.screen-pad{padding:22px 22px 28px;flex:1;display:flex;flex-direction:column;}
+.screen-pad-tight{padding:18px 20px 24px;flex:1;display:flex;flex-direction:column;}
+
+/* ============================================================
+   TYPE
+   ============================================================ */
+.eyebrow{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--lime-dim);margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:"";width:14px;height:1px;background:var(--lime-dim);}
+h1.screen-title{font-family:var(--font-display);font-weight:800;font-size:24px;color:var(--text);line-height:1.15;letter-spacing:-0.01em;}
+h2.section-title{font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--text);margin-bottom:12px;letter-spacing:-0.005em;}
+p.lede{font-family:var(--font-body);font-size:14px;color:var(--text-dim);line-height:1.5;margin-top:8px;}
+.micro{font-size:11px;color:var(--text-faint);line-height:1.4;}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:100px;
+  font-family:var(--font-body);font-weight:600;font-size:15px;
+  padding:15px 22px;min-height:52px;
+  transition:transform 0.12s ease, opacity 0.12s ease;
+  width:100%;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--lime);color:var(--lime-ink);}
+.btn-primary:hover{background:#d4ee52;}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--surface-3);}
+.btn-ghost{background:transparent;color:var(--text-dim);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--text-dim);}
+.btn-sm{padding:10px 16px;min-height:38px;font-size:13px;width:auto;}
+.btn:disabled{opacity:0.4;pointer-events:none;}
+.btn-row{display:flex;gap:10px;}
+.btn-row .btn{flex:1;}
+.link-btn{
+  background:none;border:none;color:var(--lime-dim);font-weight:600;font-size:13px;
+  text-decoration:underline;text-underline-offset:3px;padding:6px 2px;
+}
+
+/* ============================================================
+   CARDS / TILES
+   ============================================================ */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:16px;box-shadow:var(--shadow-card);
+}
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tile{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;
+  transition:border-color 0.15s ease, transform 0.12s ease;
+  min-height:104px;
+}
+.tile:active{transform:scale(0.97);}
+.tile:hover{border-color:var(--lime-dim);}
+.tile-icon{font-size:20px;line-height:1;}
+.tile-label{font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--text);}
+.tile-sub{font-size:11px;color:var(--text-dim);line-height:1.35;}
+
+.feature-card{
+  background:linear-gradient(155deg, var(--lime-soft), transparent 60%), var(--surface);
+  border:1px solid var(--lime-soft-2);border-radius:var(--radius-md);
+  padding:18px;display:flex;align-items:center;gap:14px;
+}
+.feature-card .fc-icon{
+  width:46px;height:46px;border-radius:14px;background:var(--lime);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.feature-card .fc-title{font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--text);}
+.feature-card .fc-sub{font-size:12px;color:var(--text-dim);margin-top:2px;}
+.fc-arrow{margin-left:auto;color:var(--lime);font-size:18px;flex-shrink:0;}
+
+/* ============================================================
+   FORMS
+   ============================================================ */
+.field{margin-bottom:14px;}
+.field-label{font-size:12px;font-weight:600;color:var(--text-dim);margin-bottom:7px;display:block;}
+.field-input{
+  width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px 15px;color:var(--text);font-size:15px;
+}
+.field-input:focus{border-color:var(--lime-dim);}
+.field-input::placeholder{color:var(--text-faint);}
+select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2397A392' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;}
+.pill-group{display:flex;gap:8px;flex-wrap:wrap;}
+.pill-option{
+  flex:1;text-align:center;padding:12px 10px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--surface-2);font-size:13px;font-weight:600;color:var(--text-dim);
+  min-width:88px;
+}
+.pill-option.selected{border-color:var(--lime);background:var(--lime-soft);color:var(--lime);}
+
+/* ============================================================
+   LANGUAGE GRID (S1)
+   ============================================================ */
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+.lang-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px 12px;display:flex;flex-direction:column;gap:2px;
+}
+.lang-card.selected{border-color:var(--lime);background:var(--lime-soft);}
+.lang-native{font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text);}
+.lang-english{font-size:10px;color:var(--text-faint);}
+
+/* ============================================================
+   TRUST / WELCOME (S2)
+   ============================================================ */
+.trust-badge{
+  display:inline-flex;align-items:center;gap:7px;background:var(--lime-soft);
+  border:1px solid var(--lime-soft-2);color:var(--lime);border-radius:100px;
+  padding:7px 14px;font-size:12px;font-weight:700;width:fit-content;
+}
+.hero-visual{
+  height:150px;border-radius:var(--radius-md);margin:18px 0;
+  background:radial-gradient(circle at 30% 20%, rgba(201,228,54,0.25), transparent 60%), var(--surface);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:52px;
+  position:relative;overflow:hidden;
+}
+.trust-list{display:flex;flex-direction:column;gap:10px;margin:16px 0 6px;}
+.trust-row{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text-dim);}
+.trust-row .dot{width:20px;height:20px;border-radius:50%;background:var(--lime-soft);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:1px;}
+
+/* ============================================================
+   OTP (S4)
+   ============================================================ */
+.otp-row{display:flex;gap:10px;justify-content:center;margin:22px 0;}
+.otp-box{
+  width:54px;height:60px;border-radius:var(--radius-sm);background:var(--surface-2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:24px;font-weight:600;color:var(--text);
+}
+.otp-box.filled{border-color:var(--lime);}
+.otp-hidden-input{position:absolute;opacity:0;pointer-events:none;}
+
+/* ============================================================
+   MIC BUTTON (shared)
+   ============================================================ */
+.mic-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--surface-2);border:1px dashed var(--border);border-radius:var(--radius-sm);
+  padding:14px;color:var(--text-dim);font-size:13px;font-weight:600;
+}
+.mic-btn.listening{border-color:var(--lime);color:var(--lime);background:var(--lime-soft);animation:pulse-bg 1.4s ease-in-out infinite;}
+.mic-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);}
+.mic-btn.listening .mic-dot{background:var(--lime);animation:pulse-dot 1s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(1.3);}}
+@keyframes pulse-bg{0%,100%{box-shadow:0 0 0 0 rgba(201,228,54,0.25);}50%{box-shadow:0 0 0 8px rgba(201,228,54,0);}}
+
+/* ============================================================
+   HOME (S5)
+   ============================================================ */
+.home-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.home-greeting{font-family:var(--font-display);font-weight:800;font-size:21px;}
+.avatar-chip{
+  width:38px;height:38px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--lime);
+}
+.guest-banner{
+  display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:11px 12px;margin-bottom:16px;
+}
+.guest-banner p{font-size:12px;color:var(--text-dim);flex:1;line-height:1.35;}
+.guest-banner button{flex-shrink:0;}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+.bottom-nav{
+  flex-shrink:0;display:flex;background:var(--ink);border-top:1px solid var(--border-soft);
+  padding:10px 8px calc(14px + env(safe-area-inset-bottom,0px));position:relative;z-index:40;
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;
+  color:var(--text-faint);font-size:10px;font-weight:600;padding:4px;border-radius:12px;
+}
+.tab .tab-icon{font-size:19px;opacity:0.7;transition:opacity 0.15s ease, transform 0.15s ease;}
+.tab.active{color:var(--lime);}
+.tab.active .tab-icon{opacity:1;transform:translateY(-1px);}
+
+/* ============================================================
+   VOICE FAB + SHEET (S6)
+   ============================================================ */
+.voice-fab{
+  position:absolute;right:18px;bottom:88px;z-index:50;
+  width:58px;height:58px;border-radius:50%;background:var(--lime);border:none;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  box-shadow:0 8px 24px rgba(201,228,54,0.35);
+  transition:transform 0.15s ease;
+}
+.voice-fab:active{transform:scale(0.92);}
+.voice-fab::after{
+  content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(201,228,54,0.4);
+  animation:fab-ring 2.4s ease-out infinite;
+}
+@keyframes fab-ring{0%{transform:scale(0.85);opacity:0.8;}100%{transform:scale(1.35);opacity:0;}}
+
+.voice-sheet{
+  position:absolute;inset:0;z-index:80;background:rgba(5,7,5,0.6);
+  display:none;flex-direction:column;justify-content:flex-end;
+}
+.voice-sheet.open{display:flex;}
+.voice-sheet-inner{
+  background:var(--ink);border-radius:26px 26px 0 0;border:1px solid var(--border-soft);border-bottom:none;
+  max-height:88%;display:flex;flex-direction:column;
+  animation:sheet-up 0.22s ease-out;
+}
+@keyframes sheet-up{from{transform:translateY(24px);opacity:0.4;}to{transform:translateY(0);opacity:1;}}
+.sheet-handle{width:36px;height:4px;border-radius:4px;background:var(--border);margin:10px auto 4px;flex-shrink:0;}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 12px;border-bottom:1px solid var(--border-soft);flex-shrink:0;}
+.sheet-header .st{font-family:var(--font-display);font-weight:700;font-size:15px;}
+.sheet-header .ss{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.sheet-close{background:var(--surface-2);border:none;color:var(--text-dim);width:30px;height:30px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.chat-scroll{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-height:200px;}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 14px;flex-shrink:0;}
+.chip{
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);
+  border-radius:100px;padding:8px 13px;font-size:11.5px;font-weight:500;text-align:left;
+}
+.bubble{max-width:82%;padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;}
+.bubble-user{align-self:flex-end;background:var(--lime);color:var(--lime-ink);border-radius:16px 16px 4px 16px;font-weight:500;}
+.bubble-ai{align-self:flex-start;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:16px 16px 16px 4px;}
+.bubble-ai.thinking{color:var(--text-dim);font-style:italic;display:flex;align-items:center;gap:8px;}
+.bubble-ai .speak-again{display:flex;align-items:center;gap:5px;margin-top:8px;background:none;border:none;color:var(--lime-dim);font-size:11px;font-weight:600;padding:0;}
+.typing-dots{display:flex;gap:3px;}
+.typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--text-dim);animation:tdot 1.1s ease-in-out infinite;}
+.typing-dots span:nth-child(2){animation-delay:0.15s;}
+.typing-dots span:nth-child(3){animation-delay:0.3s;}
+@keyframes tdot{0%,60%,100%{opacity:0.3;transform:translateY(0);}30%{opacity:1;transform:translateY(-2px);}}
+
+.sheet-input-row{display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border-soft);flex-shrink:0;}
+.sheet-text-input{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:100px;padding:12px 16px;color:var(--text);font-size:13.5px;}
+.sheet-mic{width:44px;height:44px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);font-size:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.sheet-mic.listening{background:var(--lime);color:var(--lime-ink);border-color:var(--lime);}
+.sheet-send{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--lime-ink);border:none;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+
+/* ============================================================
+   REMITTANCE (S7)
+   ============================================================ */
+.amount-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px;text-align:center;margin-bottom:16px;}
+.amount-display{font-family:var(--font-mono);font-weight:600;font-size:34px;color:var(--text);display:flex;align-items:baseline;justify-content:center;gap:2px;}
+.amount-display .rupee{font-size:22px;color:var(--lime);}
+.amount-slider{width:100%;margin-top:14px;accent-color:var(--lime);}
+.amount-quick{display:flex;gap:8px;margin-top:12px;justify-content:center;}
+.quick-amt{background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);border-radius:100px;padding:6px 13px;font-size:12px;font-weight:600;}
+.quick-amt.active{background:var(--lime-soft);border-color:var(--lime);color:var(--lime);}
+
+.route-card{
+  display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;
+}
+.route-card.best{border-color:var(--lime);background:linear-gradient(120deg, var(--lime-soft), transparent 70%);}
+.route-icon{width:38px;height:38px;border-radius:11px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.route-card.best .route-icon{background:var(--lime);}
+.route-name{font-weight:700;font-size:13.5px;}
+.route-time{font-size:11px;color:var(--text-faint);margin-top:1px;}
+.route-fee{margin-left:auto;text-align:right;flex-shrink:0;}
+.route-fee-amt{font-family:var(--font-mono);font-weight:600;font-size:14px;}
+.route-fee.free .route-fee-amt{color:var(--lime);}
+.route-badge{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;background:var(--lime);color:var(--lime-ink);padding:2px 7px;border-radius:100px;margin-bottom:4px;display:inline-block;}
+
+.savings-banner{
+  background:var(--lime);color:var(--lime-ink);border-radius:var(--radius-md);padding:16px;
+  display:flex;align-items:center;gap:12px;margin-top:6px;
+}
+.savings-banner .sv-num{font-family:var(--font-mono);font-weight:800;font-size:22px;}
+.savings-banner .sv-icon{font-size:26px;}
+
+/* ============================================================
+   SCHEMES (S8)
+   ============================================================ */
+.scheme-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:15px;margin-bottom:10px;}
+.scheme-top{display:flex;align-items:flex-start;gap:10px;}
+.scheme-icon{font-size:20px;flex-shrink:0;}
+.scheme-name{font-family:var(--font-display);font-weight:700;font-size:14px;}
+.scheme-match{margin-left:auto;flex-shrink:0;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;background:var(--lime-soft);color:var(--lime);padding:3px 8px;border-radius:100px;white-space:nowrap;}
+.scheme-desc{font-size:12px;color:var(--text-dim);line-height:1.5;margin-top:6px;}
+.gap-note{
+  display:flex;gap:8px;align-items:flex-start;background:var(--coral-soft);border:1px solid rgba(255,122,104,0.25);
+  color:var(--coral-text);border-radius:var(--radius-sm);padding:11px 12px;font-size:11.5px;line-height:1.4;margin-top:4px;
+}
+
+/* ============================================================
+   WAGE TRACKER (S9)
+   ============================================================ */
+.wage-summary{display:flex;gap:10px;margin-bottom:18px;}
+.wage-stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px;}
+.wage-stat-label{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.04em;}
+.wage-stat-val{font-family:var(--font-mono);font-weight:600;font-size:19px;color:var(--text);margin-top:4px;}
+.wage-chart{display:flex;align-items:flex-end;gap:8px;height:120px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 14px 10px;margin-bottom:16px;}
+.wage-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;}
+.wage-bar{width:100%;max-width:22px;background:var(--surface-3);border-radius:5px 5px 0 0;transition:height 0.4s ease;}
+.wage-bar.today{background:var(--lime);}
+.wage-bar-day{font-size:9px;color:var(--text-faint);}
+.wage-add-row{display:flex;gap:8px;}
+.wage-add-row .field-input{flex:1;}
+
+/* ============================================================
+   LEARN (S10)
+   ============================================================ */
+.learn-module{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:10px;overflow:hidden;}
+.learn-module-head{display:flex;align-items:center;gap:12px;padding:14px 15px;}
+.learn-check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;}
+.learn-module.done .learn-check{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);}
+.learn-module-title{font-weight:700;font-size:13.5px;flex:1;}
+.learn-chevron{color:var(--text-faint);font-size:12px;transition:transform 0.15s ease;flex-shrink:0;}
+.learn-module.expanded .learn-chevron{transform:rotate(90deg);}
+.learn-module-body{max-height:0;overflow:hidden;transition:max-height 0.25s ease;}
+.learn-module.expanded .learn-module-body{max-height:220px;}
+.learn-module-body-inner{padding:0 15px 15px;font-size:12.5px;color:var(--text-dim);line-height:1.55;}
+.learn-listen-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--surface-2);border:1px solid var(--border);color:var(--lime-dim);font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:100px;}
+
+/* ============================================================
+   PROFILE (S11)
+   ============================================================ */
+.profile-header{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 20px;}
+.profile-avatar{width:68px;height:68px;border-radius:50%;background:var(--lime-soft);border:1px solid var(--lime-soft-2);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--lime);margin-bottom:10px;}
+.profile-name{font-family:var(--font-display);font-weight:800;font-size:18px;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text-dim);background:var(--surface-2);border:1px solid var(--border);padding:5px 11px;border-radius:100px;margin-top:8px;}
+.status-pill.signed .dotp{background:var(--lime);}
+.dotp{width:6px;height:6px;border-radius:50%;background:var(--text-faint);}
+.profile-row{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--border-soft);}
+.profile-row:last-child{border-bottom:none;}
+.profile-row-label{font-size:13px;color:var(--text-dim);}
+.profile-row-val{font-size:13px;font-weight:600;color:var(--text);}
+.profile-row.link{color:var(--lime-dim);}
+
+/* ============================================================
+   SHARED: MODAL / TOAST
+   ============================================================ */
+.modal-overlay{position:absolute;inset:0;background:rgba(5,7,5,0.68);z-index:90;display:none;align-items:center;justify-content:center;padding:26px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:26px 22px;text-align:center;width:100%;animation:pop-in 0.2s ease-out;}
+@keyframes pop-in{from{transform:scale(0.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-icon{width:56px;height:56px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
+.modal-title{font-family:var(--font-display);font-weight:800;font-size:18px;margin-bottom:6px;}
+.modal-text{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:18px;}
+
+.toast{
+  position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+  background:var(--surface-3);border:1px solid var(--border);color:var(--text);
+  padding:11px 18px;border-radius:100px;font-size:12.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:95;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* utility */
+.hidden{display:none !important;}
+.flex-1{flex:1;}
+.mt-auto{margin-top:auto;}
+.center-col{display:flex;flex-direction:column;align-items:center;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="build-context">Draft v2 · <b>Interactive Prototype</b> · Screens S1–S11</div>
+
+<div class="device-wrap">
+<div class="phone-frame" id="phoneFrame">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span id="statusClock">9:41</span>
+    <span class="status-icons">
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="6" width="3" height="5" rx="0.5" fill="currentColor"/><rect x="4.5" y="4" width="3" height="7" rx="0.5" fill="currentColor"/><rect x="9" y="1.5" width="3" height="9.5" rx="0.5" fill="currentColor"/><rect x="13.5" y="0" width="2" height="11" rx="0.5" fill="currentColor" opacity="0.4"/></svg>
+      <svg width="16" height="11" viewBox="0 0 24 16" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.5" width="14" height="7" rx="1.2" fill="currentColor"/><rect x="21.5" y="4" width="1.6" height="4" rx="0.8" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <div class="screen-area" id="screenArea">
+
+    <!-- S1 — LANGUAGE SELECT -->
+    <section class="screen active" id="screen-language" data-screen="language">
+      <div class="screen-pad">
+        <div class="eyebrow">STEP 1 OF 4</div>
+        <h1 class="screen-title">Choose your language</h1>
+        <p class="lede">भाषा चुनें · ভাষা বেছে নিন · மொழியைத் தேர்வுசெய்யவும்</p>
+        <div class="lang-grid" id="langGrid"></div>
+        <div class="flex-1"></div>
+        <button class="btn btn-primary" id="btnLangContinue" disabled data-i18n="btn_continue">Continue</button>
+      </div>
+    </section>
+
+    <!-- S2 — WELCOME + TRUST -->
+    <section class="screen" id="screen-welcome" data-screen="welcome">
+      <div class="screen-pad">
+        <div class="eyebrow" data-i18n="step_label_2">STEP 2 OF 4</div>
+        <div class="trust-badge">🛡️&nbsp;<span data-i18n="welcome_trust_badge">100% Safe &amp; Free</span></div>
+        <h1 class="screen-title" style="margin-top:14px" data-i18n="welcome_headline">Your money. Your language. Your control.</h1>
+        <p class="lede" data-i18n="welcome_subtext">No bank visits, no paperwork stress — just ask, and ArthaAI explains everything in words you understand.</p>
+
+        <div class="hero-visual">🎙️</div>
+
+        <div class="trust-list">
+          <div class="trust-row"><div class="dot">✓</div><span data-i18n="welcome_point_1">Free to use, no hidden charges ever</span></div>
+          <div class="trust-row"><div class="dot">✓</div><span data-i18n="welcome_point_2">No bank account needed to start exploring</span></div>
+          <div class="trust-row"><div class="dot">✓</div><span data-i18n="welcome_point_3">Your data stays private, we never sell it</span></div>
+        </div>
+
+        <div class="flex-1"></div>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn btn-primary" id="btnGetStarted" data-i18n="btn_get_started">Get Started</button>
+        </div>
+        <button class="btn btn-ghost" id="btnExploreGuest" data-i18n="btn_explore_guest">Explore as Guest</button>
+      </div>
+    </section>
+
+    <!-- S3 — SIGN UP -->
+    <section class="screen" id="screen-signup" data-screen="signup">
+      <div class="screen-pad">
+        <div class="eyebrow" data-i18n="step_label_3">STEP 3 OF 4</div>
+        <h1 class="screen-title" data-i18n="signup_title">Create your account</h1>
+
+        <div class="field">
+          <label class="field-label" data-i18n="label_name">Full name</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="field-input" id="inputName" data-i18n-placeholder="placeholder_name" placeholder="e.g. Dhiru Kumar" style="flex:1;"/>
+            <button class="mic-btn field-mic-btn" id="btnMicName" type="button" title="Say your name" style="width:44px;height:44px;min-width:44px;padding:0;flex-shrink:0;">
+              <span class="mic-dot" id="micDotName"></span>
+            </button>
+          </div>
+          <div class="field-voice-hint" id="hintName" style="font-size:11px;margin-top:4px;color:var(--lime-dim);display:none;">🎤 Say your full name…</div>
+          <div class="field-voice-error" id="errorName" style="font-size:11px;margin-top:4px;color:var(--coral-text);display:none;"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" data-i18n="label_phone">Mobile number</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="field-input" id="inputPhone" type="tel" inputmode="numeric" maxlength="10" data-i18n-placeholder="placeholder_phone" placeholder="10-digit number" style="flex:1;"/>
+            <button class="mic-btn field-mic-btn" id="btnMicPhone" type="button" title="Say your mobile number" style="width:44px;height:44px;min-width:44px;padding:0;flex-shrink:0;">
+              <span class="mic-dot" id="micDotPhone"></span>
+            </button>
+          </div>
+          <div class="field-voice-hint" id="hintPhone" style="font-size:11px;margin-top:4px;color:var(--lime-dim);display:none;">🎤 Say your 10-digit mobile number…</div>
+          <div class="field-voice-error" id="errorPhone" style="font-size:11px;margin-top:4px;color:var(--coral-text);display:none;"></div>
+        </div>
+        <div class="field">
+          <label class="field-label"><span data-i18n="label_gender">Gender</span> <span class="micro" data-i18n="label_gender_hint">(sets your AI voice)</span></label>
+          <div class="pill-group" id="genderGroup"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" data-i18n="label_occupation">Occupation</label>
+          <select class="field-input" id="selectOccupation"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" data-i18n="label_home_state">Home state</label>
+          <select class="field-input" id="selectHomeState"></select>
+        </div>
+
+        <div class="flex-1"></div>
+        <button class="btn btn-primary" id="btnSignupSubmit" data-i18n="btn_signup_submit">Sign Up</button>
+      </div>
+    </section>
+
+    <!-- S4 — OTP VERIFY -->
+    <section class="screen" id="screen-otp" data-screen="otp">
+      <div class="screen-pad center-col">
+        <div class="eyebrow" data-i18n="step_label_4">STEP 4 OF 4</div>
+        <h1 class="screen-title" data-i18n="otp_title">Verify your number</h1>
+        <p class="lede" data-i18n="otp_sub">Enter the 4-digit code sent to your phone</p>
+        <p class="micro" style="margin-top:6px;color:var(--lime-dim)" data-i18n="otp_demo_hint">Demo mode — any 4 digits will work</p>
+
+        <div class="otp-row" id="otpRow">
+          <div class="otp-box" data-i="0"></div>
+          <div class="otp-box" data-i="1"></div>
+          <div class="otp-box" data-i="2"></div>
+          <div class="otp-box" data-i="3"></div>
+        </div>
+        <input class="otp-hidden-input" id="otpHiddenInput" inputmode="numeric" maxlength="4"/>
+
+        <button class="mic-btn" id="btnSayOtp" style="max-width:280px">
+          <span class="mic-dot" id="otpMicDot"></span>
+          <span data-i18n="btn_say_otp" id="otpMicLabel">Say the code</span>
+        </button>
+
+        <div class="flex-1"></div>
+        <button class="btn btn-primary" id="btnVerifyOtp" style="max-width:280px" data-i18n="btn_verify">Verify</button>
+        <button class="link-btn" id="btnResendOtp" data-i18n="btn_resend">Resend code</button>
+      </div>
+    </section>
+
+    <!-- S5 — HOME DASHBOARD -->
+    <section class="screen" id="screen-home" data-screen="home">
+      <div class="screen-pad-tight">
+        <div class="home-header">
+          <div>
+            <div class="home-greeting" id="homeGreeting">Welcome</div>
+            <div class="micro" id="homeSubGreeting"></div>
+          </div>
+          <div class="avatar-chip" id="homeAvatar">?</div>
+        </div>
+
+        <div class="guest-banner hidden" id="guestBanner">
+          <span style="font-size:16px">👋</span>
+          <p data-i18n="guest_banner_text">You're exploring as a guest — sign up to save your progress</p>
+          <button class="btn btn-primary btn-sm" id="btnGuestSignup" data-i18n="guest_banner_cta">Sign Up</button>
+        </div>
+
+        <button class="feature-card" id="btnHomeAskAI" style="width:100%;margin-bottom:16px;text-align:left;">
+          <div class="fc-icon">🎙️</div>
+          <div>
+            <div class="fc-title" data-i18n="tile_ask_ai">Ask ArthaAI</div>
+            <div class="fc-sub" data-i18n="tile_ask_ai_sub">Voice or text, instant answers</div>
+          </div>
+          <div class="fc-arrow">→</div>
+        </button>
+
+        <h2 class="section-title" data-i18n="home_tools_label">Money tools</h2>
+        <div class="tile-grid" id="homeTileGrid"></div>
+      </div>
+    </section>
+
+    <!-- S-TOOLS HUB -->
+    <section class="screen" id="screen-tools" data-screen="tools">
+      <div class="screen-pad-tight">
+        <h1 class="screen-title" style="margin-bottom:16px" data-i18n="nav_tools">Tools</h1>
+        <div class="tile-grid" id="toolsTileGrid"></div>
+      </div>
+    </section>
+
+    <!-- S7 — REMITTANCE TOOL -->
+    <section class="screen" id="screen-remittance" data-screen="remittance">
+      <div class="screen-pad-tight">
+        <div class="eyebrow" data-i18n="tools_label">TOOLS</div>
+        <h1 class="screen-title" style="margin-bottom:16px" data-i18n="remittance_title">Send Money Home</h1>
+
+        <div class="amount-box">
+          <div class="micro" style="margin-bottom:6px" data-i18n="remittance_amount_label">Amount to send</div>
+          <div class="amount-display"><span class="rupee">₹</span><span id="remitAmountVal">2,500</span></div>
+          <input type="range" class="amount-slider" id="remitSlider" min="200" max="20000" step="100" value="2500"/>
+          <div class="amount-quick" id="remitQuickAmts"></div>
+        </div>
+
+        <h2 class="section-title" data-i18n="remittance_compare_title">Compare your options</h2>
+        <div id="routeList"></div>
+
+        <div class="savings-banner" id="savingsBanner">
+          <div class="sv-icon">✨</div>
+          <div>
+            <div style="font-size:11px;font-weight:600;opacity:0.8" data-i18n="remittance_savings_prefix">You save, choosing UPI over an agent</div>
+            <div class="sv-num" id="savingsAmt">₹150</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S8 — SCHEME FINDER -->
+    <section class="screen" id="screen-schemes" data-screen="schemes">
+      <div class="screen-pad-tight">
+        <div class="eyebrow" data-i18n="tools_label">TOOLS</div>
+        <h1 class="screen-title" data-i18n="schemes_title">Government Schemes</h1>
+        <p class="lede" style="margin-bottom:16px" data-i18n="schemes_sub">Matched to your profile</p>
+        <div id="schemeList"></div>
+        <div class="gap-note">
+          <span>🚧</span>
+          <span data-i18n="schemes_gap_note">Filtering by home state is coming in a future update — always confirm final eligibility at your nearest CSC centre or bank.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- S-SAVINGS & INVESTMENTS -->
+    <section class="screen" id="screen-savings" data-screen="savings">
+      <div class="screen-pad-tight">
+        <div class="eyebrow" data-i18n="tools_label">TOOLS</div>
+        <h1 class="screen-title" style="margin-bottom:6px" data-i18n="savings_title">Savings &amp; Investments</h1>
+        <p class="lede" style="margin-bottom:16px" data-i18n="savings_sub">General information to help what you save grow — always confirm details at your nearest bank or post office.</p>
+        <div id="savingsList"></div>
+      </div>
+    </section>
+
+    <!-- S9 — WAGE TRACKER -->
+    <section class="screen" id="screen-wage" data-screen="wage">
+      <div class="screen-pad-tight">
+        <div class="eyebrow" data-i18n="tools_label">TOOLS</div>
+        <h1 class="screen-title" style="margin-bottom:16px" data-i18n="wage_title">Wage Tracker</h1>
+
+        <div class="wage-summary">
+          <div class="wage-stat">
+            <div class="wage-stat-label" data-i18n="wage_week_label">This week</div>
+            <div class="wage-stat-val" id="wageWeekTotal">₹0</div>
+          </div>
+          <div class="wage-stat">
+            <div class="wage-stat-label" data-i18n="wage_total_label">This month</div>
+            <div class="wage-stat-val" id="wageMonthTotal">₹0</div>
+          </div>
+        </div>
+
+        <div class="wage-chart" id="wageChart"></div>
+
+        <h2 class="section-title" data-i18n="wage_add_label">Add today's wage</h2>
+        <div class="wage-add-row">
+          <input class="field-input" id="wageAddInput" type="number" inputmode="numeric" placeholder="₹"/>
+          <button class="btn btn-primary" id="btnWageAdd" style="width:auto;padding:14px 20px" data-i18n="btn_save">Save</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- S10 — LEARN & TIPS -->
+    <section class="screen" id="screen-learn" data-screen="learn">
+      <div class="screen-pad-tight">
+        <div class="eyebrow" data-i18n="nav_learn">LEARN</div>
+        <h1 class="screen-title" data-i18n="learn_title">Learn</h1>
+        <p class="lede" style="margin-bottom:16px" data-i18n="learn_sub">Short lessons in your language, tap to listen</p>
+        <div id="learnList"></div>
+        <div class="gap-note">
+          <span>🚧</span>
+          <span data-i18n="learn_gap_note">Weekly reminder notifications are coming in a future update.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- S11 — PROFILE -->
+    <section class="screen" id="screen-profile" data-screen="profile">
+      <div class="screen-pad-tight">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div class="profile-name" id="profileName">Guest</div>
+          <div class="status-pill" id="profileStatusPill"><span class="dotp"></span><span id="profileStatusText">Guest mode</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="profile-row"><span class="profile-row-label" data-i18n="label_occupation">Occupation</span><span class="profile-row-val" id="profileOccupation">—</span></div>
+          <div class="profile-row"><span class="profile-row-label" data-i18n="label_home_state">Home state</span><span class="profile-row-val" id="profileHomeState">—</span></div>
+          <div class="profile-row"><span class="profile-row-label" data-i18n="label_phone">Mobile</span><span class="profile-row-val" id="profilePhone">—</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <button class="profile-row link" id="rowChangeLang" style="width:100%;border:none;background:none;cursor:pointer">
+            <span class="profile-row-label" style="color:var(--lime-dim)" data-i18n="profile_change_lang">Change language</span>
+            <span class="profile-row-val" style="color:var(--lime-dim)" id="profileCurrentLangName">English →</span>
+          </button>
+        </div>
+
+        <div class="gap-note" style="margin-bottom:14px">
+          <span>🚧</span>
+          <span data-i18n="profile_goal_gap_note">A savings-goal &amp; milestone tracker is coming in a future update.</span>
+        </div>
+
+        <div class="flex-1"></div>
+        <button class="btn btn-ghost" id="btnResetDemo" data-i18n="profile_reset_btn">Reset demo</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="voice-sheet" id="voiceSheet">
+    <div class="voice-sheet-inner" id="voiceSheetInner">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="st" data-i18n="voice_title">Ask ArthaAI</div>
+          <div class="ss" data-i18n="voice_sub">Ask about banking, sending money, or govt schemes</div>
+        </div>
+        <button class="sheet-close" id="btnCloseVoiceSheet" aria-label="Close">✕</button>
+      </div>
+      <div class="chat-scroll" id="chatScroll"></div>
+      <div class="chip-row" id="chipRow"></div>
+      <div class="sheet-input-row">
+        <button class="sheet-mic" id="sheetMicBtn" aria-label="Speak">🎙️</button>
+        <input class="sheet-text-input" id="sheetTextInput" data-i18n-placeholder="voice_placeholder" placeholder="Type your question..."/>
+        <button class="sheet-send" id="sheetSendBtn" aria-label="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="otpVerifiedModal">
+    <div class="modal-box">
+      <div class="modal-icon">✓</div>
+      <div class="modal-title" data-i18n="otp_verified_msg">Verified!</div>
+      <div class="modal-text" data-i18n="otp_verified_sub">You're all set. Let's get you started.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <button class="voice-fab hidden" id="voiceFab" aria-label="Ask ArthaAI">🎙️</button>
+
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="tab active" data-nav="home"><span class="tab-icon">🏠</span><span data-i18n="nav_home">Home</span></button>
+    <button class="tab" data-nav="tools"><span class="tab-icon">🧰</span><span data-i18n="nav_tools">Tools</span></button>
+    <button class="tab" data-nav="learn"><span class="tab-icon">📚</span><span data-i18n="nav_learn">Learn</span></button>
+    <button class="tab" data-nav="profile"><span class="tab-icon">👤</span><span data-i18n="nav_profile">Profile</span></button>
+  </nav>
+</div>
+</div>
+
+<script>
+/* ============================================================
+   1. i18n DATA
+   ============================================================ */
+const LANGUAGES = [
+  {code:"en", native:"English", english:"English", speech:"en-IN", rtl:false},
+  {code:"hi", native:"हिन्दी", english:"Hindi", speech:"hi-IN", rtl:false},
+  {code:"bn", native:"বাংলা", english:"Bengali", speech:"bn-IN", rtl:false},
+  {code:"mr", native:"मराठी", english:"Marathi", speech:"mr-IN", rtl:false},
+  {code:"te", native:"తెలుగు", english:"Telugu", speech:"te-IN", rtl:false},
+  {code:"ta", native:"தமிழ்", english:"Tamil", speech:"ta-IN", rtl:false},
+  {code:"gu", native:"ગુજરાતી", english:"Gujarati", speech:"gu-IN", rtl:false},
+  {code:"ur", native:"اردو", english:"Urdu", speech:"ur-IN", rtl:true},
+  {code:"kn", native:"ಕನ್ನಡ", english:"Kannada", speech:"kn-IN", rtl:false},
+  {code:"or", native:"ଓଡ଼ିଆ", english:"Odia", speech:"or-IN", rtl:false},
+  {code:"ml", native:"മലയാളം", english:"Malayalam", speech:"ml-IN", rtl:false},
+  {code:"pa", native:"ਪੰਜਾਬੀ", english:"Punjabi", speech:"pa-IN", rtl:false},
+  {code:"as", native:"অসমীয়া", english:"Assamese", speech:"as-IN", rtl:false}
+];
+
+const I18N = {
+
+en:{
+nav_home:"Home",nav_tools:"Tools",nav_learn:"Learn",nav_profile:"Profile",tools_label:"TOOLS",home_tools_label:"Money tools",btn_continue:"Continue",
+step_label_1:"STEP 1 OF 4",step_label_2:"STEP 2 OF 4",step_label_3:"STEP 3 OF 4",step_label_4:"STEP 4 OF 4",
+welcome_trust_badge:"100% Safe & Free",welcome_headline:"Your money. Your language. Your control.",welcome_subtext:"No bank visits, no paperwork stress — just ask, and ArthaAI explains everything in words you understand.",welcome_point_1:"Free to use, no hidden charges ever",welcome_point_2:"No bank account needed to start exploring",welcome_point_3:"Your data stays private, we never sell it",btn_get_started:"Get Started",btn_explore_guest:"Explore as Guest",
+signup_title:"Create your account",btn_voice_signup:"Tap and fill in by voice",label_name:"Full name",placeholder_name:"e.g. Dhiru Kumar",label_phone:"Mobile number",placeholder_phone:"10-digit number",label_gender:"Gender",label_gender_hint:"(sets your AI voice)",label_gender_male:"Male",label_gender_female:"Female",label_gender_other:"Other",label_occupation:"Occupation",label_home_state:"Home state",btn_signup_submit:"Sign Up",
+occ_security_guard:"Security Guard",occ_factory_worker:"Factory Worker",occ_domestic_worker:"Domestic Worker",occ_construction_worker:"Construction Worker",occ_driver:"Driver",occ_delivery_worker:"Delivery Worker",occ_street_vendor:"Street Vendor",occ_other:"Other",
+otp_title:"Verify your number",otp_sub:"Enter the 4-digit code sent to your phone",otp_demo_hint:"Demo mode — any 4 digits will work",btn_say_otp:"Say the code",btn_verify:"Verify",btn_resend:"Resend code",otp_verified_msg:"Verified!",otp_verified_sub:"You're all set. Let's get you started.",
+home_greeting:"Welcome",guest_banner_text:"You're exploring as a guest — sign up to save your progress",guest_banner_cta:"Sign Up",tile_ask_ai:"Ask ArthaAI",tile_ask_ai_sub:"Voice or text, instant answers",
+tile_remittance:"Send Money Home",tile_remittance_sub:"Compare fees, save more",tile_schemes:"Govt Schemes",tile_schemes_sub:"Check what you're eligible for",tile_savings:"Savings & Investments",tile_savings_sub:"Grow what you earn",tile_wage:"Wage Tracker",tile_wage_sub:"Track your daily earnings",
+voice_title:"Ask ArthaAI",voice_sub:"Ask about banking, sending money, or govt schemes",voice_listening:"Listening...",voice_thinking:"Thinking...",voice_placeholder:"Type your question...",voice_chip_bank:"How do I open a bank account?",voice_chip_money:"Cheapest way to send money home?",voice_chip_scheme:"Which government scheme can I get?",voice_error:"Network error. Please check your connection.",btn_speak_again:"Play again",
+remittance_title:"Send Money Home",remittance_amount_label:"Amount to send",remittance_compare_title:"Compare your options",remittance_savings_prefix:"You save, choosing UPI over an agent",route_upi:"UPI",route_upi_time:"Instant",route_imps:"IMPS / Bank Transfer",route_imps_time:"Within minutes",route_agent:"Local Agent",route_agent_time:"Same day, in cash",fee_free_label:"No fee",badge_recommended:"Recommended",
+schemes_title:"Government Schemes",schemes_sub:"Matched to your profile",schemes_gap_note:"Filtering by home state is coming in a future update — always confirm final eligibility at your nearest CSC centre or bank.",badge_matches_you:"Matches you",scheme_jandhan_desc:"Free bank account with no minimum balance, plus ₹2 lakh accident insurance. Open at any nationalised bank with Aadhaar.",scheme_eshram_desc:"₹2 lakh accident cover for unorganised sector workers. Register free with Aadhaar and mobile number.",scheme_pmjay_desc:"Free hospital treatment up to ₹5 lakh a year for eligible families. Check your name at a CSC centre.",scheme_esi_desc:"Medical care and cash support during illness or injury, for eligible factory and organised-sector workers.",scheme_epf_desc:"Retirement savings built from employer and employee contributions each month, for organised-sector jobs.",
+savings_title:"Savings & Investments",savings_sub:"General information to help what you save grow — always confirm details at your nearest bank or post office.",savings_rd_desc:"Post Office Recurring Deposit — save a small fixed amount every month, government-backed, over a set number of years.",savings_ppf_desc:"Public Provident Fund — a long-term, tax-free savings account backed by the government.",savings_ssy_desc:"Sukanya Samriddhi Yojana — a government savings scheme for parents saving for a daughter's future.",
+wage_title:"Wage Tracker",wage_week_label:"This week",wage_total_label:"This month",wage_add_label:"Add today's wage",btn_save:"Save",wage_added_toast:"Wage saved for today",
+learn_title:"Learn",learn_sub:"Short lessons in your language, tap to listen",learn_gap_note:"Weekly reminder notifications are coming in a future update.",btn_listen:"Listen",
+learn_saving_title:"Why small savings add up",learn_saving_body:"Saving even ₹20 a day becomes over ₹7,000 in a year. Start small, and stay consistent.",
+learn_scams_title:"Spotting fake calls and messages",learn_scams_body:"No bank or government office will ever ask for your OTP or PIN on a call. Hang up if they do.",
+learn_upi_title:"Using UPI safely",learn_upi_body:"Never share your UPI PIN with anyone, even to receive money. You only need a PIN to send money.",
+learn_schemes_title:"Government schemes, explained simply",learn_schemes_body:"Many schemes are free to join and need only your Aadhaar. Ask ArthaAI which ones fit you.",
+learn_emergency_title:"Building a small emergency fund",learn_emergency_body:"Keep a little money aside for surprises, like a medical bill or a lost work day.",
+learn_digital_title:"Keeping your digital banking safe",learn_digital_body:"Never install apps or click links someone sends you to 'help' with your bank account.",
+profile_change_lang:"Change language",profile_goal_gap_note:"A savings-goal & milestone tracker is coming in a future update.",profile_reset_btn:"Reset demo",profile_guest_mode:"Guest mode",profile_signed_up:"Signed up",
+toast_reset_done:"Demo reset"
+},
+
+hi:{
+nav_home:"होम",nav_tools:"टूल्स",nav_learn:"सीखें",nav_profile:"प्रोफ़ाइल",tools_label:"टूल्स",home_tools_label:"पैसों के टूल्स",btn_continue:"आगे बढ़ें",
+step_label_1:"चरण 1 / 4",step_label_2:"चरण 2 / 4",step_label_3:"चरण 3 / 4",step_label_4:"चरण 4 / 4",
+welcome_trust_badge:"100% सुरक्षित और मुफ़्त",welcome_headline:"आपका पैसा। आपकी भाषा। आपका नियंत्रण।",welcome_subtext:"बैंक जाने की झंझट नहीं — बस पूछें, ArthaAI आपकी भाषा में सब समझाएगा।",welcome_point_1:"इस्तेमाल करना मुफ़्त है, कभी कोई छुपा हुआ शुल्क नहीं",welcome_point_2:"शुरू करने के लिए बैंक खाता ज़रूरी नहीं",welcome_point_3:"आपका डेटा निजी रहता है, हम इसे कभी नहीं बेचते",btn_get_started:"शुरू करें",btn_explore_guest:"गेस्ट के रूप में देखें",
+signup_title:"अपना खाता बनाएं",btn_voice_signup:"आवाज़ से भरने के लिए टैप करें",label_name:"पूरा नाम",placeholder_name:"जैसे धीरू कुमार",label_phone:"मोबाइल नंबर",placeholder_phone:"10 अंकों का नंबर",label_gender:"लिंग",label_gender_hint:"(आपकी AI आवाज़ तय करता है)",label_gender_male:"पुरुष",label_gender_female:"महिला",label_gender_other:"अन्य",label_occupation:"काम",label_home_state:"गृह राज्य",btn_signup_submit:"साइन अप करें",
+occ_security_guard:"सिक्योरिटी गार्ड",occ_factory_worker:"फ़ैक्ट्री वर्कर",occ_domestic_worker:"घरेलू सहायक",occ_construction_worker:"निर्माण मज़दूर",occ_driver:"ड्राइवर",occ_delivery_worker:"डिलीवरी वर्कर",occ_street_vendor:"फेरीवाला",occ_other:"अन्य",
+otp_title:"अपना नंबर वेरिफ़ाई करें",otp_sub:"आपके फ़ोन पर भेजा गया 4 अंकों का कोड डालें",otp_demo_hint:"डेमो मोड — कोई भी 4 अंक चलेंगे",btn_say_otp:"कोड बोलें",btn_verify:"वेरिफ़ाई करें",btn_resend:"कोड फिर भेजें",otp_verified_msg:"वेरिफ़ाई हो गया!",otp_verified_sub:"सब तैयार है। चलिए शुरू करते हैं।",
+home_greeting:"स्वागत है",guest_banner_text:"आप गेस्ट के रूप में देख रहे हैं — प्रगति सेव करने के लिए साइन अप करें",guest_banner_cta:"साइन अप करें",tile_ask_ai:"ArthaAI से पूछें",tile_ask_ai_sub:"आवाज़ या टेक्स्ट, तुरंत जवाब",
+tile_remittance:"घर पैसे भेजें",tile_remittance_sub:"फ़ीस तुलना करें, ज़्यादा बचाएं",tile_schemes:"सरकारी योजनाएं",tile_schemes_sub:"देखें आप किसके लिए योग्य हैं",tile_savings:"बचत और निवेश",tile_savings_sub:"अपनी कमाई बढ़ाएं",tile_wage:"मज़दूरी ट्रैकर",tile_wage_sub:"अपनी रोज़ की कमाई ट्रैक करें",
+voice_title:"ArthaAI से पूछें",voice_sub:"बैंकिंग, पैसे भेजने या सरकारी योजनाओं के बारे में पूछें",voice_listening:"सुन रहा हूं...",voice_thinking:"सोच रहा हूं...",voice_placeholder:"अपना सवाल लिखें...",voice_chip_bank:"बैंक अकाउंट कैसे खोलें?",voice_chip_money:"घर पैसे भेजने का सबसे सस्ता तरीका?",voice_chip_scheme:"मुझे कौन सी सरकारी योजना मिल सकती है?",voice_error:"नेटवर्क में समस्या है। कृपया अपना कनेक्शन जांचें।",btn_speak_again:"फिर से सुनें",
+remittance_title:"घर पैसे भेजें",remittance_amount_label:"भेजने की राशि",remittance_compare_title:"अपने विकल्प देखें",remittance_savings_prefix:"एजेंट की जगह UPI चुनने पर आपकी बचत",route_upi:"UPI",route_upi_time:"तुरंत",route_imps:"IMPS / बैंक ट्रांसफर",route_imps_time:"कुछ मिनटों में",route_agent:"स्थानीय एजेंट",route_agent_time:"उसी दिन, नकद में",fee_free_label:"कोई शुल्क नहीं",badge_recommended:"सुझाया गया",
+schemes_title:"सरकारी योजनाएं",schemes_sub:"आपकी प्रोफ़ाइल के अनुसार",schemes_gap_note:"राज्य के अनुसार फ़िल्टर जल्द आएगा — अंतिम पात्रता अपने नज़दीकी CSC केंद्र या बैंक में ज़रूर जांचें।",badge_matches_you:"आपके लिए उपयुक्त",scheme_jandhan_desc:"बिना न्यूनतम बैलेंस का मुफ़्त बैंक खाता, साथ में ₹2 लाख का दुर्घटना बीमा। आधार से किसी भी सरकारी बैंक में खोलें।",scheme_eshram_desc:"असंगठित क्षेत्र के मज़दूरों के लिए ₹2 लाख का दुर्घटना कवर। आधार और मोबाइल नंबर से मुफ़्त रजिस्टर करें।",scheme_pmjay_desc:"योग्य परिवारों के लिए साल में ₹5 लाख तक मुफ़्त अस्पताल इलाज। अपना नाम CSC केंद्र में जांचें।",scheme_esi_desc:"योग्य फ़ैक्ट्री और संगठित क्षेत्र के कर्मचारियों के लिए बीमारी या चोट में इलाज और नकद सहायता।",scheme_epf_desc:"हर महीने कंपनी और कर्मचारी के योगदान से बनी रिटायरमेंट बचत, संगठित क्षेत्र की नौकरियों के लिए।",
+savings_title:"बचत और निवेश",savings_sub:"आपकी बचत बढ़ाने में मदद करने वाली सामान्य जानकारी — पूरी जानकारी अपने नज़दीकी बैंक या पोस्ट ऑफ़िस में ज़रूर जांचें।",savings_rd_desc:"पोस्ट ऑफ़िस रेकरिंग डिपॉज़िट — हर महीने एक तय छोटी राशि जमा करें, सरकार समर्थित, तय सालों के लिए।",savings_ppf_desc:"पब्लिक प्रोविडेंट फ़ंड (PPF) — सरकार समर्थित एक लंबी अवधि की टैक्स-फ़्री बचत योजना।",savings_ssy_desc:"सुकन्या समृद्धि योजना — बेटी के भविष्य के लिए बचत करने वाले माता-पिता के लिए सरकारी योजना।",
+wage_title:"मज़दूरी ट्रैकर",wage_week_label:"इस हफ़्ते",wage_total_label:"इस महीने",wage_add_label:"आज की मज़दूरी जोड़ें",btn_save:"सेव करें",wage_added_toast:"आज की मज़दूरी सेव हुई",
+learn_title:"सीखें",learn_sub:"आपकी भाषा में छोटे पाठ, सुनने के लिए टैप करें",learn_gap_note:"साप्ताहिक रिमाइंडर जल्द आएंगे।",btn_listen:"सुनें",
+learn_saving_title:"छोटी बचत क्यों बड़ी बन जाती है",learn_saving_body:"रोज़ ₹20 बचाना भी साल में ₹7,000 से ज़्यादा बन जाता है। छोटे से शुरू करें, नियमित रहें।",
+learn_scams_title:"फ़र्ज़ी कॉल और मैसेज पहचानें",learn_scams_body:"कोई भी बैंक या सरकारी दफ़्तर फ़ोन पर कभी आपका OTP या PIN नहीं मांगेगा। अगर मांगे तो फ़ोन काट दें।",
+learn_upi_title:"UPI का सुरक्षित इस्तेमाल",learn_upi_body:"अपना UPI PIN किसी को न बताएं, पैसे पाने के लिए भी नहीं। PIN सिर्फ़ पैसे भेजने के लिए चाहिए।",
+learn_schemes_title:"सरकारी योजनाएं, आसान भाषा में",learn_schemes_body:"कई योजनाएं जुड़ने के लिए मुफ़्त हैं और सिर्फ़ आधार चाहिए। ArthaAI से पूछें आपके लिए कौन सी सही है।",
+learn_emergency_title:"छोटा इमरजेंसी फ़ंड बनाना",learn_emergency_body:"अचानक ज़रूरत के लिए थोड़े पैसे अलग रखें, जैसे मेडिकल बिल या काम छूटने का दिन।",
+learn_digital_title:"डिजिटल बैंकिंग को सुरक्षित रखना",learn_digital_body:"कोई भी ऐप इंस्टॉल न करें या लिंक पर क्लिक न करें जो कोई आपके खाते में 'मदद' के नाम पर भेजे।",
+profile_change_lang:"भाषा बदलें",profile_goal_gap_note:"बचत लक्ष्य ट्रैकर जल्द आएगा।",profile_reset_btn:"डेमो रीसेट करें",profile_guest_mode:"गेस्ट मोड",profile_signed_up:"साइन अप हो चुका है",
+toast_reset_done:"डेमो रीसेट हुआ"
+},
+
+bn:{
+nav_home:"হোম",nav_tools:"টুলস",nav_learn:"শিখুন",nav_profile:"প্রোফাইল",tools_label:"টুলস",home_tools_label:"টাকার টুলস",btn_continue:"চালিয়ে যান",
+step_label_1:"ধাপ 1 / 4",step_label_2:"ধাপ 2 / 4",step_label_3:"ধাপ 3 / 4",step_label_4:"ধাপ 4 / 4",
+welcome_trust_badge:"100% নিরাপদ ও বিনামূল্যে",welcome_headline:"আপনার টাকা। আপনার ভাষা। আপনার নিয়ন্ত্রণ।",welcome_subtext:"ব্যাংকে যাওয়ার ঝামেলা নেই — শুধু জিজ্ঞাসা করুন, ArthaAI আপনার ভাষায় সব বুঝিয়ে দেবে।",welcome_point_1:"ব্যবহার করা বিনামূল্যে, কোনো লুকানো চার্জ নেই",welcome_point_2:"শুরু করতে ব্যাংক অ্যাকাউন্ট লাগবে না",welcome_point_3:"আপনার তথ্য গোপন থাকে, আমরা কখনো বিক্রি করি না",btn_get_started:"শুরু করুন",btn_explore_guest:"গেস্ট হিসেবে দেখুন",
+signup_title:"আপনার অ্যাকাউন্ট তৈরি করুন",btn_voice_signup:"ভয়েসে পূরণ করতে ট্যাপ করুন",label_name:"পুরো নাম",placeholder_name:"যেমন ধীরু কুমার",label_phone:"মোবাইল নম্বর",placeholder_phone:"10 সংখ্যার নম্বর",label_gender:"লিঙ্গ",label_gender_hint:"(আপনার AI ভয়েস ঠিক করে)",label_gender_male:"পুরুষ",label_gender_female:"মহিলা",label_gender_other:"অন্যান্য",label_occupation:"পেশা",label_home_state:"নিজ রাজ্য",btn_signup_submit:"সাইন আপ করুন",
+occ_security_guard:"সিকিউরিটি গার্ড",occ_factory_worker:"কারখানা শ্রমিক",occ_domestic_worker:"গৃহকর্মী",occ_construction_worker:"নির্মাণ শ্রমিক",occ_driver:"ড্রাইভার",occ_delivery_worker:"ডেলিভারি কর্মী",occ_street_vendor:"ফেরিওয়ালা",occ_other:"অন্যান্য",
+otp_title:"আপনার নম্বর যাচাই করুন",otp_sub:"আপনার ফোনে পাঠানো 4 সংখ্যার কোডটি লিখুন",otp_demo_hint:"ডেমো মোড — যেকোনো 4 সংখ্যা কাজ করবে",btn_say_otp:"কোড বলুন",btn_verify:"যাচাই করুন",btn_resend:"আবার কোড পাঠান",otp_verified_msg:"যাচাই হয়েছে!",otp_verified_sub:"সব প্রস্তুত। চলুন শুরু করি।",
+home_greeting:"স্বাগতম",guest_banner_text:"আপনি গেস্ট হিসেবে দেখছেন — অগ্রগতি সংরক্ষণ করতে সাইন আপ করুন",guest_banner_cta:"সাইন আপ করুন",tile_ask_ai:"ArthaAI-কে জিজ্ঞাসা করুন",tile_ask_ai_sub:"ভয়েস বা টেক্সট, তাৎক্ষণিক উত্তর",
+tile_remittance:"বাড়িতে টাকা পাঠান",tile_remittance_sub:"ফি তুলনা করুন, বেশি সঞ্চয় করুন",tile_schemes:"সরকারি প্রকল্প",tile_schemes_sub:"দেখুন আপনি কীসের যোগ্য",tile_savings:"সঞ্চয় ও বিনিয়োগ",tile_savings_sub:"আপনার উপার্জন বাড়ান",tile_wage:"মজুরি ট্র্যাকার",tile_wage_sub:"আপনার দৈনিক আয় ট্র্যাক করুন",
+voice_title:"ArthaAI-কে জিজ্ঞাসা করুন",voice_sub:"ব্যাংকিং, টাকা পাঠানো বা সরকারি প্রকল্প নিয়ে জিজ্ঞাসা করুন",voice_listening:"শুনছি...",voice_thinking:"ভাবছি...",voice_placeholder:"আপনার প্রশ্ন লিখুন...",voice_chip_bank:"ব্যাংক অ্যাকাউন্ট কীভাবে খুলব?",voice_chip_money:"বাড়িতে টাকা পাঠানোর সবচেয়ে সস্তা উপায় কী?",voice_chip_scheme:"আমি কোন সরকারি প্রকল্প পেতে পারি?",voice_error:"নেটওয়ার্ক সমস্যা। আপনার সংযোগ পরীক্ষা করুন।",btn_speak_again:"আবার শুনুন",
+remittance_title:"বাড়িতে টাকা পাঠান",remittance_amount_label:"পাঠানোর পরিমাণ",remittance_compare_title:"আপনার বিকল্পগুলো তুলনা করুন",remittance_savings_prefix:"এজেন্টের বদলে UPI বেছে নিলে আপনার সঞ্চয়",route_upi:"UPI",route_upi_time:"তাৎক্ষণিক",route_imps:"IMPS / ব্যাংক ট্রান্সফার",route_imps_time:"কয়েক মিনিটে",route_agent:"স্থানীয় এজেন্ট",route_agent_time:"একই দিনে, নগদে",fee_free_label:"কোনো ফি নেই",badge_recommended:"প্রস্তাবিত",
+schemes_title:"সরকারি প্রকল্প",schemes_sub:"আপনার প্রোফাইল অনুযায়ী",schemes_gap_note:"রাজ্য অনুযায়ী ফিল্টার শীঘ্রই আসছে — চূড়ান্ত যোগ্যতা সবসময় আপনার নিকটস্থ CSC কেন্দ্র বা ব্যাংকে যাচাই করুন।",badge_matches_you:"আপনার জন্য উপযুক্ত",scheme_jandhan_desc:"কোনো ন্যূনতম ব্যালেন্স ছাড়া বিনামূল্যে ব্যাংক অ্যাকাউন্ট, সাথে ₹2 লাখ দুর্ঘটনা বীমা। আধার দিয়ে যেকোনো জাতীয়করণ ব্যাংকে খুলুন।",scheme_eshram_desc:"অসংগঠিত খাতের শ্রমিকদের জন্য ₹2 লাখ দুর্ঘটনা কভার। আধার ও মোবাইল নম্বর দিয়ে বিনামূল্যে নিবন্ধন করুন।",scheme_pmjay_desc:"যোগ্য পরিবারের জন্য বছরে ₹5 লাখ পর্যন্ত বিনামূল্যে হাসপাতাল চিকিৎসা। আপনার নাম CSC কেন্দ্রে যাচাই করুন।",scheme_esi_desc:"যোগ্য কারখানা ও সংগঠিত খাতের কর্মীদের জন্য অসুস্থতা বা আঘাতে চিকিৎসা ও নগদ সহায়তা।",scheme_epf_desc:"প্রতি মাসে নিয়োগকর্তা ও কর্মীর অবদান থেকে তৈরি অবসর সঞ্চয়, সংগঠিত খাতের চাকরির জন্য।",
+savings_title:"সঞ্চয় ও বিনিয়োগ",savings_sub:"আপনার সঞ্চয় বাড়াতে সাহায্যকারী সাধারণ তথ্য — বিস্তারিত সবসময় আপনার নিকটস্থ ব্যাংক বা পোস্ট অফিসে যাচাই করুন।",savings_rd_desc:"পোস্ট অফিস রেকারিং ডিপোজিট — প্রতি মাসে একটি নির্দিষ্ট ছোট পরিমাণ জমা করুন, সরকার সমর্থিত, নির্দিষ্ট বছরের জন্য।",savings_ppf_desc:"পাবলিক প্রভিডেন্ট ফান্ড (PPF) — সরকার সমর্থিত দীর্ঘমেয়াদী কর-মুক্ত সঞ্চয় হিসাব।",savings_ssy_desc:"সুকন্যা সমৃদ্ধি যোজনা — কন্যার ভবিষ্যতের জন্য সঞ্চয়কারী বাবা-মায়ের জন্য সরকারি প্রকল্প।",
+wage_title:"মজুরি ট্র্যাকার",wage_week_label:"এই সপ্তাহে",wage_total_label:"এই মাসে",wage_add_label:"আজকের মজুরি যোগ করুন",btn_save:"সংরক্ষণ করুন",wage_added_toast:"আজকের মজুরি সংরক্ষিত হয়েছে",
+learn_title:"শিখুন",learn_sub:"আপনার ভাষায় ছোট পাঠ, শুনতে ট্যাপ করুন",learn_gap_note:"সাপ্তাহিক রিমাইন্ডার শীঘ্রই আসছে।",btn_listen:"শুনুন",
+learn_saving_title:"ছোট সঞ্চয় কেন বড় হয়ে যায়",learn_saving_body:"প্রতিদিন ₹20 সঞ্চয় করলেও বছরে ₹7,000-এর বেশি হয়ে যায়। ছোট করে শুরু করুন, নিয়মিত থাকুন।",
+learn_scams_title:"ভুয়া কল ও মেসেজ চেনা",learn_scams_body:"কোনো ব্যাংক বা সরকারি অফিস ফোনে কখনো আপনার OTP বা PIN চাইবে না। চাইলে ফোন কেটে দিন।",
+learn_upi_title:"নিরাপদে UPI ব্যবহার",learn_upi_body:"আপনার UPI PIN কাউকে বলবেন না, টাকা পেতে হলেও না। শুধু টাকা পাঠাতে PIN দরকার।",
+learn_schemes_title:"সরকারি প্রকল্প, সহজ ভাষায়",learn_schemes_body:"অনেক প্রকল্পে যোগ দেওয়া বিনামূল্যে, শুধু আধার লাগে। ArthaAI-কে জিজ্ঞাসা করুন আপনার জন্য কোনটি ঠিক।",
+learn_emergency_title:"ছোট জরুরি তহবিল তৈরি করা",learn_emergency_body:"হঠাৎ প্রয়োজনের জন্য কিছু টাকা আলাদা রাখুন, যেমন মেডিকেল বিল বা কাজ হারানোর দিন।",
+learn_digital_title:"ডিজিটাল ব্যাংকিং নিরাপদ রাখা",learn_digital_body:"কেউ আপনার অ্যাকাউন্টে 'সাহায্য' করার নাম করে পাঠানো অ্যাপ ইনস্টল বা লিংকে ক্লিক করবেন না।",
+profile_change_lang:"ভাষা পরিবর্তন করুন",profile_goal_gap_note:"সঞ্চয়-লক্ষ্য ট্র্যাকার শীঘ্রই আসছে।",profile_reset_btn:"ডেমো রিসেট করুন",profile_guest_mode:"গেস্ট মোড",profile_signed_up:"সাইন আপ হয়েছে",
+toast_reset_done:"ডেমো রিসেট হয়েছে"
+},
+
+mr:{
+nav_home:"होम",nav_tools:"टूल्स",nav_learn:"शिका",nav_profile:"प्रोफाइल",tools_label:"टूल्स",home_tools_label:"पैशांची टूल्स",btn_continue:"पुढे जा",
+step_label_1:"पायरी 1 / 4",step_label_2:"पायरी 2 / 4",step_label_3:"पायरी 3 / 4",step_label_4:"पायरी 4 / 4",
+welcome_trust_badge:"100% सुरक्षित आणि मोफत",welcome_headline:"तुमचे पैसे. तुमची भाषा. तुमचे नियंत्रण.",welcome_subtext:"बँकेत जाण्याची गरज नाही — फक्त विचारा, ArthaAI तुमच्या भाषेत सर्व समजावून सांगेल.",welcome_point_1:"वापरणे मोफत आहे, कधीही लपलेले शुल्क नाही",welcome_point_2:"सुरुवात करण्यासाठी बँक खाते आवश्यक नाही",welcome_point_3:"तुमचा डेटा खाजगी राहतो, आम्ही तो कधीही विकत नाही",btn_get_started:"सुरुवात करा",btn_explore_guest:"गेस्ट म्हणून पहा",
+signup_title:"तुमचे खाते तयार करा",btn_voice_signup:"आवाजाने भरण्यासाठी टॅप करा",label_name:"पूर्ण नाव",placeholder_name:"उदा. धीरू कुमार",label_phone:"मोबाईल नंबर",placeholder_phone:"10 अंकी नंबर",label_gender:"लिंग",label_gender_hint:"(तुमचा AI आवाज ठरवतो)",label_gender_male:"पुरुष",label_gender_female:"स्त्री",label_gender_other:"इतर",label_occupation:"व्यवसाय",label_home_state:"मूळ राज्य",btn_signup_submit:"साइन अप करा",
+occ_security_guard:"सुरक्षा रक्षक",occ_factory_worker:"कारखाना कामगार",occ_domestic_worker:"घरकामगार",occ_construction_worker:"बांधकाम मजूर",occ_driver:"ड्रायव्हर",occ_delivery_worker:"डिलिव्हरी कामगार",occ_street_vendor:"फेरीवाला",occ_other:"इतर",
+otp_title:"तुमचा नंबर पडताळा",otp_sub:"तुमच्या फोनवर पाठवलेला 4 अंकी कोड टाका",otp_demo_hint:"डेमो मोड — कोणतेही 4 अंक चालतील",btn_say_otp:"कोड बोला",btn_verify:"पडताळा",btn_resend:"कोड पुन्हा पाठवा",otp_verified_msg:"पडताळणी झाली!",otp_verified_sub:"सर्व तयार आहे. चला सुरुवात करूया.",
+home_greeting:"स्वागत आहे",guest_banner_text:"तुम्ही गेस्ट म्हणून पाहत आहात — प्रगती जतन करण्यासाठी साइन अप करा",guest_banner_cta:"साइन अप करा",tile_ask_ai:"ArthaAI ला विचारा",tile_ask_ai_sub:"आवाज किंवा मजकूर, त्वरित उत्तरे",
+tile_remittance:"घरी पैसे पाठवा",tile_remittance_sub:"शुल्काची तुलना करा, जास्त बचत करा",tile_schemes:"सरकारी योजना",tile_schemes_sub:"तुम्ही कशासाठी पात्र आहात ते पहा",tile_savings:"बचत आणि गुंतवणूक",tile_savings_sub:"तुमची कमाई वाढवा",tile_wage:"मजुरी ट्रॅकर",tile_wage_sub:"तुमची रोजची कमाई ट्रॅक करा",
+voice_title:"ArthaAI ला विचारा",voice_sub:"बँकिंग, पैसे पाठवणे किंवा सरकारी योजनांबद्दल विचारा",voice_listening:"ऐकत आहे...",voice_thinking:"विचार करत आहे...",voice_placeholder:"तुमचा प्रश्न टाइप करा...",voice_chip_bank:"बँक खाते कसे उघडावे?",voice_chip_money:"घरी पैसे पाठवण्याचा सर्वात स्वस्त मार्ग कोणता?",voice_chip_scheme:"मला कोणती सरकारी योजना मिळू शकते?",voice_error:"नेटवर्क समस्या. कृपया तुमचे कनेक्शन तपासा.",btn_speak_again:"पुन्हा ऐका",
+remittance_title:"घरी पैसे पाठवा",remittance_amount_label:"पाठवायची रक्कम",remittance_compare_title:"तुमचे पर्याय तुलना करा",remittance_savings_prefix:"एजंटऐवजी UPI निवडल्यास तुमची बचत",route_upi:"UPI",route_upi_time:"त्वरित",route_imps:"IMPS / बँक ट्रान्सफर",route_imps_time:"काही मिनिटांत",route_agent:"स्थानिक एजंट",route_agent_time:"त्याच दिवशी, रोखीने",fee_free_label:"शुल्क नाही",badge_recommended:"शिफारस केलेले",
+schemes_title:"सरकारी योजना",schemes_sub:"तुमच्या प्रोफाइलनुसार",schemes_gap_note:"राज्यानुसार फिल्टर लवकरच येत आहे — अंतिम पात्रता नेहमी तुमच्या जवळच्या CSC केंद्रात किंवा बँकेत तपासा.",badge_matches_you:"तुमच्यासाठी योग्य",scheme_jandhan_desc:"किमान शिल्लक नसलेले मोफत बँक खाते, सोबत ₹2 लाखांचा अपघात विमा. आधारसह कोणत्याही राष्ट्रीयीकृत बँकेत उघडा.",scheme_eshram_desc:"असंघटित क्षेत्रातील कामगारांसाठी ₹2 लाखांचे अपघात संरक्षण. आधार आणि मोबाईल नंबरने मोफत नोंदणी करा.",scheme_pmjay_desc:"पात्र कुटुंबांसाठी वर्षाला ₹5 लाखांपर्यंत मोफत रुग्णालय उपचार. तुमचे नाव CSC केंद्रात तपासा.",scheme_esi_desc:"पात्र कारखाना आणि संघटित क्षेत्रातील कामगारांसाठी आजारपण किंवा दुखापतीत उपचार आणि रोख मदत.",scheme_epf_desc:"दर महिन्याला मालक आणि कर्मचाऱ्याच्या योगदानातून तयार होणारी निवृत्ती बचत, संघटित क्षेत्रातील नोकऱ्यांसाठी.",
+savings_title:"बचत आणि गुंतवणूक",savings_sub:"तुमची बचत वाढवण्यास मदत करणारी सर्वसाधारण माहिती — तपशील नेहमी तुमच्या जवळच्या बँकेत किंवा पोस्ट ऑफिसमध्ये तपासा.",savings_rd_desc:"पोस्ट ऑफिस रिकरिंग डिपॉझिट — दर महिन्याला एक ठराविक छोटी रक्कम जमा करा, सरकार समर्थित, ठराविक वर्षांसाठी.",savings_ppf_desc:"पब्लिक प्रॉव्हिडंट फंड (PPF) — सरकार समर्थित दीर्घकालीन करमुक्त बचत खाते.",savings_ssy_desc:"सुकन्या समृद्धी योजना — मुलीच्या भविष्यासाठी बचत करणाऱ्या पालकांसाठी सरकारी योजना.",
+wage_title:"मजुरी ट्रॅकर",wage_week_label:"या आठवड्यात",wage_total_label:"या महिन्यात",wage_add_label:"आजची मजुरी जोडा",btn_save:"जतन करा",wage_added_toast:"आजची मजुरी जतन झाली",
+learn_title:"शिका",learn_sub:"तुमच्या भाषेत छोटे धडे, ऐकण्यासाठी टॅप करा",learn_gap_note:"साप्ताहिक स्मरणपत्रे लवकरच येत आहेत.",btn_listen:"ऐका",
+learn_saving_title:"छोटी बचत मोठी का होते",learn_saving_body:"दररोज ₹20 बचत केल्यासही वर्षाला ₹7,000हून अधिक होतात. लहान सुरुवात करा, नियमित रहा.",
+learn_scams_title:"बनावट कॉल आणि मेसेज ओळखणे",learn_scams_body:"कोणतीही बँक किंवा सरकारी कार्यालय फोनवर कधीही तुमचा OTP किंवा PIN मागणार नाही. मागितल्यास फोन ठेवा.",
+learn_upi_title:"UPI सुरक्षितपणे वापरणे",learn_upi_body:"तुमचा UPI PIN कोणालाही सांगू नका, पैसे मिळवण्यासाठीसुद्धा नाही. PIN फक्त पैसे पाठवण्यासाठी लागतो.",
+learn_schemes_title:"सरकारी योजना, सोप्या भाषेत",learn_schemes_body:"अनेक योजनांमध्ये सामील होणे मोफत आहे आणि फक्त आधार लागतो. तुमच्यासाठी कोणती योग्य आहे ते ArthaAI ला विचारा.",
+learn_emergency_title:"छोटा आपत्कालीन निधी तयार करणे",learn_emergency_body:"अनपेक्षित गरजांसाठी थोडे पैसे बाजूला ठेवा, जसे की वैद्यकीय बिल किंवा कामाचा बुडालेला दिवस.",
+learn_digital_title:"डिजिटल बँकिंग सुरक्षित ठेवणे",learn_digital_body:"तुमच्या खात्याला 'मदत' करण्याच्या नावाखाली कोणी पाठवलेले अ‍ॅप इन्स्टॉल करू नका किंवा लिंकवर क्लिक करू नका.",
+profile_change_lang:"भाषा बदला",profile_goal_gap_note:"बचत-ध्येय ट्रॅकर लवकरच येत आहे.",profile_reset_btn:"डेमो रीसेट करा",profile_guest_mode:"गेस्ट मोड",profile_signed_up:"साइन अप झाले",
+toast_reset_done:"डेमो रीसेट झाला"
+},
+
+te:{
+nav_home:"హోమ్",nav_tools:"టూల్స్",nav_learn:"నేర్చుకోండి",nav_profile:"ప్రొఫైల్",tools_label:"టూల్స్",home_tools_label:"డబ్బు టూల్స్",btn_continue:"కొనసాగించండి",
+step_label_1:"దశ 1 / 4",step_label_2:"దశ 2 / 4",step_label_3:"దశ 3 / 4",step_label_4:"దశ 4 / 4",
+welcome_trust_badge:"100% సురక్షితం & ఉచితం",welcome_headline:"మీ డబ్బు. మీ భాష. మీ నియంత్రణ.",welcome_subtext:"బ్యాంకుకు వెళ్లే ఇబ్బంది లేదు — అడగండి చాలు, ArthaAI మీ భాషలో అన్నీ వివరిస్తుంది.",welcome_point_1:"వాడకం ఉచితం, ఎప్పుడూ దాచిన ఛార్జీలు ఉండవు",welcome_point_2:"మొదలుపెట్టడానికి బ్యాంకు ఖాతా అవసరం లేదు",welcome_point_3:"మీ డేటా ప్రైవేట్‌గా ఉంటుంది, మేము దానిని ఎప్పుడూ అమ్మం",btn_get_started:"ప్రారంభించండి",btn_explore_guest:"గెస్ట్‌గా చూడండి",
+signup_title:"మీ ఖాతాను సృష్టించండి",btn_voice_signup:"వాయిస్‌తో నింపడానికి నొక్కండి",label_name:"పూర్తి పేరు",placeholder_name:"ఉదా. ధీరూ కుమార్",label_phone:"మొబైల్ నంబర్",placeholder_phone:"10 అంకెల నంబర్",label_gender:"లింగం",label_gender_hint:"(మీ AI వాయిస్‌ను నిర్ణయిస్తుంది)",label_gender_male:"పురుషుడు",label_gender_female:"స్త్రీ",label_gender_other:"ఇతర",label_occupation:"వృత్తి",label_home_state:"స్వస్థలం",btn_signup_submit:"సైన్ అప్ చేయండి",
+occ_security_guard:"సెక్యూరిటీ గార్డ్",occ_factory_worker:"ఫ్యాక్టరీ వర్కర్",occ_domestic_worker:"గృహ కార్మికుడు",occ_construction_worker:"నిర్మాణ కార్మికుడు",occ_driver:"డ్రైవర్",occ_delivery_worker:"డెలివరీ వర్కర్",occ_street_vendor:"వీధి వ్యాపారి",occ_other:"ఇతర",
+otp_title:"మీ నంబర్‌ను ధృవీకరించండి",otp_sub:"మీ ఫోన్‌కు పంపిన 4-అంకెల కోడ్‌ను నమోదు చేయండి",otp_demo_hint:"డెమో మోడ్ — ఏ 4 అంకెలైనా పనిచేస్తాయి",btn_say_otp:"కోడ్ చెప్పండి",btn_verify:"ధృవీకరించండి",btn_resend:"కోడ్‌ను మళ్లీ పంపండి",otp_verified_msg:"ధృవీకరించబడింది!",otp_verified_sub:"అంతా సిద్ధంగా ఉంది. మొదలుపెడదాం.",
+home_greeting:"స్వాగతం",guest_banner_text:"మీరు గెస్ట్‌గా చూస్తున్నారు — మీ పురోగతిని సేవ్ చేయడానికి సైన్ అప్ చేయండి",guest_banner_cta:"సైన్ అప్ చేయండి",tile_ask_ai:"ArthaAIని అడగండి",tile_ask_ai_sub:"వాయిస్ లేదా టెక్స్ట్, తక్షణ సమాధానాలు",
+tile_remittance:"ఇంటికి డబ్బు పంపండి",tile_remittance_sub:"ఛార్జీలను పోల్చండి, ఎక్కువ ఆదా చేయండి",tile_schemes:"ప్రభుత్వ పథకాలు",tile_schemes_sub:"మీరు దేనికి అర్హులో చూడండి",tile_savings:"పొదుపు & పెట్టుబడులు",tile_savings_sub:"మీ సంపాదనను పెంచుకోండి",tile_wage:"వేతన ట్రాకర్",tile_wage_sub:"మీ రోజువారీ సంపాదనను ట్రాక్ చేయండి",
+voice_title:"ArthaAIని అడగండి",voice_sub:"బ్యాంకింగ్, డబ్బు పంపడం లేదా ప్రభుత్వ పథకాల గురించి అడగండి",voice_listening:"వింటున్నాను...",voice_thinking:"ఆలోచిస్తున్నాను...",voice_placeholder:"మీ ప్రశ్నను టైప్ చేయండి...",voice_chip_bank:"బ్యాంకు ఖాతా ఎలా తెరవాలి?",voice_chip_money:"ఇంటికి డబ్బు పంపడానికి చౌకైన మార్గం ఏది?",voice_chip_scheme:"నాకు ఏ ప్రభుత్వ పథకం లభిస్తుంది?",voice_error:"నెట్‌వర్క్ సమస్య. దయచేసి మీ కనెక్షన్‌ను తనిఖీ చేయండి.",btn_speak_again:"మళ్లీ వినండి",
+remittance_title:"ఇంటికి డబ్బు పంపండి",remittance_amount_label:"పంపవలసిన మొత్తం",remittance_compare_title:"మీ ఎంపికలను పోల్చండి",remittance_savings_prefix:"ఏజెంట్ కంటే UPIని ఎంచుకుంటే మీ ఆదా",route_upi:"UPI",route_upi_time:"తక్షణమే",route_imps:"IMPS / బ్యాంక్ ట్రాన్స్‌ఫర్",route_imps_time:"కొన్ని నిమిషాల్లో",route_agent:"స్థానిక ఏజెంట్",route_agent_time:"అదే రోజు, నగదులో",fee_free_label:"ఛార్జీ లేదు",badge_recommended:"సిఫార్సు చేయబడింది",
+schemes_title:"ప్రభుత్వ పథకాలు",schemes_sub:"మీ ప్రొఫైల్‌కు సరిపోలింది",schemes_gap_note:"రాష్ట్రం వారీగా ఫిల్టర్ చేయడం భవిష్యత్ అప్‌డేట్‌లో వస్తుంది — తుది అర్హతను ఎల్లప్పుడూ మీ సమీప CSC కేంద్రం లేదా బ్యాంకులో నిర్ధారించుకోండి.",badge_matches_you:"మీకు సరిపోతుంది",scheme_jandhan_desc:"కనీస బ్యాలెన్స్ లేని ఉచిత బ్యాంకు ఖాతా, పైగా ₹2 లక్షల ప్రమాద బీమా. ఆధార్‌తో ఏ జాతీయ బ్యాంకులోనైనా తెరవండి.",scheme_eshram_desc:"అసంఘటిత రంగ కార్మికులకు ₹2 లక్షల ప్రమాద కవర్. ఆధార్ మరియు మొబైల్ నంబర్‌తో ఉచితంగా నమోదు చేసుకోండి.",scheme_pmjay_desc:"అర్హులైన కుటుంబాలకు సంవత్సరానికి ₹5 లక్షల వరకు ఉచిత ఆసుపత్రి చికిత్స. మీ పేరును CSC కేంద్రంలో తనిఖీ చేయండి.",scheme_esi_desc:"అర్హులైన ఫ్యాక్టరీ మరియు వ్యవస్థీకృత రంగ కార్మికులకు అనారోగ్యం లేదా గాయంలో వైద్య సంరక్షణ మరియు నగదు మద్దతు.",scheme_epf_desc:"ప్రతి నెలా యజమాని మరియు ఉద్యోగి సహకారంతో నిర్మించబడిన రిటైర్మెంట్ పొదుపు, వ్యవస్థీకృత రంగ ఉద్యోగాలకు.",
+savings_title:"పొదుపు & పెట్టుబడులు",savings_sub:"మీ పొదుపును పెంచుకోవడానికి సాధారణ సమాచారం — వివరాలను ఎల్లప్పుడూ మీ సమీప బ్యాంకు లేదా పోస్ట్ ఆఫీసులో నిర్ధారించుకోండి.",savings_rd_desc:"పోస్ట్ ఆఫీస్ రికరింగ్ డిపాజిట్ — ప్రతి నెలా ఒక నిర్ణీత చిన్న మొత్తాన్ని ఆదా చేయండి, ప్రభుత్వ మద్దతుతో, నిర్ణీత సంవత్సరాలపాటు.",savings_ppf_desc:"పబ్లిక్ ప్రావిడెంట్ ఫండ్ (PPF) — ప్రభుత్వ మద్దతుతో దీర్ఘకాలిక, పన్ను రహిత పొదుపు ఖాతా.",savings_ssy_desc:"సుకన్య సమృద్ధి యోజన — కుమార్తె భవిష్యత్తు కోసం ఆదా చేసే తల్లిదండ్రుల కోసం ప్రభుత్వ పథకం.",
+wage_title:"వేతన ట్రాకర్",wage_week_label:"ఈ వారం",wage_total_label:"ఈ నెల",wage_add_label:"నేటి వేతనాన్ని జోడించండి",btn_save:"సేవ్ చేయండి",wage_added_toast:"నేటి వేతనం సేవ్ చేయబడింది",
+learn_title:"నేర్చుకోండి",learn_sub:"మీ భాషలో చిన్న పాఠాలు, వినడానికి నొక్కండి",learn_gap_note:"వారపు రిమైండర్‌లు భవిష్యత్ అప్‌డేట్‌లో వస్తాయి.",btn_listen:"వినండి",
+learn_saving_title:"చిన్న పొదుపులు ఎందుకు పెద్దవి అవుతాయి",learn_saving_body:"రోజుకు ₹20 ఆదా చేసినా సంవత్సరానికి ₹7,000కు పైగా అవుతుంది. చిన్నగా మొదలుపెట్టండి, స్థిరంగా ఉండండి.",
+learn_scams_title:"నకిలీ కాల్స్ మరియు మెసేజ్‌లను గుర్తించడం",learn_scams_body:"ఏ బ్యాంకు లేదా ప్రభుత్వ కార్యాలయం ఎప్పుడూ కాల్‌లో మీ OTP లేదా PIN అడగదు. అడిగితే ఫోన్ పెట్టేయండి.",
+learn_upi_title:"UPIని సురక్షితంగా ఉపయోగించడం",learn_upi_body:"మీ UPI PINను ఎవరికీ చెప్పకండి, డబ్బు స్వీకరించడానికి కూడా వద్దు. డబ్బు పంపడానికి మాత్రమే PIN అవసరం.",
+learn_schemes_title:"ప్రభుత్వ పథకాలు, సరళంగా వివరించబడ్డాయి",learn_schemes_body:"చాలా పథకాలు చేరడానికి ఉచితం మరియు కేవలం మీ ఆధార్ మాత్రమే అవసరం. మీకు ఏవి సరిపోతాయో ArthaAIని అడగండి.",
+learn_emergency_title:"చిన్న అత్యవసర నిధిని నిర్మించడం",learn_emergency_body:"వైద్య బిల్లు లేదా పని కోల్పోయిన రోజు వంటి ఆశ్చర్యాల కోసం కొంత డబ్బును పక్కన పెట్టండి.",
+learn_digital_title:"మీ డిజిటల్ బ్యాంకింగ్‌ను సురక్షితంగా ఉంచడం",learn_digital_body:"మీ బ్యాంకు ఖాతాకు 'సహాయం' చేస్తానని ఎవరైనా పంపిన యాప్‌లను ఇన్‌స్టాల్ చేయవద్దు లేదా లింక్‌లపై క్లిక్ చేయవద్దు.",
+profile_change_lang:"భాషను మార్చండి",profile_goal_gap_note:"పొదుపు-లక్ష్యం ట్రాకర్ భవిష్యత్ అప్‌డేట్‌లో వస్తుంది.",profile_reset_btn:"డెమోను రీసెట్ చేయండి",profile_guest_mode:"గెస్ట్ మోడ్",profile_signed_up:"సైన్ అప్ చేయబడింది",
+toast_reset_done:"డెమో రీసెట్ చేయబడింది"
+},
+
+ta:{
+nav_home:"முகப்பு",nav_tools:"கருவிகள்",nav_learn:"கற்றுக்கொள்",nav_profile:"சுயவிவரம்",tools_label:"கருவிகள்",home_tools_label:"பண கருவிகள்",btn_continue:"தொடரவும்",
+step_label_1:"படி 1 / 4",step_label_2:"படி 2 / 4",step_label_3:"படி 3 / 4",step_label_4:"படி 4 / 4",
+welcome_trust_badge:"100% பாதுகாப்பானது & இலவசம்",welcome_headline:"உங்கள் பணம். உங்கள் மொழி. உங்கள் கட்டுப்பாடு.",welcome_subtext:"வங்கிக்குச் செல்ல வேண்டாம் — கேளுங்கள், ArthaAI அனைத்தையும் உங்கள் மொழியில் விளக்கும்.",welcome_point_1:"பயன்படுத்த இலவசம், மறைமுக கட்டணங்கள் இல்லை",welcome_point_2:"தொடங்க வங்கிக் கணக்கு தேவையில்லை",welcome_point_3:"உங்கள் தரவு தனிப்பட்டதாகவே இருக்கும், நாங்கள் ஒருபோதும் விற்க மாட்டோம்",btn_get_started:"தொடங்குங்கள்",btn_explore_guest:"விருந்தினராகப் பார்க்கவும்",
+signup_title:"உங்கள் கணக்கை உருவாக்குங்கள்",btn_voice_signup:"குரலால் நிரப்ப தட்டவும்",label_name:"முழு பெயர்",placeholder_name:"எ.கா. தீரு குமார்",label_phone:"மொபைல் எண்",placeholder_phone:"10 இலக்க எண்",label_gender:"பாலினம்",label_gender_hint:"(உங்கள் AI குரலை நிர்ணயிக்கிறது)",label_gender_male:"ஆண்",label_gender_female:"பெண்",label_gender_other:"மற்றவை",label_occupation:"தொழில்",label_home_state:"சொந்த மாநிலம்",btn_signup_submit:"பதிவு செய்யவும்",
+occ_security_guard:"பாதுகாப்பு காவலர்",occ_factory_worker:"தொழிற்சாலை தொழிலாளி",occ_domestic_worker:"வீட்டு உதவியாளர்",occ_construction_worker:"கட்டுமான தொழிலாளி",occ_driver:"ஓட்டுநர்",occ_delivery_worker:"டெலிவரி பணியாளர்",occ_street_vendor:"தெரு வியாபாரி",occ_other:"மற்றவை",
+otp_title:"உங்கள் எண்ணை சரிபார்க்கவும்",otp_sub:"உங்கள் தொலைபேசிக்கு அனுப்பப்பட்ட 4-இலக்க குறியீட்டை உள்ளிடவும்",otp_demo_hint:"டெமோ முறை — எந்த 4 இலக்கமும் வேலை செய்யும்",btn_say_otp:"குறியீட்டைச் சொல்லுங்கள்",btn_verify:"சரிபார்க்கவும்",btn_resend:"குறியீட்டை மீண்டும் அனுப்பு",otp_verified_msg:"சரிபார்க்கப்பட்டது!",otp_verified_sub:"எல்லாம் தயார். தொடங்குவோம்.",
+home_greeting:"வரவேற்கிறோம்",guest_banner_text:"நீங்கள் விருந்தினராகப் பார்க்கிறீர்கள் — உங்கள் முன்னேற்றத்தைச் சேமிக்க பதிவு செய்யவும்",guest_banner_cta:"பதிவு செய்யவும்",tile_ask_ai:"ArthaAIயிடம் கேளுங்கள்",tile_ask_ai_sub:"குரல் அல்லது உரை, உடனடி பதில்கள்",
+tile_remittance:"வீட்டிற்கு பணம் அனுப்பு",tile_remittance_sub:"கட்டணங்களை ஒப்பிடுங்கள், அதிகம் சேமியுங்கள்",tile_schemes:"அரசு திட்டங்கள்",tile_schemes_sub:"நீங்கள் எதற்குத் தகுதியானவர் என்று பாருங்கள்",tile_savings:"சேமிப்பு & முதலீடு",tile_savings_sub:"உங்கள் வருமானத்தை வளர்க்கவும்",tile_wage:"சம்பள கண்காணிப்பு",tile_wage_sub:"உங்கள் தினசரி வருமானத்தைக் கண்காணிக்கவும்",
+voice_title:"ArthaAIயிடம் கேளுங்கள்",voice_sub:"வங்கி, பணம் அனுப்புதல் அல்லது அரசு திட்டங்கள் பற்றி கேளுங்கள்",voice_listening:"கேட்கிறேன்...",voice_thinking:"யோசிக்கிறேன்...",voice_placeholder:"உங்கள் கேள்வியை தட்டச்சு செய்யவும்...",voice_chip_bank:"வங்கிக் கணக்கை எப்படி திறப்பது?",voice_chip_money:"வீட்டிற்கு பணம் அனுப்ப மலிவான வழி எது?",voice_chip_scheme:"எனக்கு எந்த அரசு திட்டம் கிடைக்கும்?",voice_error:"நெட்வொர்க் சிக்கல். உங்கள் இணைப்பைச் சரிபார்க்கவும்.",btn_speak_again:"மீண்டும் கேளுங்கள்",
+remittance_title:"வீட்டிற்கு பணம் அனுப்பு",remittance_amount_label:"அனுப்ப வேண்டிய தொகை",remittance_compare_title:"உங்கள் விருப்பங்களை ஒப்பிடுங்கள்",remittance_savings_prefix:"முகவருக்குப் பதிலாக UPIயைத் தேர்ந்தெடுத்தால் உங்கள் சேமிப்பு",route_upi:"UPI",route_upi_time:"உடனடியாக",route_imps:"IMPS / வங்கி பரிமாற்றம்",route_imps_time:"சில நிமிடங்களில்",route_agent:"உள்ளூர் முகவர்",route_agent_time:"அதே நாளில், பணமாக",fee_free_label:"கட்டணம் இல்லை",badge_recommended:"பரிந்துரைக்கப்படுகிறது",
+schemes_title:"அரசு திட்டங்கள்",schemes_sub:"உங்கள் சுயவிவரத்திற்கு பொருந்தியது",schemes_gap_note:"மாநிலம் வாரியாக வடிகட்டுவது எதிர்கால புதுப்பிப்பில் வரும் — இறுதி தகுதியை எப்போதும் உங்கள் அருகிலுள்ள CSC மையம் அல்லது வங்கியில் உறுதிப்படுத்திக் கொள்ளுங்கள்.",badge_matches_you:"உங்களுக்குப் பொருந்தும்",scheme_jandhan_desc:"குறைந்தபட்ச இருப்பு இல்லாத இலவச வங்கிக் கணக்கு, மேலும் ₹2 லட்சம் விபத்துக் காப்பீடு. ஆதார் மூலம் எந்த தேசியமயமாக்கப்பட்ட வங்கியிலும் திறக்கவும்.",scheme_eshram_desc:"அமைப்புசாரா துறை தொழிலாளர்களுக்கு ₹2 லட்சம் விபத்து பாதுகாப்பு. ஆதார் மற்றும் மொபைல் எண்ணுடன் இலவசமாக பதிவு செய்யவும்.",scheme_pmjay_desc:"தகுதியான குடும்பங்களுக்கு ஆண்டுக்கு ₹5 லட்சம் வரை இலவச மருத்துவமனை சிகிச்சை. உங்கள் பெயரை CSC மையத்தில் சரிபார்க்கவும்.",scheme_esi_desc:"தகுதியான தொழிற்சாலை மற்றும் அமைப்புசார் துறை தொழிலாளர்களுக்கு நோய் அல்லது காயத்தின்போது மருத்துவப் பராமரிப்பு மற்றும் பண உதவி.",scheme_epf_desc:"ஒவ்வொரு மாதமும் முதலாளி மற்றும் ஊழியர் பங்களிப்புகளால் கட்டமைக்கப்பட்ட ஓய்வூதிய சேமிப்பு, அமைப்புசார் துறை வேலைகளுக்கு.",
+savings_title:"சேமிப்பு & முதலீடு",savings_sub:"நீங்கள் சேமிப்பதை வளர்க்க உதவும் பொதுவான தகவல் — விவரங்களை எப்போதும் உங்கள் அருகிலுள்ள வங்கி அல்லது தபால் அலுவலகத்தில் உறுதிப்படுத்திக் கொள்ளுங்கள்.",savings_rd_desc:"தபால் அலுவலக தொடர் வைப்பு — ஒவ்வொரு மாதமும் ஒரு குறிப்பிட்ட சிறிய தொகையை சேமியுங்கள், அரசு ஆதரவுடன், குறிப்பிட்ட ஆண்டுகளுக்கு.",savings_ppf_desc:"பொது வருங்கால வைப்பு நிதி (PPF) — அரசு ஆதரவுடன் நீண்டகால, வரி இல்லாத சேமிப்புக் கணக்கு.",savings_ssy_desc:"சுகன்யா சம்ரிதி யோஜனா — மகளின் எதிர்காலத்திற்காக சேமிக்கும் பெற்றோருக்கான அரசு திட்டம்.",
+wage_title:"சம்பள கண்காணிப்பு",wage_week_label:"இந்த வாரம்",wage_total_label:"இந்த மாதம்",wage_add_label:"இன்றைய சம்பளத்தைச் சேர்க்கவும்",btn_save:"சேமிக்கவும்",wage_added_toast:"இன்றைய சம்பளம் சேமிக்கப்பட்டது",
+learn_title:"கற்றுக்கொள்",learn_sub:"உங்கள் மொழியில் சிறு பாடங்கள், கேட்க தட்டவும்",learn_gap_note:"வாராந்திர நினைவூட்டல்கள் எதிர்கால புதுப்பிப்பில் வரும்.",btn_listen:"கேளுங்கள்",
+learn_saving_title:"சிறு சேமிப்புகள் ஏன் பெரியதாகின்றன",learn_saving_body:"தினமும் ₹20 சேமித்தாலும் ஆண்டுக்கு ₹7,000க்கும் மேலாகும். சிறியதாகத் தொடங்குங்கள், தொடர்ந்து இருங்கள்.",
+learn_scams_title:"போலி அழைப்புகள் மற்றும் செய்திகளைக் கண்டறிதல்",learn_scams_body:"எந்த வங்கியோ அரசு அலுவலகமோ அழைப்பில் உங்கள் OTP அல்லது PINயை ஒருபோதும் கேட்காது. கேட்டால் அழைப்பைத் துண்டியுங்கள்.",
+learn_upi_title:"UPIயை பாதுகாப்பாக பயன்படுத்துதல்",learn_upi_body:"உங்கள் UPI PINயை யாருக்கும் சொல்லாதீர்கள், பணம் பெறுவதற்குக் கூட வேண்டாம். பணம் அனுப்ப மட்டுமே PIN தேவை.",
+learn_schemes_title:"அரசு திட்டங்கள், எளிமையாக விளக்கப்பட்டவை",learn_schemes_body:"பல திட்டங்கள் இணைய இலவசம், ஆதார் மட்டுமே தேவை. உங்களுக்குப் பொருந்துவது எது என்று ArthaAIயிடம் கேளுங்கள்.",
+learn_emergency_title:"சிறு அவசர நிதியை உருவாக்குதல்",learn_emergency_body:"மருத்துவச் செலவு அல்லது வேலை இழந்த நாள் போன்ற எதிர்பாராதவற்றுக்காக சிறிது பணத்தை ஒதுக்கி வையுங்கள்.",
+learn_digital_title:"உங்கள் டிஜிட்டல் வங்கியை பாதுகாப்பாக வைத்திருத்தல்",learn_digital_body:"உங்கள் கணக்குக்கு 'உதவி' செய்வதாகச் சொல்லி யாராவது அனுப்பும் ஆப்களை நிறுவவோ இணைப்புகளை கிளிக் செய்யவோ வேண்டாம்.",
+profile_change_lang:"மொழியை மாற்று",profile_goal_gap_note:"சேமிப்பு-இலக்கு கண்காணிப்பு எதிர்கால புதுப்பிப்பில் வரும்.",profile_reset_btn:"டெமோவை மீட்டமை",profile_guest_mode:"விருந்தினர் முறை",profile_signed_up:"பதிவு செய்யப்பட்டது",
+toast_reset_done:"டெமோ மீட்டமைக்கப்பட்டது"
+},
+
+gu:{
+nav_home:"હોમ",nav_tools:"ટૂલ્સ",nav_learn:"શીખો",nav_profile:"પ્રોફાઇલ",tools_label:"ટૂલ્સ",home_tools_label:"પૈસાના ટૂલ્સ",btn_continue:"આગળ વધો",
+step_label_1:"પગલું 1 / 4",step_label_2:"પગલું 2 / 4",step_label_3:"પગલું 3 / 4",step_label_4:"પગલું 4 / 4",
+welcome_trust_badge:"100% સુરક્ષિત અને મફત",welcome_headline:"તમારા પૈસા. તમારી ભાષા. તમારું નિયંત્રણ.",welcome_subtext:"બેંકમાં જવાની ઝંઝટ નથી — ફક્ત પૂછો, ArthaAI તમારી ભાષામાં બધું સમજાવશે.",welcome_point_1:"વાપરવું મફત છે, ક્યારેય કોઈ છુપો ચાર્જ નહીં",welcome_point_2:"શરૂ કરવા માટે બેંક ખાતું જરૂરી નથી",welcome_point_3:"તમારો ડેટા ખાનગી રહે છે, અમે તેને ક્યારેય વેચતા નથી",btn_get_started:"શરૂ કરો",btn_explore_guest:"ગેસ્ટ તરીકે જુઓ",
+signup_title:"તમારું ખાતું બનાવો",btn_voice_signup:"અવાજથી ભરવા માટે ટેપ કરો",label_name:"પૂરું નામ",placeholder_name:"દા.ત. ધીરૂ કુમાર",label_phone:"મોબાઇલ નંબર",placeholder_phone:"10 અંકનો નંબર",label_gender:"લિંગ",label_gender_hint:"(તમારો AI અવાજ નક્કી કરે છે)",label_gender_male:"પુરુષ",label_gender_female:"સ્ત્રી",label_gender_other:"અન્ય",label_occupation:"વ્યવસાય",label_home_state:"વતન રાજ્ય",btn_signup_submit:"સાઇન અપ કરો",
+occ_security_guard:"સિક્યુરિટી ગાર્ડ",occ_factory_worker:"ફેક્ટરી કામદાર",occ_domestic_worker:"ઘરેલુ કામદાર",occ_construction_worker:"બાંધકામ મજૂર",occ_driver:"ડ્રાઇવર",occ_delivery_worker:"ડિલિવરી કામદાર",occ_street_vendor:"ફેરિયો",occ_other:"અન્ય",
+otp_title:"તમારો નંબર ચકાસો",otp_sub:"તમારા ફોન પર મોકલેલો 4-અંકનો કોડ દાખલ કરો",otp_demo_hint:"ડેમો મોડ — કોઈપણ 4 અંક ચાલશે",btn_say_otp:"કોડ બોલો",btn_verify:"ચકાસો",btn_resend:"કોડ ફરી મોકલો",otp_verified_msg:"ચકાસાયું!",otp_verified_sub:"બધું તૈયાર છે. ચાલો શરૂ કરીએ.",
+home_greeting:"સ્વાગત છે",guest_banner_text:"તમે ગેસ્ટ તરીકે જોઈ રહ્યા છો — તમારી પ્રગતિ સાચવવા સાઇન અપ કરો",guest_banner_cta:"સાઇન અપ કરો",tile_ask_ai:"ArthaAIને પૂછો",tile_ask_ai_sub:"અવાજ કે ટેક્સ્ટ, તરત જવાબ",
+tile_remittance:"ઘરે પૈસા મોકલો",tile_remittance_sub:"ફી સરખાવો, વધુ બચાવો",tile_schemes:"સરકારી યોજનાઓ",tile_schemes_sub:"તમે શેના માટે લાયક છો તે જુઓ",tile_savings:"બચત અને રોકાણ",tile_savings_sub:"તમારી કમાણી વધારો",tile_wage:"વેતન ટ્રેકર",tile_wage_sub:"તમારી રોજની કમાણી ટ્રેક કરો",
+voice_title:"ArthaAIને પૂછો",voice_sub:"બેંકિંગ, પૈસા મોકલવા અથવા સરકારી યોજનાઓ વિશે પૂછો",voice_listening:"સાંભળી રહ્યો છું...",voice_thinking:"વિચારી રહ્યો છું...",voice_placeholder:"તમારો પ્રશ્ન ટાઇપ કરો...",voice_chip_bank:"બેંક ખાતું કેવી રીતે ખોલવું?",voice_chip_money:"ઘરે પૈસા મોકલવાનો સૌથી સસ્તો રસ્તો કયો?",voice_chip_scheme:"મને કઈ સરકારી યોજના મળી શકે?",voice_error:"નેટવર્ક સમસ્યા. કૃપા કરી તમારું જોડાણ તપાસો.",btn_speak_again:"ફરી સાંભળો",
+remittance_title:"ઘરે પૈસા મોકલો",remittance_amount_label:"મોકલવાની રકમ",remittance_compare_title:"તમારા વિકલ્પો સરખાવો",remittance_savings_prefix:"એજન્ટને બદલે UPI પસંદ કરવાથી તમારી બચત",route_upi:"UPI",route_upi_time:"તરત જ",route_imps:"IMPS / બેંક ટ્રાન્સફર",route_imps_time:"થોડી મિનિટોમાં",route_agent:"સ્થાનિક એજન્ટ",route_agent_time:"તે જ દિવસે, રોકડમાં",fee_free_label:"કોઈ ફી નહીં",badge_recommended:"ભલામણ કરેલ",
+schemes_title:"સરકારી યોજનાઓ",schemes_sub:"તમારી પ્રોફાઇલ મુજબ",schemes_gap_note:"રાજ્ય પ્રમાણે ફિલ્ટર ભવિષ્યના અપડેટમાં આવશે — અંતિમ પાત્રતા હંમેશા તમારા નજીકના CSC કેન્દ્ર અથવા બેંકમાં ચકાસો.",badge_matches_you:"તમને બંધબેસે છે",scheme_jandhan_desc:"ન્યૂનતમ બેલેન્સ વગરનું મફત બેંક ખાતું, સાથે ₹2 લાખનો અકસ્માત વીમો. આધાર સાથે કોઈપણ રાષ્ટ્રીયકૃત બેંકમાં ખોલો.",scheme_eshram_desc:"અસંગઠિત ક્ષેત્રના કામદારો માટે ₹2 લાખનું અકસ્માત કવચ. આધાર અને મોબાઇલ નંબરથી મફત નોંધણી કરો.",scheme_pmjay_desc:"લાયક પરિવારો માટે વર્ષે ₹5 લાખ સુધીની મફત હોસ્પિટલ સારવાર. તમારું નામ CSC કેન્દ્રમાં ચકાસો.",scheme_esi_desc:"લાયક ફેક્ટરી અને સંગઠિત ક્ષેત્રના કામદારો માટે બીમારી કે ઈજા દરમિયાન સારવાર અને રોકડ સહાય.",scheme_epf_desc:"દર મહિને માલિક અને કર્મચારીના યોગદાનથી બનેલી નિવૃત્તિ બચત, સંગઠિત ક્ષેત્રની નોકરીઓ માટે.",
+savings_title:"બચત અને રોકાણ",savings_sub:"તમારી બચત વધારવામાં મદદરૂપ સામાન્ય માહિતી — વિગતો હંમેશા તમારી નજીકની બેંક અથવા પોસ્ટ ઓફિસમાં ચકાસો.",savings_rd_desc:"પોસ્ટ ઓફિસ રિકરિંગ ડિપોઝિટ — દર મહિને એક નિશ્ચિત નાની રકમ બચાવો, સરકારના સમર્થનથી, નિશ્ચિત વર્ષો માટે.",savings_ppf_desc:"પબ્લિક પ્રોવિડન્ટ ફંડ (PPF) — સરકારના સમર્થનવાળું લાંબા ગાળાનું, કરમુક્ત બચત ખાતું.",savings_ssy_desc:"સુકન્યા સમૃદ્ધિ યોજના — દીકરીના ભવિષ્ય માટે બચત કરતા માતાપિતા માટે સરકારી યોજના.",
+wage_title:"વેતન ટ્રેકર",wage_week_label:"આ અઠવાડિયે",wage_total_label:"આ મહિને",wage_add_label:"આજની મજૂરી ઉમેરો",btn_save:"સાચવો",wage_added_toast:"આજની મજૂરી સચવાઈ",
+learn_title:"શીખો",learn_sub:"તમારી ભાષામાં ટૂંકા પાઠ, સાંભળવા ટેપ કરો",learn_gap_note:"સાપ્તાહિક રિમાઇન્ડર ભવિષ્યના અપડેટમાં આવશે.",btn_listen:"સાંભળો",
+learn_saving_title:"નાની બચત કેમ મોટી બને છે",learn_saving_body:"રોજ ₹20 બચાવવાથી પણ વર્ષે ₹7,000થી વધુ થાય છે. નાનેથી શરૂ કરો, નિયમિત રહો.",
+learn_scams_title:"નકલી કૉલ અને મેસેજ ઓળખવા",learn_scams_body:"કોઈ પણ બેંક કે સરકારી ઓફિસ ફોન પર ક્યારેય તમારો OTP કે PIN માંગશે નહીં. માંગે તો ફોન કાપી નાખો.",
+learn_upi_title:"UPIનો સુરક્ષિત ઉપયોગ",learn_upi_body:"તમારો UPI PIN કોઈને ન કહો, પૈસા મેળવવા માટે પણ નહીં. PIN ફક્ત પૈસા મોકલવા માટે જ જોઈએ.",
+learn_schemes_title:"સરકારી યોજનાઓ, સરળ ભાષામાં",learn_schemes_body:"ઘણી યોજનાઓમાં જોડાવું મફત છે અને ફક્ત આધારની જરૂર છે. તમારા માટે કઈ યોગ્ય છે તે ArthaAIને પૂછો.",
+learn_emergency_title:"નાનું ઇમરજન્સી ફંડ બનાવવું",learn_emergency_body:"અચાનક જરૂરિયાત માટે થોડા પૈસા અલગ રાખો, જેમ કે મેડિકલ બિલ કે કામ છૂટવાનો દિવસ.",
+learn_digital_title:"તમારી ડિજિટલ બેંકિંગ સુરક્ષિત રાખવી",learn_digital_body:"તમારા ખાતામાં 'મદદ' કરવાના નામે કોઈ મોકલે તેવી એપ ઇન્સ્ટોલ ન કરો કે લિંક પર ક્લિક ન કરો.",
+profile_change_lang:"ભાષા બદલો",profile_goal_gap_note:"બચત-લક્ષ્ય ટ્રેકર ભવિષ્યના અપડેટમાં આવશે.",profile_reset_btn:"ડેમો રીસેટ કરો",profile_guest_mode:"ગેસ્ટ મોડ",profile_signed_up:"સાઇન અપ થયું",
+toast_reset_done:"ડેમો રીસેટ થયો"
+},
+
+ur:{
+nav_home:"ہوم",nav_tools:"ٹولز",nav_learn:"سیکھیں",nav_profile:"پروفائل",tools_label:"ٹولز",home_tools_label:"پیسوں کے ٹولز",btn_continue:"جاری رکھیں",
+step_label_1:"مرحلہ 1 / 4",step_label_2:"مرحلہ 2 / 4",step_label_3:"مرحلہ 3 / 4",step_label_4:"مرحلہ 4 / 4",
+welcome_trust_badge:"100% محفوظ اور مفت",welcome_headline:"آپ کا پیسہ۔ آپ کی زبان۔ آپ کا اختیار۔",welcome_subtext:"بینک جانے کی ضرورت نہیں — بس پوچھیں، ArthaAI آپ کی زبان میں سب کچھ سمجھائے گا۔",welcome_point_1:"استعمال مفت ہے، کبھی کوئی چھپا ہوا چارج نہیں",welcome_point_2:"شروع کرنے کے لیے بینک اکاؤنٹ ضروری نہیں",welcome_point_3:"آپ کا ڈیٹا نجی رہتا ہے، ہم اسے کبھی نہیں بیچتے",btn_get_started:"شروع کریں",btn_explore_guest:"مہمان کے طور پر دیکھیں",
+signup_title:"اپنا اکاؤنٹ بنائیں",btn_voice_signup:"آواز سے بھرنے کے لیے ٹیپ کریں",label_name:"پورا نام",placeholder_name:"مثلاً دھیرو کمار",label_phone:"موبائل نمبر",placeholder_phone:"10 ہندسوں کا نمبر",label_gender:"جنس",label_gender_hint:"(آپ کی AI آواز طے کرتا ہے)",label_gender_male:"مرد",label_gender_female:"عورت",label_gender_other:"دیگر",label_occupation:"پیشہ",label_home_state:"آبائی ریاست",btn_signup_submit:"سائن اپ کریں",
+occ_security_guard:"سیکیورٹی گارڈ",occ_factory_worker:"فیکٹری ورکر",occ_domestic_worker:"گھریلو ملازم",occ_construction_worker:"تعمیراتی مزدور",occ_driver:"ڈرائیور",occ_delivery_worker:"ڈیلیوری ورکر",occ_street_vendor:"پھیری والا",occ_other:"دیگر",
+otp_title:"اپنا نمبر تصدیق کریں",otp_sub:"اپنے فون پر بھیجا گیا 4 ہندسوں کا کوڈ درج کریں",otp_demo_hint:"ڈیمو موڈ — کوئی بھی 4 ہندسے کام کریں گے",btn_say_otp:"کوڈ بولیں",btn_verify:"تصدیق کریں",btn_resend:"کوڈ دوبارہ بھیجیں",otp_verified_msg:"تصدیق ہو گئی!",otp_verified_sub:"سب تیار ہے۔ چلیں شروع کرتے ہیں۔",
+home_greeting:"خوش آمدید",guest_banner_text:"آپ مہمان کے طور پر دیکھ رہے ہیں — اپنی پیش رفت محفوظ کرنے کے لیے سائن اپ کریں",guest_banner_cta:"سائن اپ کریں",tile_ask_ai:"ArthaAI سے پوچھیں",tile_ask_ai_sub:"آواز یا تحریر، فوری جوابات",
+tile_remittance:"گھر پیسے بھیجیں",tile_remittance_sub:"فیس کا موازنہ کریں، زیادہ بچائیں",tile_schemes:"سرکاری اسکیمیں",tile_schemes_sub:"دیکھیں آپ کس کے اہل ہیں",tile_savings:"بچت اور سرمایہ کاری",tile_savings_sub:"اپنی کمائی بڑھائیں",tile_wage:"اجرت ٹریکر",tile_wage_sub:"اپنی روزانہ کی کمائی ٹریک کریں",
+voice_title:"ArthaAI سے پوچھیں",voice_sub:"بینکنگ، پیسے بھیجنے یا سرکاری اسکیموں کے بارے میں پوچھیں",voice_listening:"سن رہا ہوں...",voice_thinking:"سوچ رہا ہوں...",voice_placeholder:"اپنا سوال لکھیں...",voice_chip_bank:"بینک اکاؤنٹ کیسے کھولیں؟",voice_chip_money:"گھر پیسے بھیجنے کا سب سے سستا طریقہ کیا ہے؟",voice_chip_scheme:"مجھے کون سی سرکاری اسکیم مل سکتی ہے؟",voice_error:"نیٹ ورک میں مسئلہ ہے۔ براہ کرم اپنا کنکشن چیک کریں۔",btn_speak_again:"دوبارہ سنیں",
+remittance_title:"گھر پیسے بھیجیں",remittance_amount_label:"بھیجنے کی رقم",remittance_compare_title:"اپنے اختیارات کا موازنہ کریں",remittance_savings_prefix:"ایجنٹ کی بجائے UPI منتخب کرنے پر آپ کی بچت",route_upi:"UPI",route_upi_time:"فوری",route_imps:"IMPS / بینک ٹرانسفر",route_imps_time:"چند منٹوں میں",route_agent:"مقامی ایجنٹ",route_agent_time:"اسی دن، نقد میں",fee_free_label:"کوئی فیس نہیں",badge_recommended:"تجویز کردہ",
+schemes_title:"سرکاری اسکیمیں",schemes_sub:"آپ کی پروفائل کے مطابق",schemes_gap_note:"ریاست کے مطابق فلٹر مستقبل کے اپڈیٹ میں آئے گا — حتمی اہلیت ہمیشہ اپنے قریبی CSC مرکز یا بینک میں تصدیق کریں۔",badge_matches_you:"آپ کے لیے موزوں",scheme_jandhan_desc:"کم از کم بیلنس کے بغیر مفت بینک اکاؤنٹ، ساتھ ₹2 لاکھ کا حادثاتی بیمہ۔ آدھار کے ساتھ کسی بھی قومی بینک میں کھولیں۔",scheme_eshram_desc:"غیر منظم شعبے کے مزدوروں کے لیے ₹2 لاکھ کا حادثاتی تحفظ۔ آدھار اور موبائل نمبر سے مفت رجسٹر کریں۔",scheme_pmjay_desc:"اہل خاندانوں کے لیے سال میں ₹5 لاکھ تک مفت ہسپتال علاج۔ اپنا نام CSC مرکز میں چیک کریں۔",scheme_esi_desc:"اہل فیکٹری اور منظم شعبے کے کارکنوں کے لیے بیماری یا چوٹ کے دوران علاج اور نقد امداد۔",scheme_epf_desc:"ہر مہینے آجر اور ملازم کے تعاون سے بننے والی ریٹائرمنٹ بچت، منظم شعبے کی ملازمتوں کے لیے۔",
+savings_title:"بچت اور سرمایہ کاری",savings_sub:"آپ کی بچت بڑھانے میں مدد کرنے والی عمومی معلومات — تفصیلات ہمیشہ اپنے قریبی بینک یا پوسٹ آفس میں تصدیق کریں۔",savings_rd_desc:"پوسٹ آفس ریکرنگ ڈپازٹ — ہر مہینے ایک مقررہ چھوٹی رقم بچائیں، حکومتی حمایت کے ساتھ، مقررہ سالوں کے لیے۔",savings_ppf_desc:"پبلک پراویڈنٹ فنڈ (PPF) — حکومتی حمایت کے ساتھ طویل مدتی، ٹیکس فری بچت اکاؤنٹ۔",savings_ssy_desc:"سکنیا سمردھی یوجنا — بیٹی کے مستقبل کے لیے بچت کرنے والے والدین کے لیے سرکاری اسکیم۔",
+wage_title:"اجرت ٹریکر",wage_week_label:"اس ہفتے",wage_total_label:"اس مہینے",wage_add_label:"آج کی اجرت شامل کریں",btn_save:"محفوظ کریں",wage_added_toast:"آج کی اجرت محفوظ ہو گئی",
+learn_title:"سیکھیں",learn_sub:"آپ کی زبان میں مختصر اسباق، سننے کے لیے ٹیپ کریں",learn_gap_note:"ہفتہ وار یاد دہانیاں مستقبل کے اپڈیٹ میں آئیں گی۔",btn_listen:"سنیں",
+learn_saving_title:"چھوٹی بچت کیوں بڑی بن جاتی ہے",learn_saving_body:"روزانہ ₹20 بچانا بھی سال میں ₹7,000 سے زیادہ بن جاتا ہے۔ چھوٹے سے شروع کریں، مستقل رہیں۔",
+learn_scams_title:"جعلی کالز اور پیغامات کی پہچان",learn_scams_body:"کوئی بھی بینک یا سرکاری دفتر کبھی کال پر آپ کا OTP یا PIN نہیں مانگے گا۔ اگر مانگے تو فون بند کر دیں۔",
+learn_upi_title:"UPI کا محفوظ استعمال",learn_upi_body:"اپنا UPI PIN کسی کو نہ بتائیں، پیسے وصول کرنے کے لیے بھی نہیں۔ PIN صرف پیسے بھیجنے کے لیے درکار ہے۔",
+learn_schemes_title:"سرکاری اسکیمیں، آسان زبان میں",learn_schemes_body:"بہت سی اسکیمیں شامل ہونے کے لیے مفت ہیں اور صرف آدھار درکار ہے۔ ArthaAI سے پوچھیں آپ کے لیے کون سی موزوں ہے۔",
+learn_emergency_title:"چھوٹا ایمرجنسی فنڈ بنانا",learn_emergency_body:"اچانک ضرورت کے لیے تھوڑے پیسے الگ رکھیں، جیسے میڈیکل بل یا کام چھوٹنے کا دن۔",
+learn_digital_title:"اپنی ڈیجیٹل بینکنگ کو محفوظ رکھنا",learn_digital_body:"کوئی بھی ایپ انسٹال نہ کریں یا لنک پر کلک نہ کریں جو کوئی آپ کے اکاؤنٹ میں 'مدد' کے نام پر بھیجے۔",
+profile_change_lang:"زبان تبدیل کریں",profile_goal_gap_note:"بچت کے ہدف کا ٹریکر مستقبل کے اپڈیٹ میں آئے گا۔",profile_reset_btn:"ڈیمو ری سیٹ کریں",profile_guest_mode:"مہمان موڈ",profile_signed_up:"سائن اپ ہو چکا ہے",
+toast_reset_done:"ڈیمو ری سیٹ ہو گیا"
+},
+
+kn:{
+nav_home:"ಹೋಮ್",nav_tools:"ಟೂಲ್ಸ್",nav_learn:"ಕಲಿಯಿರಿ",nav_profile:"ಪ್ರೊಫೈಲ್",tools_label:"ಟೂಲ್ಸ್",home_tools_label:"ಹಣಕಾಸು ಟೂಲ್ಸ್",btn_continue:"ಮುಂದುವರಿಸಿ",
+step_label_1:"ಹಂತ 1 / 4",step_label_2:"ಹಂತ 2 / 4",step_label_3:"ಹಂತ 3 / 4",step_label_4:"ಹಂತ 4 / 4",
+welcome_trust_badge:"100% ಸುರಕ್ಷಿತ ಮತ್ತು ಉಚಿತ",welcome_headline:"ನಿಮ್ಮ ಹಣ. ನಿಮ್ಮ ಭಾಷೆ. ನಿಮ್ಮ ನಿಯಂತ್ರಣ.",welcome_subtext:"ಬ್ಯಾಂಕಿಗೆ ಹೋಗುವ ಅಗತ್ಯವಿಲ್ಲ — ಕೇಳಿ ಸಾಕು, ArthaAI ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಎಲ್ಲವನ್ನೂ ವಿವರಿಸುತ್ತದೆ.",welcome_point_1:"ಬಳಸಲು ಉಚಿತ, ಎಂದಿಗೂ ಗುಪ್ತ ಶುಲ್ಕ ಇಲ್ಲ",welcome_point_2:"ಪ್ರಾರಂಭಿಸಲು ಬ್ಯಾಂಕ್ ಖಾತೆ ಅಗತ್ಯವಿಲ್ಲ",welcome_point_3:"ನಿಮ್ಮ ಡೇಟಾ ಖಾಸಗಿಯಾಗಿ ಉಳಿಯುತ್ತದೆ, ನಾವು ಅದನ್ನು ಎಂದಿಗೂ ಮಾರುವುದಿಲ್ಲ",btn_get_started:"ಪ್ರಾರಂಭಿಸಿ",btn_explore_guest:"ಅತಿಥಿಯಾಗಿ ವೀಕ್ಷಿಸಿ",
+signup_title:"ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಿ",btn_voice_signup:"ಧ್ವನಿಯಿಂದ ಭರ್ತಿ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",label_name:"ಪೂರ್ಣ ಹೆಸರು",placeholder_name:"ಉದಾ. ಧೀರು ಕುಮಾರ್",label_phone:"ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",placeholder_phone:"10 ಅಂಕಿಗಳ ಸಂಖ್ಯೆ",label_gender:"ಲಿಂಗ",label_gender_hint:"(ನಿಮ್ಮ AI ಧ್ವನಿಯನ್ನು ನಿರ್ಧರಿಸುತ್ತದೆ)",label_gender_male:"ಪುರುಷ",label_gender_female:"ಮಹಿಳೆ",label_gender_other:"ಇತರೆ",label_occupation:"ಉದ್ಯೋಗ",label_home_state:"ಸ್ವಂತ ರಾಜ್ಯ",btn_signup_submit:"ಸೈನ್ ಅಪ್ ಮಾಡಿ",
+occ_security_guard:"ಭದ್ರತಾ ಸಿಬ್ಬಂದಿ",occ_factory_worker:"ಕಾರ್ಖಾನೆ ಕಾರ್ಮಿಕ",occ_domestic_worker:"ಮನೆ ಕೆಲಸಗಾರ",occ_construction_worker:"ನಿರ್ಮಾಣ ಕಾರ್ಮಿಕ",occ_driver:"ಚಾಲಕ",occ_delivery_worker:"ಡೆಲಿವರಿ ಕಾರ್ಮಿಕ",occ_street_vendor:"ಬೀದಿ ವ್ಯಾಪಾರಿ",occ_other:"ಇತರೆ",
+otp_title:"ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ",otp_sub:"ನಿಮ್ಮ ಫೋನ್‌ಗೆ ಕಳುಹಿಸಿದ 4-ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ",otp_demo_hint:"ಡೆಮೊ ಮೋಡ್ — ಯಾವುದೇ 4 ಅಂಕಿಗಳು ಕೆಲಸ ಮಾಡುತ್ತವೆ",btn_say_otp:"ಕೋಡ್ ಹೇಳಿ",btn_verify:"ಪರಿಶೀಲಿಸಿ",btn_resend:"ಕೋಡ್ ಮತ್ತೆ ಕಳುಹಿಸಿ",otp_verified_msg:"ಪರಿಶೀಲಿಸಲಾಗಿದೆ!",otp_verified_sub:"ಎಲ್ಲವೂ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಾರಂಭಿಸೋಣ.",
+home_greeting:"ಸ್ವಾಗತ",guest_banner_text:"ನೀವು ಅತಿಥಿಯಾಗಿ ವೀಕ್ಷಿಸುತ್ತಿದ್ದೀರಿ — ನಿಮ್ಮ ಪ್ರಗತಿಯನ್ನು ಉಳಿಸಲು ಸೈನ್ ಅಪ್ ಮಾಡಿ",guest_banner_cta:"ಸೈನ್ ಅಪ್ ಮಾಡಿ",tile_ask_ai:"ArthaAI ಅನ್ನು ಕೇಳಿ",tile_ask_ai_sub:"ಧ್ವನಿ ಅಥವಾ ಪಠ್ಯ, ತಕ್ಷಣದ ಉತ್ತರಗಳು",
+tile_remittance:"ಮನೆಗೆ ಹಣ ಕಳುಹಿಸಿ",tile_remittance_sub:"ಶುಲ್ಕಗಳನ್ನು ಹೋಲಿಸಿ, ಹೆಚ್ಚು ಉಳಿಸಿ",tile_schemes:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",tile_schemes_sub:"ನೀವು ಯಾವುದಕ್ಕೆ ಅರ್ಹರು ಎಂದು ನೋಡಿ",tile_savings:"ಉಳಿತಾಯ ಮತ್ತು ಹೂಡಿಕೆ",tile_savings_sub:"ನಿಮ್ಮ ಗಳಿಕೆಯನ್ನು ಬೆಳೆಸಿ",tile_wage:"ವೇತನ ಟ್ರ್ಯಾಕರ್",tile_wage_sub:"ನಿಮ್ಮ ದೈನಂದಿನ ಗಳಿಕೆಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ",
+voice_title:"ArthaAI ಅನ್ನು ಕೇಳಿ",voice_sub:"ಬ್ಯಾಂಕಿಂಗ್, ಹಣ ಕಳುಹಿಸುವುದು ಅಥವಾ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ",voice_listening:"ಆಲಿಸುತ್ತಿದ್ದೇನೆ...",voice_thinking:"ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ...",voice_placeholder:"ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ...",voice_chip_bank:"ಬ್ಯಾಂಕ್ ಖಾತೆ ಹೇಗೆ ತೆರೆಯುವುದು?",voice_chip_money:"ಮನೆಗೆ ಹಣ ಕಳುಹಿಸಲು ಅಗ್ಗದ ಮಾರ್ಗ ಯಾವುದು?",voice_chip_scheme:"ನನಗೆ ಯಾವ ಸರ್ಕಾರಿ ಯೋಜನೆ ಸಿಗಬಹುದು?",voice_error:"ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.",btn_speak_again:"ಮತ್ತೆ ಕೇಳಿ",
+remittance_title:"ಮನೆಗೆ ಹಣ ಕಳುಹಿಸಿ",remittance_amount_label:"ಕಳುಹಿಸಬೇಕಾದ ಮೊತ್ತ",remittance_compare_title:"ನಿಮ್ಮ ಆಯ್ಕೆಗಳನ್ನು ಹೋಲಿಸಿ",remittance_savings_prefix:"ಏಜೆಂಟ್ ಬದಲು UPI ಆಯ್ಕೆ ಮಾಡಿದರೆ ನಿಮ್ಮ ಉಳಿತಾಯ",route_upi:"UPI",route_upi_time:"ತಕ್ಷಣ",route_imps:"IMPS / ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ",route_imps_time:"ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ",route_agent:"ಸ್ಥಳೀಯ ಏಜೆಂಟ್",route_agent_time:"ಅದೇ ದಿನ, ನಗದಿನಲ್ಲಿ",fee_free_label:"ಶುಲ್ಕವಿಲ್ಲ",badge_recommended:"ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ",
+schemes_title:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",schemes_sub:"ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗಿದೆ",schemes_gap_note:"ರಾಜ್ಯದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡುವುದು ಭವಿಷ್ಯದ ಅಪ್‌ಡೇಟ್‌ನಲ್ಲಿ ಬರುತ್ತದೆ — ಅಂತಿಮ ಅರ್ಹತೆಯನ್ನು ಯಾವಾಗಲೂ ನಿಮ್ಮ ಹತ್ತಿರದ CSC ಕೇಂದ್ರ ಅಥವಾ ಬ್ಯಾಂಕಿನಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",badge_matches_you:"ನಿಮಗೆ ಸೂಕ್ತವಾಗಿದೆ",scheme_jandhan_desc:"ಕನಿಷ್ಠ ಬ್ಯಾಲೆನ್ಸ್ ಇಲ್ಲದ ಉಚಿತ ಬ್ಯಾಂಕ್ ಖಾತೆ, ಜೊತೆಗೆ ₹2 ಲಕ್ಷ ಅಪಘಾತ ವಿಮೆ. ಆಧಾರ್‌ನೊಂದಿಗೆ ಯಾವುದೇ ರಾಷ್ಟ್ರೀಕೃತ ಬ್ಯಾಂಕಿನಲ್ಲಿ ತೆರೆಯಿರಿ.",scheme_eshram_desc:"ಅಸಂಘಟಿತ ವಲಯದ ಕಾರ್ಮಿಕರಿಗೆ ₹2 ಲಕ್ಷ ಅಪಘಾತ ರಕ್ಷಣೆ. ಆಧಾರ್ ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಉಚಿತವಾಗಿ ನೋಂದಾಯಿಸಿ.",scheme_pmjay_desc:"ಅರ್ಹ ಕುಟುಂಬಗಳಿಗೆ ವರ್ಷಕ್ಕೆ ₹5 ಲಕ್ಷದವರೆಗೆ ಉಚಿತ ಆಸ್ಪತ್ರೆ ಚಿಕಿತ್ಸೆ. ನಿಮ್ಮ ಹೆಸರನ್ನು CSC ಕೇಂದ್ರದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",scheme_esi_desc:"ಅರ್ಹ ಕಾರ್ಖಾನೆ ಮತ್ತು ಸಂಘಟಿತ ವಲಯದ ಕಾರ್ಮಿಕರಿಗೆ ಅನಾರೋಗ್ಯ ಅಥವಾ ಗಾಯದ ಸಮಯದಲ್ಲಿ ಚಿಕಿತ್ಸೆ ಮತ್ತು ನಗದು ಬೆಂಬಲ.",scheme_epf_desc:"ಪ್ರತಿ ತಿಂಗಳು ಉದ್ಯೋಗದಾತ ಮತ್ತು ಉದ್ಯೋಗಿಯ ಕೊಡುಗೆಗಳಿಂದ ನಿರ್ಮಿಸಲಾದ ನಿವೃತ್ತಿ ಉಳಿತಾಯ, ಸಂಘಟಿತ ವಲಯದ ಉದ್ಯೋಗಗಳಿಗೆ.",
+savings_title:"ಉಳಿತಾಯ ಮತ್ತು ಹೂಡಿಕೆ",savings_sub:"ನಿಮ್ಮ ಉಳಿತಾಯವನ್ನು ಬೆಳೆಸಲು ಸಹಾಯ ಮಾಡುವ ಸಾಮಾನ್ಯ ಮಾಹಿತಿ — ವಿವರಗಳನ್ನು ಯಾವಾಗಲೂ ನಿಮ್ಮ ಹತ್ತಿರದ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",savings_rd_desc:"ಅಂಚೆ ಕಚೇರಿ ಆವರ್ತಕ ಠೇವಣಿ — ಪ್ರತಿ ತಿಂಗಳು ಒಂದು ನಿಗದಿತ ಸಣ್ಣ ಮೊತ್ತವನ್ನು ಉಳಿಸಿ, ಸರ್ಕಾರದ ಬೆಂಬಲದೊಂದಿಗೆ, ನಿಗದಿತ ವರ್ಷಗಳವರೆಗೆ.",savings_ppf_desc:"ಸಾರ್ವಜನಿಕ ಭವಿಷ್ಯ ನಿಧಿ (PPF) — ಸರ್ಕಾರದ ಬೆಂಬಲದೊಂದಿಗೆ ದೀರ್ಘಕಾಲೀನ, ತೆರಿಗೆ ಮುಕ್ತ ಉಳಿತಾಯ ಖಾತೆ.",savings_ssy_desc:"ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಯೋಜನೆ — ಮಗಳ ಭವಿಷ್ಯಕ್ಕಾಗಿ ಉಳಿಸುವ ಪೋಷಕರಿಗಾಗಿ ಸರ್ಕಾರಿ ಯೋಜನೆ.",
+wage_title:"ವೇತನ ಟ್ರ್ಯಾಕರ್",wage_week_label:"ಈ ವಾರ",wage_total_label:"ಈ ತಿಂಗಳು",wage_add_label:"ಇಂದಿನ ವೇತನವನ್ನು ಸೇರಿಸಿ",btn_save:"ಉಳಿಸಿ",wage_added_toast:"ಇಂದಿನ ವೇತನ ಉಳಿಸಲಾಗಿದೆ",
+learn_title:"ಕಲಿಯಿರಿ",learn_sub:"ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಸಣ್ಣ ಪಾಠಗಳು, ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",learn_gap_note:"ಸಾಪ್ತಾಹಿಕ ಜ್ಞಾಪನೆಗಳು ಭವಿಷ್ಯದ ಅಪ್‌ಡೇಟ್‌ನಲ್ಲಿ ಬರುತ್ತವೆ.",btn_listen:"ಕೇಳಿ",
+learn_saving_title:"ಸಣ್ಣ ಉಳಿತಾಯ ಏಕೆ ದೊಡ್ಡದಾಗುತ್ತದೆ",learn_saving_body:"ಪ್ರತಿದಿನ ₹20 ಉಳಿಸಿದರೂ ವರ್ಷಕ್ಕೆ ₹7,000ಕ್ಕಿಂತ ಹೆಚ್ಚು ಆಗುತ್ತದೆ. ಚಿಕ್ಕದಾಗಿ ಪ್ರಾರಂಭಿಸಿ, ಸ್ಥಿರವಾಗಿರಿ.",
+learn_scams_title:"ನಕಲಿ ಕರೆಗಳು ಮತ್ತು ಸಂದೇಶಗಳನ್ನು ಗುರುತಿಸುವುದು",learn_scams_body:"ಯಾವುದೇ ಬ್ಯಾಂಕ್ ಅಥವಾ ಸರ್ಕಾರಿ ಕಚೇರಿ ಕರೆಯಲ್ಲಿ ಎಂದಿಗೂ ನಿಮ್ಮ OTP ಅಥವಾ PIN ಕೇಳುವುದಿಲ್ಲ. ಕೇಳಿದರೆ ಫೋನ್ ಕಡಿತಗೊಳಿಸಿ.",
+learn_upi_title:"UPI ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಬಳಸುವುದು",learn_upi_body:"ನಿಮ್ಮ UPI PIN ಅನ್ನು ಯಾರಿಗೂ ಹೇಳಬೇಡಿ, ಹಣ ಸ್ವೀಕರಿಸಲು ಸಹ ಬೇಡ. ಹಣ ಕಳುಹಿಸಲು ಮಾತ್ರ PIN ಅಗತ್ಯವಿದೆ.",
+learn_schemes_title:"ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು, ಸರಳವಾಗಿ ವಿವರಿಸಲಾಗಿದೆ",learn_schemes_body:"ಅನೇಕ ಯೋಜನೆಗಳು ಸೇರಲು ಉಚಿತ ಮತ್ತು ಕೇವಲ ನಿಮ್ಮ ಆಧಾರ್ ಅಗತ್ಯವಿದೆ. ನಿಮಗೆ ಯಾವುದು ಸೂಕ್ತ ಎಂದು ArthaAI ಅನ್ನು ಕೇಳಿ.",
+learn_emergency_title:"ಸಣ್ಣ ತುರ್ತು ನಿಧಿಯನ್ನು ನಿರ್ಮಿಸುವುದು",learn_emergency_body:"ವೈದ್ಯಕೀಯ ಬಿಲ್ ಅಥವಾ ಕೆಲಸ ಕಳೆದುಕೊಂಡ ದಿನದಂತಹ ಅನಿರೀಕ್ಷಿತಗಳಿಗಾಗಿ ಸ್ವಲ್ಪ ಹಣವನ್ನು ಬದಿಗಿಡಿ.",
+learn_digital_title:"ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಬ್ಯಾಂಕಿಂಗ್ ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡುವುದು",learn_digital_body:"ನಿಮ್ಮ ಖಾತೆಗೆ 'ಸಹಾಯ' ಮಾಡುತ್ತೇನೆ ಎಂದು ಯಾರಾದರೂ ಕಳುಹಿಸುವ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಬೇಡಿ ಅಥವಾ ಲಿಂಕ್‌ಗಳ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಬೇಡಿ.",
+profile_change_lang:"ಭಾಷೆ ಬದಲಾಯಿಸಿ",profile_goal_gap_note:"ಉಳಿತಾಯ-ಗುರಿ ಟ್ರ್ಯಾಕರ್ ಭವಿಷ್ಯದ ಅಪ್‌ಡೇಟ್‌ನಲ್ಲಿ ಬರುತ್ತದೆ.",profile_reset_btn:"ಡೆಮೊ ಮರುಹೊಂದಿಸಿ",profile_guest_mode:"ಅತಿಥಿ ಮೋಡ್",profile_signed_up:"ಸೈನ್ ಅಪ್ ಆಗಿದೆ",
+toast_reset_done:"ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ"
+},
+
+or:{
+nav_home:"ହୋମ୍",nav_tools:"ଟୁଲ୍ସ",nav_learn:"ଶିଖନ୍ତୁ",nav_profile:"ପ୍ରୋଫାଇଲ୍",tools_label:"ଟୁଲ୍ସ",home_tools_label:"ଟଙ୍କା ଟୁଲ୍ସ",btn_continue:"ଆଗକୁ ବଢନ୍ତୁ",
+step_label_1:"ପାହାଚ 1 / 4",step_label_2:"ପାହାଚ 2 / 4",step_label_3:"ପାହାଚ 3 / 4",step_label_4:"ପାହାଚ 4 / 4",
+welcome_trust_badge:"100% ସୁରକ୍ଷିତ ଏବଂ ମାଗଣା",welcome_headline:"ଆପଣଙ୍କ ଟଙ୍କା। ଆପଣଙ୍କ ଭାଷା। ଆପଣଙ୍କ ନିୟନ୍ତ୍ରଣ।",welcome_subtext:"ବ୍ୟାଙ୍କକୁ ଯିବାର ଝଞ୍ଜାଟ ନାହିଁ — କେବଳ ପଚାରନ୍ତୁ, ArthaAI ଆପଣଙ୍କ ଭାଷାରେ ସବୁ ବୁଝାଇବ।",welcome_point_1:"ବ୍ୟବହାର ମାଗଣା, କେବେ ହେଁ ଲୁକ୍କାୟିତ ଚାର୍ଜ ନାହିଁ",welcome_point_2:"ଆରମ୍ଭ କରିବାକୁ ବ୍ୟାଙ୍କ ଖାତା ଆବଶ୍ୟକ ନାହିଁ",welcome_point_3:"ଆପଣଙ୍କ ତଥ୍ୟ ବ୍ୟକ୍ତିଗତ ରହେ, ଆମେ ଏହାକୁ କେବେ ବିକ୍ରି କରୁନାହୁଁ",btn_get_started:"ଆରମ୍ଭ କରନ୍ତୁ",btn_explore_guest:"ଅତିଥି ଭାବରେ ଦେଖନ୍ତୁ",
+signup_title:"ଆପଣଙ୍କ ଖାତା ତିଆରି କରନ୍ତୁ",btn_voice_signup:"ସ୍ୱର ଦ୍ୱାରା ପୂରଣ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ",label_name:"ପୂରା ନାମ",placeholder_name:"ଉଦା. ଧୀରୁ କୁମାର",label_phone:"ମୋବାଇଲ ନମ୍ବର",placeholder_phone:"10 ଅଙ୍କ ବିଶିଷ୍ଟ ନମ୍ବର",label_gender:"ଲିଙ୍ଗ",label_gender_hint:"(ଆପଣଙ୍କ AI ସ୍ୱର ସ୍ଥିର କରେ)",label_gender_male:"ପୁରୁଷ",label_gender_female:"ମହିଳା",label_gender_other:"ଅନ୍ୟାନ୍ୟ",label_occupation:"ବୃତ୍ତି",label_home_state:"ନିଜ ରାଜ୍ୟ",btn_signup_submit:"ସାଇନ୍ ଅପ୍ କରନ୍ତୁ",
+occ_security_guard:"ସୁରକ୍ଷା ରକ୍ଷୀ",occ_factory_worker:"କାରଖାନା ଶ୍ରମିକ",occ_domestic_worker:"ଘରୋଇ ସହାୟକ",occ_construction_worker:"ନିର୍ମାଣ ଶ୍ରମିକ",occ_driver:"ଡ୍ରାଇଭର",occ_delivery_worker:"ଡେଲିଭରୀ କର୍ମୀ",occ_street_vendor:"ରାସ୍ତା ବ୍ୟବସାୟୀ",occ_other:"ଅନ୍ୟାନ୍ୟ",
+otp_title:"ଆପଣଙ୍କ ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ",otp_sub:"ଆପଣଙ୍କ ଫୋନ୍‌କୁ ପଠାଯାଇଥିବା 4-ଅଙ୍କ କୋଡ୍ ପ୍ରବେଶ କରନ୍ତୁ",otp_demo_hint:"ଡେମୋ ମୋଡ୍ — ଯେକୌଣସି 4 ଅଙ୍କ କାମ କରିବ",btn_say_otp:"କୋଡ୍ କୁହନ୍ତୁ",btn_verify:"ଯାଞ୍ଚ କରନ୍ତୁ",btn_resend:"କୋଡ୍ ପୁଣି ପଠାନ୍ତୁ",otp_verified_msg:"ଯାଞ୍ଚ ହୋଇଗଲା!",otp_verified_sub:"ସବୁ ପ୍ରସ୍ତୁତ। ଚାଲନ୍ତୁ ଆରମ୍ଭ କରିବା।",
+home_greeting:"ସ୍ୱାଗତ",guest_banner_text:"ଆପଣ ଅତିଥି ଭାବରେ ଦେଖୁଛନ୍ତି — ଆପଣଙ୍କ ପ୍ରଗତି ସେଭ୍ କରିବାକୁ ସାଇନ୍ ଅପ୍ କରନ୍ତୁ",guest_banner_cta:"ସାଇନ୍ ଅପ୍ କରନ୍ତୁ",tile_ask_ai:"ArthaAIକୁ ପଚାରନ୍ତୁ",tile_ask_ai_sub:"ସ୍ୱର କିମ୍ବା ଟେକ୍ସଟ, ତୁରନ୍ତ ଉତ୍ତର",
+tile_remittance:"ଘରକୁ ଟଙ୍କା ପଠାନ୍ତୁ",tile_remittance_sub:"ଫି ତୁଳନା କରନ୍ତୁ, ଅଧିକ ସଞ୍ଚୟ କରନ୍ତୁ",tile_schemes:"ସରକାରୀ ଯୋଜନା",tile_schemes_sub:"ଆପଣ କେଉଁଥିପାଇଁ ଯୋଗ୍ୟ ଦେଖନ୍ତୁ",tile_savings:"ସଞ୍ଚୟ ଏବଂ ବିନିଯୋଗ",tile_savings_sub:"ଆପଣଙ୍କ ରୋଜଗାର ବଢାନ୍ତୁ",tile_wage:"ମଜୁରୀ ଟ୍ରାକର୍",tile_wage_sub:"ଆପଣଙ୍କ ଦୈନିକ ରୋଜଗାର ଟ୍ରାକ୍ କରନ୍ତୁ",
+voice_title:"ArthaAIକୁ ପଚାରନ୍ତୁ",voice_sub:"ବ୍ୟାଙ୍କିଂ, ଟଙ୍କା ପଠାଇବା କିମ୍ବା ସରକାରୀ ଯୋଜନା ବିଷୟରେ ପଚାରନ୍ତୁ",voice_listening:"ଶୁଣୁଛି...",voice_thinking:"ଚିନ୍ତା କରୁଛି...",voice_placeholder:"ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଟାଇପ୍ କରନ୍ତୁ...",voice_chip_bank:"ବ୍ୟାଙ୍କ ଖାତା କିପରି ଖୋଲିବେ?",voice_chip_money:"ଘରକୁ ଟଙ୍କା ପଠାଇବାର ସସ୍ତା ଉପାୟ କ'ଣ?",voice_chip_scheme:"ମୁଁ କେଉଁ ସରକାରୀ ଯୋଜନା ପାଇପାରିବି?",voice_error:"ନେଟୱାର୍କ ସମସ୍ୟା। ଦୟାକରି ଆପଣଙ୍କ ସଂଯୋଗ ଯାଞ୍ଚ କରନ୍ତୁ।",btn_speak_again:"ପୁଣି ଶୁଣନ୍ତୁ",
+remittance_title:"ଘରକୁ ଟଙ୍କା ପଠାନ୍ତୁ",remittance_amount_label:"ପଠାଇବାକୁ ଥିବା ରାଶି",remittance_compare_title:"ଆପଣଙ୍କ ବିକଳ୍ପଗୁଡ଼ିକ ତୁଳନା କରନ୍ତୁ",remittance_savings_prefix:"ଏଜେଣ୍ଟ ପରିବର୍ତ୍ତେ UPI ବାଛିଲେ ଆପଣଙ୍କ ସଞ୍ଚୟ",route_upi:"UPI",route_upi_time:"ତୁରନ୍ତ",route_imps:"IMPS / ବ୍ୟାଙ୍କ ଟ୍ରାନ୍ସଫର",route_imps_time:"କିଛି ମିନିଟ ମଧ୍ୟରେ",route_agent:"ସ୍ଥାନୀୟ ଏଜେଣ୍ଟ",route_agent_time:"ସେହି ଦିନ, ନଗଦରେ",fee_free_label:"କୌଣସି ଫି ନାହିଁ",badge_recommended:"ସୁପାରିଶ କରାଯାଇଛି",
+schemes_title:"ସରକାରୀ ଯୋଜନା",schemes_sub:"ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ ଅନୁଯାୟୀ",schemes_gap_note:"ରାଜ୍ୟ ଅନୁସାରେ ଫିଲ୍ଟର କରିବା ଭବିଷ୍ୟତ ଅପଡେଟରେ ଆସୁଛି — ଅନ୍ତିମ ଯୋଗ୍ୟତା ସର୍ବଦା ଆପଣଙ୍କ ନିକଟସ୍ଥ CSC କେନ୍ଦ୍ର କିମ୍ବା ବ୍ୟାଙ୍କରେ ନିଶ୍ଚିତ କରନ୍ତୁ।",badge_matches_you:"ଆପଣଙ୍କ ପାଇଁ ଉପଯୁକ୍ତ",scheme_jandhan_desc:"ସର୍ବନିମ୍ନ ବାଲାନ୍ସ ନଥିବା ମାଗଣା ବ୍ୟାଙ୍କ ଖାତା, ସାଙ୍ଗକୁ ₹2 ଲକ୍ଷ ଦୁର୍ଘଟଣା ବୀମା। ଆଧାର ସହିତ ଯେକୌଣସି ଜାତୀୟକୃତ ବ୍ୟାଙ୍କରେ ଖୋଲନ୍ତୁ।",scheme_eshram_desc:"ଅସଙ୍ଗଠିତ କ୍ଷେତ୍ର ଶ୍ରମିକଙ୍କ ପାଇଁ ₹2 ଲକ୍ଷ ଦୁର୍ଘଟଣା କଭର। ଆଧାର ଏବଂ ମୋବାଇଲ ନମ୍ବର ସହିତ ମାଗଣାରେ ପଞ୍ଜୀକରଣ କରନ୍ତୁ।",scheme_pmjay_desc:"ଯୋଗ୍ୟ ପରିବାରଙ୍କ ପାଇଁ ବର୍ଷକୁ ₹5 ଲକ୍ଷ ପର୍ଯ୍ୟନ୍ତ ମାଗଣା ଡାକ୍ତରଖାନା ଚିକିତ୍ସା। ଆପଣଙ୍କ ନାମ CSC କେନ୍ଦ୍ରରେ ଯାଞ୍ଚ କରନ୍ତୁ।",scheme_esi_desc:"ଯୋଗ୍ୟ କାରଖାନା ଏବଂ ସଙ୍ଗଠିତ କ୍ଷେତ୍ର କର୍ମଚାରୀଙ୍କ ପାଇଁ ଅସୁସ୍ଥତା କିମ୍ବା ଆଘାତ ସମୟରେ ଚିକିତ୍ସା ଏବଂ ନଗଦ ସହାୟତା।",scheme_epf_desc:"ପ୍ରତି ମାସ ମାଲିକ ଏବଂ କର୍ମଚାରୀଙ୍କ ଅବଦାନରୁ ତିଆରି ହେଉଥିବା ଅବସର ସଞ୍ଚୟ, ସଙ୍ଗଠିତ କ୍ଷେତ୍ର ଚାକିରି ପାଇଁ।",
+savings_title:"ସଞ୍ଚୟ ଏବଂ ବିନିଯୋଗ",savings_sub:"ଆପଣଙ୍କ ସଞ୍ଚୟ ବଢାଇବାରେ ସାହାଯ୍ୟ କରୁଥିବା ସାଧାରଣ ସୂଚନା — ବିବରଣୀ ସର୍ବଦା ଆପଣଙ୍କ ନିକଟସ୍ଥ ବ୍ୟାଙ୍କ କିମ୍ବା ପୋଷ୍ଟ ଅଫିସରେ ନିଶ୍ଚିତ କରନ୍ତୁ।",savings_rd_desc:"ପୋଷ୍ଟ ଅଫିସ ରିକରିଙ୍ଗ ଡିପୋଜିଟ — ପ୍ରତି ମାସ ଏକ ନିର୍ଦ୍ଦିଷ୍ଟ ଛୋଟ ରାଶି ସଞ୍ଚୟ କରନ୍ତୁ, ସରକାରୀ ସମର୍ଥନ ସହିତ, ନିର୍ଦ୍ଦିଷ୍ଟ ବର୍ଷ ପାଇଁ।",savings_ppf_desc:"ପବ୍ଲିକ୍ ପ୍ରୋଭିଡେଣ୍ଟ ଫଣ୍ଡ (PPF) — ସରକାରୀ ସମର୍ଥନ ସହିତ ଦୀର୍ଘକାଳୀନ, କର-ମୁକ୍ତ ସଞ୍ଚୟ ଖାତା।",savings_ssy_desc:"ସୁକନ୍ୟା ସମୃଦ୍ଧି ଯୋଜନା — ଝିଅର ଭବିଷ୍ୟତ ପାଇଁ ସଞ୍ଚୟ କରୁଥିବା ପିତାମାତାଙ୍କ ପାଇଁ ସରକାରୀ ଯୋଜନା।",
+wage_title:"ମଜୁରୀ ଟ୍ରାକର୍",wage_week_label:"ଏହି ସପ୍ତାହ",wage_total_label:"ଏହି ମାସ",wage_add_label:"ଆଜିର ମଜୁରୀ ଯୋଗ କରନ୍ତୁ",btn_save:"ସେଭ୍ କରନ୍ତୁ",wage_added_toast:"ଆଜିର ମଜୁରୀ ସେଭ୍ ହେଲା",
+learn_title:"ଶିଖନ୍ତୁ",learn_sub:"ଆପଣଙ୍କ ଭାଷାରେ ଛୋଟ ପାଠ, ଶୁଣିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ",learn_gap_note:"ସାପ୍ତାହିକ ରିମାଇଣ୍ଡର ଭବିଷ୍ୟତ ଅପଡେଟରେ ଆସିବ।",btn_listen:"ଶୁଣନ୍ତୁ",
+learn_saving_title:"ଛୋଟ ସଞ୍ଚୟ କାହିଁକି ବଡ ହୋଇଯାଏ",learn_saving_body:"ପ୍ରତିଦିନ ₹20 ସଞ୍ଚୟ କଲେ ମଧ୍ୟ ବର୍ଷକୁ ₹7,000ରୁ ଅଧିକ ହୋଇଯାଏ। ଛୋଟରୁ ଆରମ୍ଭ କରନ୍ତୁ, ନିୟମିତ ରୁହନ୍ତୁ।",
+learn_scams_title:"ଭୁଆଁ କଲ୍ ଏବଂ ମେସେଜ୍ ଚିହ୍ନଟ କରିବା",learn_scams_body:"କୌଣସି ବ୍ୟାଙ୍କ କିମ୍ବା ସରକାରୀ କାର୍ଯ୍ୟାଳୟ କେବେ ହେଁ କଲ୍‌ରେ ଆପଣଙ୍କ OTP କିମ୍ବା PIN ମାଗିବେ ନାହିଁ। ମାଗିଲେ ଫୋନ୍ କାଟି ଦିଅନ୍ତୁ।",
+learn_upi_title:"UPI ସୁରକ୍ଷିତ ଭାବରେ ବ୍ୟବହାର କରିବା",learn_upi_body:"ଆପଣଙ୍କ UPI PIN କାହାକୁ କୁହନ୍ତୁ ନାହିଁ, ଟଙ୍କା ପାଇବାକୁ ମଧ୍ୟ ନୁହେଁ। ଟଙ୍କା ପଠାଇବାକୁ ହିଁ PIN ଆବଶ୍ୟକ।",
+learn_schemes_title:"ସରକାରୀ ଯୋଜନା, ସରଳ ଭାଷାରେ",learn_schemes_body:"ଅନେକ ଯୋଜନାରେ ଯୋଗ ଦେବା ମାଗଣା ଏବଂ କେବଳ ଆଧାର ଆବଶ୍ୟକ। ଆପଣଙ୍କ ପାଇଁ କେଉଁଟି ଉପଯୁକ୍ତ ArthaAIକୁ ପଚାରନ୍ତୁ।",
+learn_emergency_title:"ଛୋଟ ଜରୁରୀକାଳୀନ ପାଣ୍ଠି ତିଆରି କରିବା",learn_emergency_body:"ଡାକ୍ତରୀ ବିଲ୍ କିମ୍ବା କାମ ହରାଇଥିବା ଦିନ ଭଳି ଆକସ୍ମିକ ଆବଶ୍ୟକତା ପାଇଁ ଟିକିଏ ଟଙ୍କା ଅଲଗା ରଖନ୍ତୁ।",
+learn_digital_title:"ଡିଜିଟାଲ ବ୍ୟାଙ୍କିଂକୁ ସୁରକ୍ଷିତ ରଖିବା",learn_digital_body:"ଆପଣଙ୍କ ଖାତାରେ 'ସାହାଯ୍ୟ' କରିବା ନାମରେ କେହି ପଠାଉଥିବା ଆପ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ ନାହିଁ କିମ୍ବା ଲିଙ୍କ୍ ଉପରେ କ୍ଲିକ୍ କରନ୍ତୁ ନାହିଁ।",
+profile_change_lang:"ଭାଷା ବଦଳାନ୍ତୁ",profile_goal_gap_note:"ସଞ୍ଚୟ-ଲକ୍ଷ୍ୟ ଟ୍ରାକର୍ ଭବିଷ୍ୟତ ଅପଡେଟରେ ଆସିବ।",profile_reset_btn:"ଡେମୋ ରିସେଟ୍ କରନ୍ତୁ",profile_guest_mode:"ଅତିଥି ମୋଡ୍",profile_signed_up:"ସାଇନ୍ ଅପ୍ ହୋଇଛି",
+toast_reset_done:"ଡେମୋ ରିସେଟ୍ ହେଲା"
+},
+
+ml:{
+nav_home:"ഹോം",nav_tools:"ടൂൾസ്",nav_learn:"പഠിക്കൂ",nav_profile:"പ്രൊഫൈൽ",tools_label:"ടൂൾസ്",home_tools_label:"പണ ടൂളുകൾ",btn_continue:"തുടരുക",
+step_label_1:"ഘട്ടം 1 / 4",step_label_2:"ഘട്ടം 2 / 4",step_label_3:"ഘട്ടം 3 / 4",step_label_4:"ഘട്ടം 4 / 4",
+welcome_trust_badge:"100% സുരക്ഷിതം & സൗജന്യം",welcome_headline:"നിങ്ങളുടെ പണം. നിങ്ങളുടെ ഭാഷ. നിങ്ങളുടെ നിയന്ത്രണം.",welcome_subtext:"ബാങ്കിൽ പോകേണ്ട ആവശ്യമില്ല — ചോദിച്ചാൽ മതി, ArthaAI നിങ്ങളുടെ ഭാഷയിൽ എല്ലാം വിശദീകരിക്കും.",welcome_point_1:"ഉപയോഗിക്കാൻ സൗജന്യം, ഒളിഞ്ഞ ചാർജുകൾ ഒരിക്കലുമില്ല",welcome_point_2:"തുടങ്ങാൻ ബാങ്ക് അക്കൗണ്ട് ആവശ്യമില്ല",welcome_point_3:"നിങ്ങളുടെ ഡാറ്റ സ്വകാര്യമായി തുടരും, ഞങ്ങൾ ഒരിക്കലും വിൽക്കില്ല",btn_get_started:"തുടങ്ങാം",btn_explore_guest:"ഗസ്റ്റായി കാണുക",
+signup_title:"നിങ്ങളുടെ അക്കൗണ്ട് ഉണ്ടാക്കുക",btn_voice_signup:"ശബ്ദത്തിലൂടെ പൂരിപ്പിക്കാൻ ടാപ്പ് ചെയ്യുക",label_name:"മുഴുവൻ പേര്",placeholder_name:"ഉദാ. ധീരു കുമാർ",label_phone:"മൊബൈൽ നമ്പർ",placeholder_phone:"10 അക്ക നമ്പർ",label_gender:"ലിംഗം",label_gender_hint:"(നിങ്ങളുടെ AI ശബ്ദം നിശ്ചയിക്കുന്നു)",label_gender_male:"പുരുഷൻ",label_gender_female:"സ്ത്രീ",label_gender_other:"മറ്റുള്ളവ",label_occupation:"തൊഴിൽ",label_home_state:"സ്വദേശ സംസ്ഥാനം",btn_signup_submit:"സൈൻ അപ്പ് ചെയ്യുക",
+occ_security_guard:"സെക്യൂരിറ്റി ഗാർഡ്",occ_factory_worker:"ഫാക്ടറി തൊഴിലാളി",occ_domestic_worker:"ഗാർഹിക തൊഴിലാളി",occ_construction_worker:"നിർമ്മാണ തൊഴിലാളി",occ_driver:"ഡ്രൈവർ",occ_delivery_worker:"ഡെലിവറി തൊഴിലാളി",occ_street_vendor:"തെരുവ് കച്ചവടക്കാരൻ",occ_other:"മറ്റുള്ളവ",
+otp_title:"നിങ്ങളുടെ നമ്പർ പരിശോധിക്കുക",otp_sub:"നിങ്ങളുടെ ഫോണിലേക്ക് അയച്ച 4 അക്ക കോഡ് നൽകുക",otp_demo_hint:"ഡെമോ മോഡ് — ഏത് 4 അക്കവും പ്രവർത്തിക്കും",btn_say_otp:"കോഡ് പറയുക",btn_verify:"പരിശോധിക്കുക",btn_resend:"കോഡ് വീണ്ടും അയയ്ക്കുക",otp_verified_msg:"പരിശോധിച്ചു!",otp_verified_sub:"എല്ലാം തയ്യാർ. നമുക്ക് തുടങ്ങാം.",
+home_greeting:"സ്വാഗതം",guest_banner_text:"നിങ്ങൾ ഗസ്റ്റായി കാണുകയാണ് — പുരോഗതി സേവ് ചെയ്യാൻ സൈൻ അപ്പ് ചെയ്യുക",guest_banner_cta:"സൈൻ അപ്പ് ചെയ്യുക",tile_ask_ai:"ArthaAIയോട് ചോദിക്കൂ",tile_ask_ai_sub:"ശബ്ദമോ ടെക്സ്റ്റോ, തൽക്ഷണ ഉത്തരങ്ങൾ",
+tile_remittance:"വീട്ടിലേക്ക് പണം അയയ്ക്കുക",tile_remittance_sub:"ഫീസ് താരതമ്യം ചെയ്യുക, കൂടുതൽ ലാഭിക്കുക",tile_schemes:"സർക്കാർ പദ്ധതികൾ",tile_schemes_sub:"നിങ്ങൾ എന്തിന് അർഹനാണെന്ന് കാണുക",tile_savings:"സമ്പാദ്യവും നിക്ഷേപവും",tile_savings_sub:"നിങ്ങളുടെ വരുമാനം വളർത്തുക",tile_wage:"വേതന ട്രാക്കർ",tile_wage_sub:"നിങ്ങളുടെ ദൈനംദിന വരുമാനം ട്രാക്ക് ചെയ്യുക",
+voice_title:"ArthaAIയോട് ചോദിക്കൂ",voice_sub:"ബാങ്കിംഗ്, പണം അയയ്ക്കൽ അല്ലെങ്കിൽ സർക്കാർ പദ്ധതികളെക്കുറിച്ച് ചോദിക്കുക",voice_listening:"കേൾക്കുന്നു...",voice_thinking:"ചിന്തിക്കുന്നു...",voice_placeholder:"നിങ്ങളുടെ ചോദ്യം ടൈപ്പ് ചെയ്യുക...",voice_chip_bank:"ബാങ്ക് അക്കൗണ്ട് എങ്ങനെ തുറക്കാം?",voice_chip_money:"വീട്ടിലേക്ക് പണം അയയ്ക്കാൻ ഏറ്റവും വിലകുറഞ്ഞ വഴി ഏതാണ്?",voice_chip_scheme:"എനിക്ക് ഏത് സർക്കാർ പദ്ധതി ലഭിക്കും?",voice_error:"നെറ്റ്‌വർക്ക് പ്രശ്നം. ദയവായി നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക.",btn_speak_again:"വീണ്ടും കേൾക്കുക",
+remittance_title:"വീട്ടിലേക്ക് പണം അയയ്ക്കുക",remittance_amount_label:"അയയ്ക്കേണ്ട തുക",remittance_compare_title:"നിങ്ങളുടെ ഓപ്ഷനുകൾ താരതമ്യം ചെയ്യുക",remittance_savings_prefix:"ഏജന്റിന് പകരം UPI തിരഞ്ഞെടുത്താൽ നിങ്ങളുടെ ലാഭം",route_upi:"UPI",route_upi_time:"തൽക്ഷണം",route_imps:"IMPS / ബാങ്ക് ട്രാൻസ്ഫർ",route_imps_time:"ചില മിനിറ്റുകൾക്കുള്ളിൽ",route_agent:"പ്രാദേശിക ഏജന്റ്",route_agent_time:"അതേ ദിവസം, പണമായി",fee_free_label:"ഫീസ് ഇല്ല",badge_recommended:"ശുപാർശ ചെയ്യുന്നു",
+schemes_title:"സർക്കാർ പദ്ധതികൾ",schemes_sub:"നിങ്ങളുടെ പ്രൊഫൈലിന് അനുയോജ്യം",schemes_gap_note:"സംസ്ഥാനം അനുസരിച്ചുള്ള ഫിൽട്ടർ ഭാവി അപ്‌ഡേറ്റിൽ വരും — അന്തിമ യോഗ്യത എപ്പോഴും നിങ്ങളുടെ അടുത്തുള്ള CSC കേന്ദ്രത്തിലോ ബാങ്കിലോ ഉറപ്പാക്കുക.",badge_matches_you:"നിങ്ങൾക്ക് ചേരും",scheme_jandhan_desc:"ഏറ്റവും കുറഞ്ഞ ബാലൻസ് ഇല്ലാത്ത സൗജന്യ ബാങ്ക് അക്കൗണ്ട്, കൂടെ ₹2 ലക്ഷം അപകട ഇൻഷുറൻസ്. ആധാർ ഉപയോഗിച്ച് ഏത് ദേശസാൽകൃത ബാങ്കിലും തുറക്കുക.",scheme_eshram_desc:"അസംഘടിത മേഖലയിലെ തൊഴിലാളികൾക്ക് ₹2 ലക്ഷം അപകട കവർ. ആധാറും മൊബൈൽ നമ്പറും ഉപയോഗിച്ച് സൗജന്യമായി രജിസ്റ്റർ ചെയ്യുക.",scheme_pmjay_desc:"യോഗ്യരായ കുടുംബങ്ങൾക്ക് വർഷത്തിൽ ₹5 ലക്ഷം വരെ സൗജന്യ ആശുപത്രി ചികിത്സ. നിങ്ങളുടെ പേര് CSC കേന്ദ്രത്തിൽ പരിശോധിക്കുക.",scheme_esi_desc:"യോഗ്യരായ ഫാക്ടറി, സംഘടിത മേഖലാ തൊഴിലാളികൾക്ക് അസുഖമോ പരിക്കോ ഉള്ളപ്പോൾ ചികിത്സയും പണസഹായവും.",scheme_epf_desc:"എല്ലാ മാസവും തൊഴിലുടമയുടെയും ജീവനക്കാരന്റെയും സംഭാവനകളിൽ നിന്ന് നിർമ്മിക്കുന്ന വിരമിക്കൽ സമ്പാദ്യം, സംഘടിത മേഖലാ ജോലികൾക്ക്.",
+savings_title:"സമ്പാദ്യവും നിക്ഷേപവും",savings_sub:"നിങ്ങളുടെ സമ്പാദ്യം വളർത്താൻ സഹായിക്കുന്ന പൊതുവായ വിവരങ്ങൾ — വിശദാംശങ്ങൾ എപ്പോഴും നിങ്ങളുടെ അടുത്തുള്ള ബാങ്കിലോ പോസ്റ്റ് ഓഫീസിലോ ഉറപ്പാക്കുക.",savings_rd_desc:"പോസ്റ്റ് ഓഫീസ് റെക്കറിംഗ് ഡെപ്പോസിറ്റ് — എല്ലാ മാസവും ഒരു നിശ്ചിത ചെറിയ തുക സമ്പാദിക്കുക, സർക്കാർ പിന്തുണയോടെ, നിശ്ചിത വർഷങ്ങളിലേക്ക്.",savings_ppf_desc:"പബ്ലിക് പ്രൊവിഡന്റ് ഫണ്ട് (PPF) — സർക്കാർ പിന്തുണയുള്ള ദീർഘകാല, നികുതി രഹിത സമ്പാദ്യ അക്കൗണ്ട്.",savings_ssy_desc:"സുകന്യ സമൃദ്ധി യോജന — മകളുടെ ഭാവിക്കായി സമ്പാദിക്കുന്ന മാതാപിതാക്കൾക്കുള്ള സർക്കാർ പദ്ധതി.",
+wage_title:"വേതന ട്രാക്കർ",wage_week_label:"ഈ ആഴ്ച",wage_total_label:"ഈ മാസം",wage_add_label:"ഇന്നത്തെ വേതനം ചേർക്കുക",btn_save:"സേവ് ചെയ്യുക",wage_added_toast:"ഇന്നത്തെ വേതനം സേവ് ചെയ്തു",
+learn_title:"പഠിക്കൂ",learn_sub:"നിങ്ങളുടെ ഭാഷയിൽ ചെറിയ പാഠങ്ങൾ, കേൾക്കാൻ ടാപ്പ് ചെയ്യുക",learn_gap_note:"പ്രതിവാര ഓർമ്മപ്പെടുത്തലുകൾ ഭാവി അപ്‌ഡേറ്റിൽ വരും.",btn_listen:"കേൾക്കുക",
+learn_saving_title:"ചെറിയ സമ്പാദ്യങ്ങൾ എന്തുകൊണ്ട് വലുതാകുന്നു",learn_saving_body:"ദിവസവും ₹20 സമ്പാദിച്ചാലും വർഷത്തിൽ ₹7,000ത്തിലധികമാകും. ചെറുതായി തുടങ്ങുക, സ്ഥിരത പുലർത്തുക.",
+learn_scams_title:"വ്യാജ കോളുകളും സന്ദേശങ്ങളും തിരിച്ചറിയൽ",learn_scams_body:"ഒരു ബാങ്കോ സർക്കാർ ഓഫീസോ ഒരിക്കലും കോളിൽ നിങ്ങളുടെ OTP അല്ലെങ്കിൽ PIN ചോദിക്കില്ല. ചോദിച്ചാൽ ഫോൺ കട്ട് ചെയ്യുക.",
+learn_upi_title:"UPI സുരക്ഷിതമായി ഉപയോഗിക്കൽ",learn_upi_body:"നിങ്ങളുടെ UPI PIN ആർക്കും പറയരുത്, പണം സ്വീകരിക്കാൻ പോലും വേണ്ട. പണം അയയ്ക്കാൻ മാത്രമേ PIN ആവശ്യമുള്ളൂ.",
+learn_schemes_title:"സർക്കാർ പദ്ധതികൾ, ലളിതമായി വിശദീകരിച്ചത്",learn_schemes_body:"പല പദ്ധതികളും ചേരാൻ സൗജന്യമാണ്, ആധാർ മാത്രം മതി. നിങ്ങൾക്ക് ഏതാണ് ചേരുന്നതെന്ന് ArthaAIയോട് ചോദിക്കുക.",
+learn_emergency_title:"ചെറിയ അടിയന്തര ഫണ്ട് ഉണ്ടാക്കൽ",learn_emergency_body:"മെഡിക്കൽ ബില്ലോ ജോലി നഷ്ടപ്പെട്ട ദിവസമോ പോലുള്ള അപ്രതീക്ഷിതങ്ങൾക്കായി കുറച്ച് പണം മാറ്റിവയ്ക്കുക.",
+learn_digital_title:"ഡിജിറ്റൽ ബാങ്കിംഗ് സുരക്ഷിതമായി സൂക്ഷിക്കൽ",learn_digital_body:"നിങ്ങളുടെ അക്കൗണ്ടിനെ 'സഹായിക്കാൻ' ആരെങ്കിലും അയക്കുന്ന ആപ്പുകൾ ഇൻസ്റ്റോൾ ചെയ്യരുത് അല്ലെങ്കിൽ ലിങ്കുകളിൽ ക്ലിക്ക് ചെയ്യരുത്.",
+profile_change_lang:"ഭാഷ മാറ്റുക",profile_goal_gap_note:"സമ്പാദ്യ ലക്ഷ്യ ട്രാക്കർ ഭാവി അപ്‌ഡേറ്റിൽ വരും.",profile_reset_btn:"ഡെമോ റീസെറ്റ് ചെയ്യുക",profile_guest_mode:"ഗസ്റ്റ് മോഡ്",profile_signed_up:"സൈൻ അപ്പ് ചെയ്തു",
+toast_reset_done:"ഡെമോ റീസെറ്റ് ചെയ്തു"
+},
+
+pa:{
+nav_home:"ਹੋਮ",nav_tools:"ਟੂਲਸ",nav_learn:"ਸਿੱਖੋ",nav_profile:"ਪ੍ਰੋਫਾਈਲ",tools_label:"ਟੂਲਸ",home_tools_label:"ਪੈਸਿਆਂ ਦੇ ਟੂਲਸ",btn_continue:"ਅੱਗੇ ਵਧੋ",
+step_label_1:"ਪੜਾਅ 1 / 4",step_label_2:"ਪੜਾਅ 2 / 4",step_label_3:"ਪੜਾਅ 3 / 4",step_label_4:"ਪੜਾਅ 4 / 4",
+welcome_trust_badge:"100% ਸੁਰੱਖਿਅਤ ਅਤੇ ਮੁਫ਼ਤ",welcome_headline:"ਤੁਹਾਡਾ ਪੈਸਾ। ਤੁਹਾਡੀ ਭਾਸ਼ਾ। ਤੁਹਾਡਾ ਕੰਟਰੋਲ।",welcome_subtext:"ਬੈਂਕ ਜਾਣ ਦੀ ਲੋੜ ਨਹੀਂ — ਬੱਸ ਪੁੱਛੋ, ArthaAI ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਸਭ ਕੁਝ ਸਮਝਾਏਗਾ।",welcome_point_1:"ਵਰਤੋਂ ਮੁਫ਼ਤ ਹੈ, ਕਦੇ ਕੋਈ ਲੁਕਿਆ ਚਾਰਜ ਨਹੀਂ",welcome_point_2:"ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਬੈਂਕ ਖਾਤਾ ਜ਼ਰੂਰੀ ਨਹੀਂ",welcome_point_3:"ਤੁਹਾਡਾ ਡੇਟਾ ਨਿੱਜੀ ਰਹਿੰਦਾ ਹੈ, ਅਸੀਂ ਇਸਨੂੰ ਕਦੇ ਨਹੀਂ ਵੇਚਦੇ",btn_get_started:"ਸ਼ੁਰੂ ਕਰੋ",btn_explore_guest:"ਗੈਸਟ ਵਜੋਂ ਦੇਖੋ",
+signup_title:"ਆਪਣਾ ਖਾਤਾ ਬਣਾਓ",btn_voice_signup:"ਆਵਾਜ਼ ਨਾਲ ਭਰਨ ਲਈ ਟੈਪ ਕਰੋ",label_name:"ਪੂਰਾ ਨਾਮ",placeholder_name:"ਜਿਵੇਂ ਧੀਰੂ ਕੁਮਾਰ",label_phone:"ਮੋਬਾਈਲ ਨੰਬਰ",placeholder_phone:"10 ਅੰਕਾਂ ਦਾ ਨੰਬਰ",label_gender:"ਲਿੰਗ",label_gender_hint:"(ਤੁਹਾਡੀ AI ਆਵਾਜ਼ ਤੈਅ ਕਰਦਾ ਹੈ)",label_gender_male:"ਪੁਰਸ਼",label_gender_female:"ਔਰਤ",label_gender_other:"ਹੋਰ",label_occupation:"ਕੰਮ",label_home_state:"ਜੱਦੀ ਰਾਜ",btn_signup_submit:"ਸਾਈਨ ਅੱਪ ਕਰੋ",
+occ_security_guard:"ਸਕਿਓਰਿਟੀ ਗਾਰਡ",occ_factory_worker:"ਫੈਕਟਰੀ ਵਰਕਰ",occ_domestic_worker:"ਘਰੇਲੂ ਕਾਮਾ",occ_construction_worker:"ਉਸਾਰੀ ਮਜ਼ਦੂਰ",occ_driver:"ਡਰਾਈਵਰ",occ_delivery_worker:"ਡਿਲੀਵਰੀ ਵਰਕਰ",occ_street_vendor:"ਫੇਰੀ ਵਾਲਾ",occ_other:"ਹੋਰ",
+otp_title:"ਆਪਣਾ ਨੰਬਰ ਵੈਰੀਫਾਈ ਕਰੋ",otp_sub:"ਆਪਣੇ ਫੋਨ 'ਤੇ ਭੇਜਿਆ 4-ਅੰਕਾਂ ਦਾ ਕੋਡ ਦਾਖਲ ਕਰੋ",otp_demo_hint:"ਡੈਮੋ ਮੋਡ — ਕੋਈ ਵੀ 4 ਅੰਕ ਚੱਲਣਗੇ",btn_say_otp:"ਕੋਡ ਬੋਲੋ",btn_verify:"ਵੈਰੀਫਾਈ ਕਰੋ",btn_resend:"ਕੋਡ ਦੁਬਾਰਾ ਭੇਜੋ",otp_verified_msg:"ਵੈਰੀਫਾਈ ਹੋ ਗਿਆ!",otp_verified_sub:"ਸਭ ਤਿਆਰ ਹੈ। ਚਲੋ ਸ਼ੁਰੂ ਕਰੀਏ।",
+home_greeting:"ਜੀ ਆਇਆਂ ਨੂੰ",guest_banner_text:"ਤੁਸੀਂ ਗੈਸਟ ਵਜੋਂ ਦੇਖ ਰਹੇ ਹੋ — ਆਪਣੀ ਤਰੱਕੀ ਸੇਵ ਕਰਨ ਲਈ ਸਾਈਨ ਅੱਪ ਕਰੋ",guest_banner_cta:"ਸਾਈਨ ਅੱਪ ਕਰੋ",tile_ask_ai:"ArthaAI ਨੂੰ ਪੁੱਛੋ",tile_ask_ai_sub:"ਆਵਾਜ਼ ਜਾਂ ਟੈਕਸਟ, ਤੁਰੰਤ ਜਵਾਬ",
+tile_remittance:"ਘਰ ਪੈਸੇ ਭੇਜੋ",tile_remittance_sub:"ਫੀਸਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ, ਵੱਧ ਬਚਾਓ",tile_schemes:"ਸਰਕਾਰੀ ਸਕੀਮਾਂ",tile_schemes_sub:"ਦੇਖੋ ਤੁਸੀਂ ਕਿਸ ਲਈ ਯੋਗ ਹੋ",tile_savings:"ਬੱਚਤ ਅਤੇ ਨਿਵੇਸ਼",tile_savings_sub:"ਆਪਣੀ ਕਮਾਈ ਵਧਾਓ",tile_wage:"ਮਜ਼ਦੂਰੀ ਟਰੈਕਰ",tile_wage_sub:"ਆਪਣੀ ਰੋਜ਼ਾਨਾ ਕਮਾਈ ਟਰੈਕ ਕਰੋ",
+voice_title:"ArthaAI ਨੂੰ ਪੁੱਛੋ",voice_sub:"ਬੈਂਕਿੰਗ, ਪੈਸੇ ਭੇਜਣ ਜਾਂ ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਬਾਰੇ ਪੁੱਛੋ",voice_listening:"ਸੁਣ ਰਿਹਾ ਹਾਂ...",voice_thinking:"ਸੋਚ ਰਿਹਾ ਹਾਂ...",voice_placeholder:"ਆਪਣਾ ਸਵਾਲ ਟਾਈਪ ਕਰੋ...",voice_chip_bank:"ਬੈਂਕ ਖਾਤਾ ਕਿਵੇਂ ਖੋਲ੍ਹੀਏ?",voice_chip_money:"ਘਰ ਪੈਸੇ ਭੇਜਣ ਦਾ ਸਭ ਤੋਂ ਸਸਤਾ ਤਰੀਕਾ ਕੀ ਹੈ?",voice_chip_scheme:"ਮੈਨੂੰ ਕਿਹੜੀ ਸਰਕਾਰੀ ਸਕੀਮ ਮਿਲ ਸਕਦੀ ਹੈ?",voice_error:"ਨੈੱਟਵਰਕ ਸਮੱਸਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ।",btn_speak_again:"ਦੁਬਾਰਾ ਸੁਣੋ",
+remittance_title:"ਘਰ ਪੈਸੇ ਭੇਜੋ",remittance_amount_label:"ਭੇਜਣ ਦੀ ਰਕਮ",remittance_compare_title:"ਆਪਣੇ ਵਿਕਲਪਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ",remittance_savings_prefix:"ਏਜੰਟ ਦੀ ਬਜਾਏ UPI ਚੁਣਨ 'ਤੇ ਤੁਹਾਡੀ ਬੱਚਤ",route_upi:"UPI",route_upi_time:"ਤੁਰੰਤ",route_imps:"IMPS / ਬੈਂਕ ਟ੍ਰਾਂਸਫਰ",route_imps_time:"ਕੁਝ ਮਿੰਟਾਂ ਵਿੱਚ",route_agent:"ਸਥਾਨਕ ਏਜੰਟ",route_agent_time:"ਉਸੇ ਦਿਨ, ਨਕਦ ਵਿੱਚ",fee_free_label:"ਕੋਈ ਫੀਸ ਨਹੀਂ",badge_recommended:"ਸਿਫਾਰਸ਼ ਕੀਤੀ",
+schemes_title:"ਸਰਕਾਰੀ ਸਕੀਮਾਂ",schemes_sub:"ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਅਨੁਸਾਰ",schemes_gap_note:"ਰਾਜ ਅਨੁਸਾਰ ਫਿਲਟਰ ਭਵਿੱਖ ਦੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆਵੇਗਾ — ਅੰਤਿਮ ਯੋਗਤਾ ਹਮੇਸ਼ਾ ਆਪਣੇ ਨਜ਼ਦੀਕੀ CSC ਕੇਂਦਰ ਜਾਂ ਬੈਂਕ ਵਿੱਚ ਪੱਕਾ ਕਰੋ।",badge_matches_you:"ਤੁਹਾਡੇ ਲਈ ਢੁਕਵਾਂ",scheme_jandhan_desc:"ਘੱਟੋ-ਘੱਟ ਬਕਾਏ ਤੋਂ ਬਿਨਾਂ ਮੁਫ਼ਤ ਬੈਂਕ ਖਾਤਾ, ਨਾਲ ₹2 ਲੱਖ ਦਾ ਦੁਰਘਟਨਾ ਬੀਮਾ। ਆਧਾਰ ਨਾਲ ਕਿਸੇ ਵੀ ਰਾਸ਼ਟਰੀਕ੍ਰਿਤ ਬੈਂਕ ਵਿੱਚ ਖੋਲ੍ਹੋ।",scheme_eshram_desc:"ਗੈਰ-ਸੰਗਠਿਤ ਖੇਤਰ ਦੇ ਮਜ਼ਦੂਰਾਂ ਲਈ ₹2 ਲੱਖ ਦਾ ਦੁਰਘਟਨਾ ਕਵਰ। ਆਧਾਰ ਅਤੇ ਮੋਬਾਈਲ ਨੰਬਰ ਨਾਲ ਮੁਫ਼ਤ ਰਜਿਸਟਰ ਕਰੋ।",scheme_pmjay_desc:"ਯੋਗ ਪਰਿਵਾਰਾਂ ਲਈ ਸਾਲ ਵਿੱਚ ₹5 ਲੱਖ ਤੱਕ ਮੁਫ਼ਤ ਹਸਪਤਾਲ ਇਲਾਜ। ਆਪਣਾ ਨਾਮ CSC ਕੇਂਦਰ ਵਿੱਚ ਚੈੱਕ ਕਰੋ।",scheme_esi_desc:"ਯੋਗ ਫੈਕਟਰੀ ਅਤੇ ਸੰਗਠਿਤ ਖੇਤਰ ਦੇ ਕਾਮਿਆਂ ਲਈ ਬਿਮਾਰੀ ਜਾਂ ਸੱਟ ਦੌਰਾਨ ਇਲਾਜ ਅਤੇ ਨਕਦ ਸਹਾਇਤਾ।",scheme_epf_desc:"ਹਰ ਮਹੀਨੇ ਮਾਲਕ ਅਤੇ ਕਰਮਚਾਰੀ ਦੇ ਯੋਗਦਾਨ ਤੋਂ ਬਣੀ ਰਿਟਾਇਰਮੈਂਟ ਬੱਚਤ, ਸੰਗਠਿਤ ਖੇਤਰ ਦੀਆਂ ਨੌਕਰੀਆਂ ਲਈ।",
+savings_title:"ਬੱਚਤ ਅਤੇ ਨਿਵੇਸ਼",savings_sub:"ਤੁਹਾਡੀ ਬੱਚਤ ਵਧਾਉਣ ਵਿੱਚ ਮਦਦ ਕਰਨ ਵਾਲੀ ਆਮ ਜਾਣਕਾਰੀ — ਵੇਰਵੇ ਹਮੇਸ਼ਾ ਆਪਣੇ ਨਜ਼ਦੀਕੀ ਬੈਂਕ ਜਾਂ ਪੋਸਟ ਆਫਿਸ ਵਿੱਚ ਪੱਕੇ ਕਰੋ।",savings_rd_desc:"ਪੋਸਟ ਆਫਿਸ ਰਿਕਰਿੰਗ ਡਿਪਾਜ਼ਿਟ — ਹਰ ਮਹੀਨੇ ਇੱਕ ਤੈਅ ਛੋਟੀ ਰਕਮ ਬਚਾਓ, ਸਰਕਾਰ ਦੇ ਸਮਰਥਨ ਨਾਲ, ਤੈਅ ਸਾਲਾਂ ਲਈ।",savings_ppf_desc:"ਪਬਲਿਕ ਪ੍ਰੋਵੀਡੈਂਟ ਫੰਡ (PPF) — ਸਰਕਾਰ ਦੇ ਸਮਰਥਨ ਵਾਲਾ ਲੰਬੇ ਸਮੇਂ ਦਾ, ਟੈਕਸ-ਮੁਕਤ ਬੱਚਤ ਖਾਤਾ।",savings_ssy_desc:"ਸੁਕੰਨਿਆ ਸਮ੍ਰਿਧੀ ਯੋਜਨਾ — ਧੀ ਦੇ ਭਵਿੱਖ ਲਈ ਬੱਚਤ ਕਰਨ ਵਾਲੇ ਮਾਪਿਆਂ ਲਈ ਸਰਕਾਰੀ ਸਕੀਮ।",
+wage_title:"ਮਜ਼ਦੂਰੀ ਟਰੈਕਰ",wage_week_label:"ਇਸ ਹਫ਼ਤੇ",wage_total_label:"ਇਸ ਮਹੀਨੇ",wage_add_label:"ਅੱਜ ਦੀ ਮਜ਼ਦੂਰੀ ਸ਼ਾਮਲ ਕਰੋ",btn_save:"ਸੇਵ ਕਰੋ",wage_added_toast:"ਅੱਜ ਦੀ ਮਜ਼ਦੂਰੀ ਸੇਵ ਹੋਈ",
+learn_title:"ਸਿੱਖੋ",learn_sub:"ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਛੋਟੇ ਪਾਠ, ਸੁਣਨ ਲਈ ਟੈਪ ਕਰੋ",learn_gap_note:"ਹਫ਼ਤਾਵਾਰੀ ਰੀਮਾਈਂਡਰ ਭਵਿੱਖ ਦੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆਉਣਗੇ।",btn_listen:"ਸੁਣੋ",
+learn_saving_title:"ਛੋਟੀ ਬੱਚਤ ਵੱਡੀ ਕਿਉਂ ਬਣ ਜਾਂਦੀ ਹੈ",learn_saving_body:"ਰੋਜ਼ਾਨਾ ₹20 ਬਚਾਉਣਾ ਵੀ ਸਾਲ ਵਿੱਚ ₹7,000 ਤੋਂ ਵੱਧ ਬਣ ਜਾਂਦਾ ਹੈ। ਛੋਟੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ, ਨਿਯਮਿਤ ਰਹੋ।",
+learn_scams_title:"ਜਾਅਲੀ ਕਾਲਾਂ ਅਤੇ ਸੁਨੇਹਿਆਂ ਦੀ ਪਛਾਣ",learn_scams_body:"ਕੋਈ ਵੀ ਬੈਂਕ ਜਾਂ ਸਰਕਾਰੀ ਦਫ਼ਤਰ ਕਾਲ 'ਤੇ ਕਦੇ ਤੁਹਾਡਾ OTP ਜਾਂ PIN ਨਹੀਂ ਮੰਗੇਗਾ। ਮੰਗੇ ਤਾਂ ਫੋਨ ਕੱਟ ਦਿਓ।",
+learn_upi_title:"UPI ਦੀ ਸੁਰੱਖਿਅਤ ਵਰਤੋਂ",learn_upi_body:"ਆਪਣਾ UPI PIN ਕਿਸੇ ਨੂੰ ਨਾ ਦੱਸੋ, ਪੈਸੇ ਲੈਣ ਲਈ ਵੀ ਨਹੀਂ। PIN ਸਿਰਫ਼ ਪੈਸੇ ਭੇਜਣ ਲਈ ਲੋੜੀਂਦਾ ਹੈ।",
+learn_schemes_title:"ਸਰਕਾਰੀ ਸਕੀਮਾਂ, ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ",learn_schemes_body:"ਬਹੁਤ ਸਾਰੀਆਂ ਸਕੀਮਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣਾ ਮੁਫ਼ਤ ਹੈ ਅਤੇ ਸਿਰਫ਼ ਆਧਾਰ ਦੀ ਲੋੜ ਹੈ। ArthaAI ਨੂੰ ਪੁੱਛੋ ਤੁਹਾਡੇ ਲਈ ਕਿਹੜੀ ਸਹੀ ਹੈ।",
+learn_emergency_title:"ਛੋਟਾ ਐਮਰਜੈਂਸੀ ਫੰਡ ਬਣਾਉਣਾ",learn_emergency_body:"ਅਚਾਨਕ ਲੋੜ ਲਈ ਥੋੜ੍ਹੇ ਪੈਸੇ ਵੱਖਰੇ ਰੱਖੋ, ਜਿਵੇਂ ਮੈਡੀਕਲ ਬਿੱਲ ਜਾਂ ਕੰਮ ਖੁੰਝਣ ਦਾ ਦਿਨ।",
+learn_digital_title:"ਆਪਣੀ ਡਿਜੀਟਲ ਬੈਂਕਿੰਗ ਸੁਰੱਖਿਅਤ ਰੱਖਣਾ",learn_digital_body:"ਆਪਣੇ ਖਾਤੇ ਵਿੱਚ 'ਮਦਦ' ਕਰਨ ਦੇ ਨਾਂ 'ਤੇ ਕੋਈ ਭੇਜੇ ਐਪ ਇੰਸਟਾਲ ਨਾ ਕਰੋ ਜਾਂ ਲਿੰਕ 'ਤੇ ਕਲਿੱਕ ਨਾ ਕਰੋ।",
+profile_change_lang:"ਭਾਸ਼ਾ ਬਦਲੋ",profile_goal_gap_note:"ਬੱਚਤ-ਟੀਚਾ ਟਰੈਕਰ ਭਵਿੱਖ ਦੇ ਅੱਪਡੇਟ ਵਿੱਚ ਆਵੇਗਾ।",profile_reset_btn:"ਡੈਮੋ ਰੀਸੈੱਟ ਕਰੋ",profile_guest_mode:"ਗੈਸਟ ਮੋਡ",profile_signed_up:"ਸਾਈਨ ਅੱਪ ਹੋ ਗਿਆ",
+toast_reset_done:"ਡੈਮੋ ਰੀਸੈੱਟ ਹੋਇਆ"
+},
+
+as:{
+nav_home:"হোম",nav_tools:"টুলছ",nav_learn:"শিকক",nav_profile:"প্ৰ'ফাইল",tools_label:"টুলছ",home_tools_label:"টকাৰ টুলছ",btn_continue:"আগবাঢ়ক",
+step_label_1:"পদক্ষেপ 1 / 4",step_label_2:"পদক্ষেপ 2 / 4",step_label_3:"পদক্ষেপ 3 / 4",step_label_4:"পদক্ষেপ 4 / 4",
+welcome_trust_badge:"100% সুৰক্ষিত আৰু বিনামূলীয়া",welcome_headline:"আপোনাৰ টকা। আপোনাৰ ভাষা। আপোনাৰ নিয়ন্ত্ৰণ।",welcome_subtext:"বেংকলৈ যোৱাৰ প্ৰয়োজন নাই — কেৱল সোধক, ArthaAI য়ে আপোনাৰ ভাষাত সকলো বুজাই দিব।",welcome_point_1:"ব্যৱহাৰ বিনামূলীয়া, কেতিয়াও লুকুৱা চাৰ্জ নাই",welcome_point_2:"আৰম্ভ কৰিবলৈ বেংক একাউণ্টৰ প্ৰয়োজন নাই",welcome_point_3:"আপোনাৰ তথ্য ব্যক্তিগত থাকে, আমি ইয়াক কেতিয়াও নেবেচোঁ",btn_get_started:"আৰম্ভ কৰক",btn_explore_guest:"অতিথি হিচাপে চাওক",
+signup_title:"আপোনাৰ একাউণ্ট বনাওক",btn_voice_signup:"কণ্ঠস্বৰেৰে ভৰাবলৈ টেপ কৰক",label_name:"সম্পূৰ্ণ নাম",placeholder_name:"যেনে ধীৰু কুমাৰ",label_phone:"ম'বাইল নম্বৰ",placeholder_phone:"10 অংকৰ নম্বৰ",label_gender:"লিংগ",label_gender_hint:"(আপোনাৰ AI কণ্ঠস্বৰ ঠিক কৰে)",label_gender_male:"পুৰুষ",label_gender_female:"মহিলা",label_gender_other:"অন্যান্য",label_occupation:"কাম",label_home_state:"স্বদেশ ৰাজ্য",btn_signup_submit:"ছাইন আপ কৰক",
+occ_security_guard:"সুৰক্ষা প্ৰহৰী",occ_factory_worker:"কাৰখানা শ্ৰমিক",occ_domestic_worker:"গৃহকৰ্মী",occ_construction_worker:"নিৰ্মাণ শ্ৰমিক",occ_driver:"ড্ৰাইভাৰ",occ_delivery_worker:"ডেলিভাৰী কৰ্মী",occ_street_vendor:"ফেৰীওৱালা",occ_other:"অন্যান্য",
+otp_title:"আপোনাৰ নম্বৰ সত্যাপন কৰক",otp_sub:"আপোনাৰ ফোনলৈ পঠোৱা 4 অংকৰ ক'ড দিয়ক",otp_demo_hint:"ডেমো ম'ড — যিকোনো 4 অংকই কাম কৰিব",btn_say_otp:"ক'ড কওক",btn_verify:"সত্যাপন কৰক",btn_resend:"ক'ড পুনৰ পঠিয়াওক",otp_verified_msg:"সত্যাপিত হ'ল!",otp_verified_sub:"সকলো সাজু। আহক আৰম্ভ কৰোঁ।",
+home_greeting:"স্বাগতম",guest_banner_text:"আপুনি অতিথি হিচাপে চাই আছে — আপোনাৰ অগ্ৰগতি ছেভ কৰিবলৈ ছাইন আপ কৰক",guest_banner_cta:"ছাইন আপ কৰক",tile_ask_ai:"ArthaAIক সোধক",tile_ask_ai_sub:"কণ্ঠস্বৰ বা লিখনী, তৎক্ষণাৎ উত্তৰ",
+tile_remittance:"ঘৰলৈ টকা পঠিয়াওক",tile_remittance_sub:"মাচুল তুলনা কৰক, অধিক সঞ্চয় কৰক",tile_schemes:"চৰকাৰী আঁচনি",tile_schemes_sub:"আপুনি কিহৰ বাবে যোগ্য চাওক",tile_savings:"সঞ্চয় আৰু বিনিয়োগ",tile_savings_sub:"আপোনাৰ উপাৰ্জন বৃদ্ধি কৰক",tile_wage:"মজুৰি ট্ৰেকাৰ",tile_wage_sub:"আপোনাৰ দৈনিক উপাৰ্জন ট্ৰেক কৰক",
+voice_title:"ArthaAIক সোধক",voice_sub:"বেংকিং, টকা পঠিওৱা বা চৰকাৰী আঁচনিৰ বিষয়ে সোধক",voice_listening:"শুনি আছোঁ...",voice_thinking:"চিন্তা কৰি আছোঁ...",voice_placeholder:"আপোনাৰ প্ৰশ্ন টাইপ কৰক...",voice_chip_bank:"বেংক একাউণ্ট কেনেকৈ খুলিব?",voice_chip_money:"ঘৰলৈ টকা পঠিওৱাৰ আটাইতকৈ সস্তা উপায় কি?",voice_chip_scheme:"মই কোনটো চৰকাৰী আঁচনি পাব পাৰোঁ?",voice_error:"নেটৱৰ্ক সমস্যা। অনুগ্ৰহ কৰি আপোনাৰ সংযোগ পৰীক্ষা কৰক।",btn_speak_again:"পুনৰ শুনক",
+remittance_title:"ঘৰলৈ টকা পঠিয়াওক",remittance_amount_label:"পঠিয়াব লগা পৰিমাণ",remittance_compare_title:"আপোনাৰ বিকল্পসমূহ তুলনা কৰক",remittance_savings_prefix:"এজেণ্টৰ সলনি UPI বাছি ল'লে আপোনাৰ সঞ্চয়",route_upi:"UPI",route_upi_time:"তৎক্ষণাৎ",route_imps:"IMPS / বেংক ট্ৰান্সফাৰ",route_imps_time:"কেইমিনিটমানৰ ভিতৰত",route_agent:"স্থানীয় এজেণ্ট",route_agent_time:"একেদিনাই, নগদত",fee_free_label:"কোনো মাচুল নাই",badge_recommended:"পৰামৰ্শিত",
+schemes_title:"চৰকাৰী আঁচনি",schemes_sub:"আপোনাৰ প্ৰ'ফাইলৰ সৈতে মিল",schemes_gap_note:"ৰাজ্য অনুসৰি ফিল্টাৰ কৰাটো ভৱিষ্যতৰ আপডেটত আহিব — অন্তিম যোগ্যতা সদায় আপোনাৰ ওচৰৰ CSC কেন্দ্ৰ বা বেংকত নিশ্চিত কৰক।",badge_matches_you:"আপোনাৰ বাবে উপযুক্ত",scheme_jandhan_desc:"নূন্যতম ব্যালেন্স নথকা বিনামূলীয়া বেংক একাউণ্ট, লগতে ₹2 লাখৰ দুৰ্ঘটনা বীমা। আধাৰেৰে যিকোনো ৰাষ্ট্ৰীয়কৃত বেংকত খোলক।",scheme_eshram_desc:"অসংগঠিত খণ্ডৰ শ্ৰমিকৰ বাবে ₹2 লাখৰ দুৰ্ঘটনা কভাৰ। আধাৰ আৰু ম'বাইল নম্বৰেৰে বিনামূলীয়াকৈ পঞ্জীয়ন কৰক।",scheme_pmjay_desc:"যোগ্য পৰিয়ালৰ বাবে বছৰি ₹5 লাখলৈকে বিনামূলীয়া চিকিৎসালয় চিকিৎসা। আপোনাৰ নাম CSC কেন্দ্ৰত পৰীক্ষা কৰক।",scheme_esi_desc:"যোগ্য কাৰখানা আৰু সংগঠিত খণ্ডৰ কৰ্মচাৰীৰ বাবে ৰোগ বা আঘাতৰ সময়ত চিকিৎসা আৰু নগদ সহায়।",scheme_epf_desc:"প্ৰতি মাহে গৰাকী আৰু কৰ্মচাৰীৰ অৰিহণাৰে গঠিত অৱসৰ সঞ্চয়, সংগঠিত খণ্ডৰ চাকৰিৰ বাবে।",
+savings_title:"সঞ্চয় আৰু বিনিয়োগ",savings_sub:"আপোনাৰ সঞ্চয় বৃদ্ধি কৰাত সহায় কৰা সাধাৰণ তথ্য — বিৱৰণ সদায় আপোনাৰ ওচৰৰ বেংক বা পোষ্ট অফিচত নিশ্চিত কৰক।",savings_rd_desc:"পোষ্ট অফিচ ৰিকাৰিং ডিপ'জিট — প্ৰতি মাহে এটা নিৰ্দিষ্ট সৰু পৰিমাণ সঞ্চয় কৰক, চৰকাৰী সমৰ্থনৰ সৈতে, নিৰ্দিষ্ট বছৰৰ বাবে।",savings_ppf_desc:"পাব্লিক প্ৰভিডেণ্ট ফাণ্ড (PPF) — চৰকাৰী সমৰ্থনৰ সৈতে দীৰ্ঘমেয়াদী, কৰমুক্ত সঞ্চয় একাউণ্ট।",savings_ssy_desc:"সুকন্যা সমৃদ্ধি যোজনা — জীয়েকৰ ভৱিষ্যতৰ বাবে সঞ্চয় কৰা মাক-দেউতাকৰ বাবে চৰকাৰী আঁচনি।",
+wage_title:"মজুৰি ট্ৰেকাৰ",wage_week_label:"এই সপ্তাহত",wage_total_label:"এই মাহত",wage_add_label:"আজিৰ মজুৰি যোগ কৰক",btn_save:"ছেভ কৰক",wage_added_toast:"আজিৰ মজুৰি ছেভ হ'ল",
+learn_title:"শিকক",learn_sub:"আপোনাৰ ভাষাত সৰু পাঠ, শুনিবলৈ টেপ কৰক",learn_gap_note:"সাপ্তাহিক ৰিমাইণ্ডাৰ ভৱিষ্যতৰ আপডেটত আহিব।",btn_listen:"শুনক",
+learn_saving_title:"সৰু সঞ্চয় কিয় ডাঙৰ হয়",learn_saving_body:"প্ৰতিদিনে ₹20 সঞ্চয় কৰিলেও বছৰি ₹7,000তকৈ বেছি হয়। সৰুৰ পৰা আৰম্ভ কৰক, নিয়মিত থাকক।",
+learn_scams_title:"ভুৱা কল আৰু বাৰ্তা চিনাক্ত কৰা",learn_scams_body:"কোনো বেংক বা চৰকাৰী কাৰ্যালয়ে কেতিয়াও কলত আপোনাৰ OTP বা PIN নুসুধিব। সুধিলে ফোন কাটি দিয়ক।",
+learn_upi_title:"UPI সুৰক্ষিতভাৱে ব্যৱহাৰ কৰা",learn_upi_body:"আপোনাৰ UPI PIN কাকো নকব, টকা পাবলৈও নালাগে। টকা পঠিয়াবলৈহে PIN লাগে।",
+learn_schemes_title:"চৰকাৰী আঁচনি, সহজ ভাষাত",learn_schemes_body:"বহুতো আঁচনিত যোগদান বিনামূলীয়া আৰু কেৱল আধাৰহে লাগে। আপোনাৰ বাবে কোনটো উপযুক্ত ArthaAIক সোধক।",
+learn_emergency_title:"সৰু জৰুৰীকালীন পুঁজি বনোৱা",learn_emergency_body:"চিকিৎসা বিল বা কাম হেৰোৱা দিনৰ দৰে আকস্মিক প্ৰয়োজনৰ বাবে অলপ টকা আলাদা কৰি ৰাখক।",
+learn_digital_title:"ডিজিটেল বেংকিং সুৰক্ষিত ৰখা",learn_digital_body:"আপোনাৰ একাউণ্টত 'সহায়' কৰাৰ নামত কোনোবাই পঠোৱা এপ ইনষ্টল নকৰিব বা লিংকত ক্লিক নকৰিব।",
+profile_change_lang:"ভাষা সলনি কৰক",profile_goal_gap_note:"সঞ্চয়-লক্ষ্য ট্ৰেকাৰ ভৱিষ্যতৰ আপডেটত আহিব।",profile_reset_btn:"ডেমো ৰিছেট কৰক",profile_guest_mode:"অতিথি ম'ড",profile_signed_up:"ছাইন আপ হ'ল",
+toast_reset_done:"ডেমো ৰিছেট হ'ল"
+}
+
+};
+
+/* ============================================================
+   2. CONTENT DATA (occupations, tools, schemes, savings, learn)
+   ============================================================ */
+const OCCUPATIONS = [
+  {value:"security_guard", key:"occ_security_guard"},
+  {value:"factory_worker", key:"occ_factory_worker"},
+  {value:"domestic_worker", key:"occ_domestic_worker"},
+  {value:"construction_worker", key:"occ_construction_worker"},
+  {value:"driver", key:"occ_driver"},
+  {value:"delivery_worker", key:"occ_delivery_worker"},
+  {value:"street_vendor", key:"occ_street_vendor"},
+  {value:"other", key:"occ_other"}
+];
+
+const HOME_STATES = ["Bihar","Uttar Pradesh","West Bengal","Odisha","Jharkhand","Assam","Rajasthan","Madhya Pradesh","Chhattisgarh","Maharashtra","Tamil Nadu","Andhra Pradesh","Telangana","Karnataka","Punjab","Kerala","Other"];
+
+const TOOL_TILES = [
+  {id:"remittance", icon:"💸", labelKey:"tile_remittance", subKey:"tile_remittance_sub", screen:"remittance"},
+  {id:"schemes", icon:"🏛️", labelKey:"tile_schemes", subKey:"tile_schemes_sub", screen:"schemes"},
+  {id:"savings", icon:"📈", labelKey:"tile_savings", subKey:"tile_savings_sub", screen:"savings"},
+  {id:"wage", icon:"📊", labelKey:"tile_wage", subKey:"tile_wage_sub", screen:"wage"}
+];
+
+const SCHEMES = [
+  {id:"jandhan", icon:"🏦", name:"PM Jan Dhan Yojana", descKey:"scheme_jandhan_desc", matches:["security_guard","factory_worker","domestic_worker","construction_worker","driver","delivery_worker","street_vendor","other"]},
+  {id:"eshram", icon:"🪪", name:"e-Shram Card", descKey:"scheme_eshram_desc", matches:["construction_worker","domestic_worker","street_vendor","delivery_worker","driver","security_guard"]},
+  {id:"pmjay", icon:"🏥", name:"PMJAY (Ayushman Bharat)", descKey:"scheme_pmjay_desc", matches:["security_guard","factory_worker","domestic_worker","construction_worker","driver","delivery_worker","street_vendor","other"]},
+  {id:"esi", icon:"🩺", name:"ESI (Employee State Insurance)", descKey:"scheme_esi_desc", matches:["factory_worker"]},
+  {id:"epf", icon:"💼", name:"EPF (Provident Fund)", descKey:"scheme_epf_desc", matches:["factory_worker","security_guard"]}
+];
+
+const SAVINGS_OPTIONS = [
+  {id:"rd", icon:"🏤", name:"Post Office Recurring Deposit", descKey:"savings_rd_desc"},
+  {id:"ppf", icon:"🌱", name:"Public Provident Fund (PPF)", descKey:"savings_ppf_desc"},
+  {id:"ssy", icon:"👧", name:"Sukanya Samriddhi Yojana", descKey:"savings_ssy_desc"}
+];
+
+const LEARN_MODULES = [
+  {id:"saving", icon:"💰", titleKey:"learn_saving_title", bodyKey:"learn_saving_body"},
+  {id:"scams", icon:"🚨", titleKey:"learn_scams_title", bodyKey:"learn_scams_body"},
+  {id:"upi", icon:"📱", titleKey:"learn_upi_title", bodyKey:"learn_upi_body"},
+  {id:"schemes101", icon:"🏛️", titleKey:"learn_schemes_title", bodyKey:"learn_schemes_body"},
+  {id:"emergency", icon:"🛟", titleKey:"learn_emergency_title", bodyKey:"learn_emergency_body"},
+  {id:"digital", icon:"🔐", titleKey:"learn_digital_title", bodyKey:"learn_digital_body"}
+];
+
+const FALLBACK_MESSAGES = {
+  en:"Sorry, I could not respond right now. Please check your connection and try again.",
+  hi:"माफ़ करें, अभी जवाब नहीं दे पाया। कृपया अपना कनेक्शन जांचें और फिर कोशिश करें।",
+  bn:"দুঃখিত, এখন উত্তর দিতে পারলাম না। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+  mr:"माफ करा, आत्ता उत्तर देऊ शकलो नाही. कृपया तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
+  te:"క్షమించండి, ఇప్పుడు సమాధానం ఇవ్వలేకపోయాను. దయచేసి మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.",
+  ta:"மன்னிக்கவும், இப்போது பதிலளிக்க முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+  gu:"માફ કરશો, અત્યારે જવાબ આપી શક્યો નહીં. કૃપા કરી તમારું જોડાણ તપાસો અને ફરી પ્રયાસ કરો.",
+  ur:"معذرت، ابھی جواب نہیں دے سکا۔ براہ کرم اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+  kn:"ಕ್ಷಮಿಸಿ, ಈಗ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  or:"କ୍ଷମା କରନ୍ତୁ, ବର୍ତ୍ତମାନ ଉତ୍ତର ଦେଇପାରିଲି ନାହିଁ। ଦୟାକରି ଆପଣଙ୍କ ସଂଯୋଗ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+  ml:"ക്ഷമിക്കണം, ഇപ്പോൾ മറുപടി നൽകാൻ കഴിഞ്ഞില്ല. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  pa:"ਮੁਆਫ਼ ਕਰਨਾ, ਹੁਣੇ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  as:"দুখিত, এতিয়া উত্তৰ দিব পৰা নগ'ল। অনুগ্ৰহ কৰি আপোনাৰ সংযোগ পৰীক্ষা কৰি পুনৰ চেষ্টা কৰক।"
+};
+
+/* ============================================================
+   3. APP STATE + CORE HELPERS (i18n apply, nav, render)
+   ============================================================ */
+let languageChosen = false;
+let toastTimeout;
+
+const state = {
+  lang: "en",
+  langChangeMode: false,
+  screen: "language",
+  user: { name:"", phone:"", gender:"male", occupation:"security_guard", homeState:"Bihar", signedUp:false },
+  otp: "",
+  chat: [],
+  wageEntries: [],
+  learnDone: {}
+};
+
+function seedWageEntries(){
+  const today = new Date();
+  const amounts = [420,380,450,0,400,410,395];
+  state.wageEntries = amounts.map((amt,i)=>{
+    const d = new Date(today);
+    d.setDate(d.getDate() - (6-i));
+    return {date:d, amount:amt};
+  });
+}
+
+function t(key){
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+function showToast(msg){
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=>toast.classList.remove("show"), 2200);
+}
+
+function applyTranslations(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+  });
+  const langMeta = LANGUAGES.find(l=>l.code===state.lang);
+  document.getElementById("htmlRoot").setAttribute("lang", state.lang);
+  document.body.setAttribute("dir", (langMeta && langMeta.rtl) ? "rtl" : "ltr");
+  renderGenderGroup();
+  renderOccupationSelect();
+  renderHomeStateSelect();
+  renderToolTiles("homeTileGrid");
+  renderToolTiles("toolsTileGrid");
+  renderRemittance();
+  renderSchemes();
+  renderSavings();
+  renderLearnList();
+  renderProfile();
+  renderChipRow();
+  renderWage();
+  renderHome();
+}
+
+/* ---------- NAVIGATION ---------- */
+const NAV_SCREENS = ["home","tools","remittance","schemes","savings","wage","learn","profile"];
+const NAV_TAB_MAP = {home:"home", tools:"tools", remittance:"tools", schemes:"tools", savings:"tools", wage:"tools", learn:"learn", profile:"profile"};
+
+function goTo(screenName){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const el = document.getElementById("screen-"+screenName);
+  if(el){ el.classList.add("active"); el.scrollTop = 0; }
+  state.screen = screenName;
+  const showChrome = NAV_SCREENS.includes(screenName);
+  document.getElementById("bottomNav").classList.toggle("hidden", !showChrome);
+  document.getElementById("voiceFab").classList.toggle("hidden", !showChrome);
+  document.querySelectorAll(".tab").forEach(tab=>{
+    tab.classList.toggle("active", NAV_TAB_MAP[screenName] === tab.getAttribute("data-nav"));
+  });
+}
+
+/* ---------- S1 LANGUAGE ---------- */
+function renderLanguageGrid(){
+  const grid = document.getElementById("langGrid");
+  grid.innerHTML = "";
+  LANGUAGES.forEach(l=>{
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "lang-card" + (state.lang===l.code && languageChosen ? " selected" : "");
+    card.dataset.code = l.code;
+    card.innerHTML = '<div class="lang-native">'+l.native+'</div><div class="lang-english">'+l.english+'</div>';
+    card.addEventListener("click", ()=>selectLanguage(l.code));
+    grid.appendChild(card);
+  });
+}
+
+function selectLanguage(code){
+  state.lang = code;
+  languageChosen = true;
+  document.querySelectorAll("#langGrid .lang-card").forEach(c=>{
+    c.classList.toggle("selected", c.dataset.code === code);
+  });
+  document.getElementById("btnLangContinue").disabled = false;
+  applyTranslations();
+  if(state.langChangeMode){
+    state.langChangeMode = false;
+    setTimeout(()=>{ goTo("profile"); }, 380);
+  }
+}
+
+function openLanguageScreenForChange(){
+  state.langChangeMode = true;
+  document.getElementById("btnLangContinue").classList.add("hidden");
+  goTo("language");
+}
+
+/* ---------- S3 SIGNUP ---------- */
+const GENDERS = [
+  {value:"male", key:"label_gender_male"},
+  {value:"female", key:"label_gender_female"},
+  {value:"other", key:"label_gender_other"}
+];
+
+function renderGenderGroup(){
+  const wrap = document.getElementById("genderGroup");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  GENDERS.forEach(g=>{
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pill-option" + (state.user.gender===g.value ? " selected" : "");
+    btn.textContent = t(g.key);
+    btn.addEventListener("click", ()=>{ state.user.gender = g.value; renderGenderGroup(); });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderOccupationSelect(){
+  const sel = document.getElementById("selectOccupation");
+  if(!sel) return;
+  const prevVal = state.user.occupation;
+  sel.innerHTML = "";
+  OCCUPATIONS.forEach(o=>{
+    const opt = document.createElement("option");
+    opt.value = o.value; opt.textContent = t(o.key);
+    sel.appendChild(opt);
+  });
+  sel.value = prevVal;
+  sel.onchange = ()=>{ state.user.occupation = sel.value; renderSchemes(); };
+}
+
+function renderHomeStateSelect(){
+  const sel = document.getElementById("selectHomeState");
+  if(!sel) return;
+  const prevVal = state.user.homeState;
+  sel.innerHTML = "";
+  HOME_STATES.forEach(s=>{
+    const opt = document.createElement("option");
+    opt.value = s; opt.textContent = s;
+    sel.appendChild(opt);
+  });
+  sel.value = prevVal;
+  sel.onchange = ()=>{ state.user.homeState = sel.value; };
+}
+
+/* ---------- S4 OTP ---------- */
+function resetOtpBoxes(){
+  state.otp = "";
+  const hidden = document.getElementById("otpHiddenInput");
+  hidden.value = "";
+  updateOtpBoxes();
+}
+function updateOtpBoxes(){
+  document.querySelectorAll("#otpRow .otp-box").forEach((b,i)=>{
+    b.textContent = state.otp[i] || "";
+    b.classList.toggle("filled", !!state.otp[i]);
+  });
+}
+
+/* ---------- S5 HOME / TOOLS TILES ---------- */
+function renderHome(){
+  const guest = !state.user.signedUp;
+  const guestBanner = document.getElementById("guestBanner");
+  if(guestBanner) guestBanner.classList.toggle("hidden", !guest);
+  const nameDisplay = guest ? "" : (state.user.name || "");
+  const greetEl = document.getElementById("homeGreeting");
+  if(greetEl) greetEl.textContent = t("home_greeting") + (nameDisplay ? ", " + nameDisplay : "");
+  const subEl = document.getElementById("homeSubGreeting");
+  if(subEl) subEl.textContent = guest ? t("profile_guest_mode") : t("profile_signed_up");
+  const avatarEl = document.getElementById("homeAvatar");
+  if(avatarEl) avatarEl.textContent = (!guest && state.user.name) ? state.user.name.trim()[0].toUpperCase() : "?";
+}
+
+function renderToolTiles(containerId){
+  const wrap = document.getElementById(containerId);
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  TOOL_TILES.forEach(tile=>{
+    const btn = document.createElement("button");
+    btn.className = "tile";
+    btn.innerHTML = '<div class="tile-icon">'+tile.icon+'</div><div class="tile-label">'+t(tile.labelKey)+'</div><div class="tile-sub">'+t(tile.subKey)+'</div>';
+    btn.addEventListener("click", ()=>goTo(tile.screen));
+    wrap.appendChild(btn);
+  });
+}
+
+/* ---------- S11 PROFILE ---------- */
+function renderProfile(){
+  const guest = !state.user.signedUp;
+  const avatarEl = document.getElementById("profileAvatar");
+  if(avatarEl) avatarEl.textContent = (!guest && state.user.name) ? state.user.name.trim()[0].toUpperCase() : "?";
+  const nameEl = document.getElementById("profileName");
+  if(nameEl) nameEl.textContent = guest ? t("profile_guest_mode") : (state.user.name || "\u2014");
+  const pillEl = document.getElementById("profileStatusPill");
+  if(pillEl) pillEl.classList.toggle("signed", !guest);
+  const statusText = document.getElementById("profileStatusText");
+  if(statusText) statusText.textContent = guest ? t("profile_guest_mode") : t("profile_signed_up");
+  const occ = OCCUPATIONS.find(o=>o.value===state.user.occupation);
+  const occEl = document.getElementById("profileOccupation");
+  if(occEl) occEl.textContent = occ ? t(occ.key) : "\u2014";
+  const stateEl = document.getElementById("profileHomeState");
+  if(stateEl) stateEl.textContent = state.user.homeState || "\u2014";
+  const phoneEl = document.getElementById("profilePhone");
+  if(phoneEl) phoneEl.textContent = state.user.phone || "\u2014";
+  const langMeta = LANGUAGES.find(l=>l.code===state.lang);
+  const langNameEl = document.getElementById("profileCurrentLangName");
+  if(langNameEl) langNameEl.textContent = (langMeta ? langMeta.native : "English") + " \u2192";
+}
+
+function resetDemo(){
+  state.user = {name:"", phone:"", gender:"male", occupation:"security_guard", homeState:"Bihar", signedUp:false};
+  state.chat = [];
+  state.otp = "";
+  languageChosen = false;
+  state.lang = "en";
+  seedWageEntries();
+  renderLanguageGrid();
+  applyTranslations();
+  document.getElementById("btnLangContinue").disabled = true;
+  document.getElementById("btnLangContinue").classList.remove("hidden");
+  goTo("language");
+  showToast(t("toast_reset_done"));
+}
+
+/* ============================================================
+   4. FEATURE LOGIC (signup, otp, remittance, schemes, wage, learn, profile)
+   ============================================================ */
+/* ---------- S7 REMITTANCE ---------- */
+let remitAmount = 2500;
+const AGENT_FEE_RATE = 0.06;
+const IMPS_FLAT_FEE = 5;
+const QUICK_AMOUNTS = [500,1000,2500,5000,10000];
+
+function renderRemittance(){
+  const amtEl = document.getElementById("remitAmountVal");
+  if(!amtEl) return;
+  amtEl.textContent = remitAmount.toLocaleString("en-IN");
+  document.getElementById("remitSlider").value = remitAmount;
+
+  const quickWrap = document.getElementById("remitQuickAmts");
+  quickWrap.innerHTML = "";
+  QUICK_AMOUNTS.forEach(amt=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quick-amt" + (amt===remitAmount ? " active" : "");
+    b.textContent = "\u20B9"+amt.toLocaleString("en-IN");
+    b.addEventListener("click", ()=>{ remitAmount = amt; renderRemittance(); });
+    quickWrap.appendChild(b);
+  });
+
+  const agentFee = Math.round(remitAmount * AGENT_FEE_RATE);
+  const routes = [
+    {key:"route_upi", timeKey:"route_upi_time", icon:"\u26A1", fee:0, best:true},
+    {key:"route_imps", timeKey:"route_imps_time", icon:"\uD83C\uDFE6", fee:IMPS_FLAT_FEE, best:false},
+    {key:"route_agent", timeKey:"route_agent_time", icon:"\uD83E\uDDFE", fee:agentFee, best:false}
+  ];
+
+  const list = document.getElementById("routeList");
+  list.innerHTML = "";
+  routes.forEach(r=>{
+    const card = document.createElement("div");
+    card.className = "route-card" + (r.best ? " best" : "");
+    const feeAmtHtml = r.fee === 0 ? t("fee_free_label") : "\u20B9"+r.fee.toLocaleString("en-IN");
+    const nameHtml = r.best
+      ? '<span class="route-badge">'+t("badge_recommended")+'</span><div class="route-name">'+t(r.key)+'</div>'
+      : '<div class="route-name">'+t(r.key)+'</div>';
+    card.innerHTML =
+      '<div class="route-icon">'+r.icon+'</div>' +
+      '<div>'+nameHtml+'<div class="route-time">'+t(r.timeKey)+'</div></div>' +
+      '<div class="route-fee'+(r.fee===0?' free':'')+'"><div class="route-fee-amt">'+feeAmtHtml+'</div></div>';
+    list.appendChild(card);
+  });
+
+  document.getElementById("savingsAmt").textContent = "\u20B9"+agentFee.toLocaleString("en-IN");
+}
+
+/* ---------- S8 SCHEME FINDER ---------- */
+function renderSchemes(){
+  const list = document.getElementById("schemeList");
+  if(!list) return;
+  list.innerHTML = "";
+  const occ = state.user.occupation;
+  SCHEMES.forEach(s=>{
+    const isMatch = state.user.signedUp && s.matches.includes(occ);
+    const card = document.createElement("div");
+    card.className = "scheme-card";
+    card.innerHTML =
+      '<div class="scheme-top">' +
+        '<div class="scheme-icon">'+s.icon+'</div>' +
+        '<div class="scheme-name">'+s.name+'</div>' +
+        (isMatch ? '<div class="scheme-match">'+t("badge_matches_you")+'</div>' : '') +
+      '</div>' +
+      '<div class="scheme-desc">'+t(s.descKey)+'</div>';
+    list.appendChild(card);
+  });
+}
+
+/* ---------- SAVINGS & INVESTMENTS ---------- */
+function renderSavings(){
+  const list = document.getElementById("savingsList");
+  if(!list) return;
+  list.innerHTML = "";
+  SAVINGS_OPTIONS.forEach(s=>{
+    const card = document.createElement("div");
+    card.className = "scheme-card";
+    card.innerHTML =
+      '<div class="scheme-top">' +
+        '<div class="scheme-icon">'+s.icon+'</div>' +
+        '<div class="scheme-name">'+s.name+'</div>' +
+      '</div>' +
+      '<div class="scheme-desc">'+t(s.descKey)+'</div>';
+    list.appendChild(card);
+  });
+}
+
+/* ---------- S9 WAGE TRACKER ---------- */
+function renderWage(){
+  const chart = document.getElementById("wageChart");
+  if(!chart) return;
+  chart.innerHTML = "";
+  const maxAmt = Math.max.apply(null, state.wageEntries.map(e=>e.amount).concat([1]));
+  const dayFmt = new Intl.DateTimeFormat("en-IN", {weekday:"narrow"});
+  state.wageEntries.forEach((entry,i)=>{
+    const col = document.createElement("div");
+    col.className = "wage-bar-col";
+    const barHeightPct = Math.max(4, Math.round((entry.amount / maxAmt) * 100));
+    const isToday = i === state.wageEntries.length - 1;
+    col.innerHTML =
+      '<div class="wage-bar'+(isToday?' today':'')+'" style="height:'+barHeightPct+'%"></div>' +
+      '<div class="wage-bar-day">'+dayFmt.format(entry.date)+'</div>';
+    chart.appendChild(col);
+  });
+  const weekTotal = state.wageEntries.reduce((sum,e)=>sum+e.amount,0);
+  const monthTotal = weekTotal * 3 + Math.round(weekTotal*0.6);
+  document.getElementById("wageWeekTotal").textContent = "\u20B9"+weekTotal.toLocaleString("en-IN");
+  document.getElementById("wageMonthTotal").textContent = "\u20B9"+monthTotal.toLocaleString("en-IN");
+}
+
+function addWageEntry(amount){
+  if(!amount || amount<=0) return;
+  state.wageEntries.shift();
+  state.wageEntries.push({date:new Date(), amount:amount});
+  renderWage();
+  showToast(t("wage_added_toast"));
+}
+
+/* ---------- S10 LEARN ---------- */
+function renderLearnList(){
+  const list = document.getElementById("learnList");
+  if(!list) return;
+  list.innerHTML = "";
+  LEARN_MODULES.forEach(m=>{
+    const card = document.createElement("div");
+    card.className = "learn-module" + (state.learnDone[m.id] ? " done" : "");
+    card.innerHTML =
+      '<div class="learn-module-head">' +
+        '<div class="learn-check">\u2713</div>' +
+        '<div style="font-size:18px">'+m.icon+'</div>' +
+        '<div class="learn-module-title">'+t(m.titleKey)+'</div>' +
+        '<div class="learn-chevron">\u25B8</div>' +
+      '</div>' +
+      '<div class="learn-module-body"><div class="learn-module-body-inner">' +
+        '<p>'+t(m.bodyKey)+'</p>' +
+        '<button type="button" class="learn-listen-btn" data-module="'+m.id+'">\uD83D\uDD0A '+t("btn_listen")+'</button>' +
+      '</div></div>';
+    const head = card.querySelector(".learn-module-head");
+    head.addEventListener("click", ()=>{
+      const wasExpanded = card.classList.contains("expanded");
+      document.querySelectorAll(".learn-module").forEach(c=>c.classList.remove("expanded"));
+      if(!wasExpanded){
+        card.classList.add("expanded");
+        state.learnDone[m.id] = true;
+        card.classList.add("done");
+      }
+    });
+    card.querySelector(".learn-listen-btn").addEventListener("click", (e)=>{
+      e.stopPropagation();
+      speak(t(m.bodyKey), state.lang);
+    });
+    list.appendChild(card);
+  });
+}
+
+/* ---------- VOICE SHEET: QUICK CHIPS ---------- */
+function renderChipRow(){
+  const wrap = document.getElementById("chipRow");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  if(state.chat.length > 0){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  ["voice_chip_bank","voice_chip_money","voice_chip_scheme"].forEach(k=>{
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = t(k);
+    chip.addEventListener("click", ()=>sendVoiceQuery(t(k)));
+    wrap.appendChild(chip);
+  });
+}
+
+/* ============================================================
+   5. VOICE — Web Speech API + live Claude API integration
+   ============================================================ */
+/* ---------- WEB SPEECH API: SPEECH-TO-TEXT ---------- */
+const recognitionSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+function startListening(onResult, onEnd){
+  if(!recognitionSupported){
+    showToast(t("voice_error"));
+    if(onEnd) onEnd();
+    return null;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const langMeta = LANGUAGES.find(l=>l.code===state.lang);
+  const rec = new SR();
+  rec.lang = langMeta ? langMeta.speech : "en-IN";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = (e)=>{ onResult(e.results[0][0].transcript); };
+  rec.onerror = ()=>{ if(onEnd) onEnd(); };
+  rec.onend = ()=>{ if(onEnd) onEnd(); };
+  try{ rec.start(); } catch(err){ if(onEnd) onEnd(); }
+  return rec;
+}
+
+/* ---------- WEB SPEECH API: TEXT-TO-SPEECH ---------- */
+let voicesCache = [];
+function loadVoices(){ voicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
+if(window.speechSynthesis){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text, lang){
+  if(!window.speechSynthesis || !text) return;
+  window.speechSynthesis.cancel();
+  const langMeta = LANGUAGES.find(l=>l.code===lang);
+  const speechLang = langMeta ? langMeta.speech : "en-IN";
+  /* Strip markdown/emoji so TTS doesn't read symbols aloud */
+  const clean = typeof cleanForTTS === "function" ? cleanForTTS(text) : text;
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = speechLang;
+  const wantFemale = state.user.gender === "female";
+  let voice = voicesCache.find(v=> v.lang===speechLang && (wantFemale ? /female/i.test(v.name) : /male/i.test(v.name)));
+  if(!voice) voice = voicesCache.find(v=>v.lang===speechLang);
+  if(!voice) voice = voicesCache.find(v=>v.lang && v.lang.split("-")[0]===speechLang.split("-")[0]);
+  if(voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
+
+/* ---------- VOICE SHEET (S6) ---------- */
+function openVoiceSheet(){
+  document.getElementById("voiceSheet").classList.add("open");
+  renderChatScroll();
+}
+function closeVoiceSheet(){
+  document.getElementById("voiceSheet").classList.remove("open");
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function renderChatScroll(){
+  const scroll = document.getElementById("chatScroll");
+  if(!scroll) return;
+  scroll.innerHTML = "";
+  state.chat.forEach(msg=>{
+    const bubble = document.createElement("div");
+    if(msg.role === "user"){
+      bubble.className = "bubble bubble-user";
+      bubble.textContent = msg.text;
+    } else if(msg.role === "thinking"){
+      bubble.className = "bubble bubble-ai thinking";
+      bubble.innerHTML = t("voice_thinking") + ' <span class="typing-dots"><span></span><span></span><span></span></span>';
+    } else {
+      bubble.className = "bubble bubble-ai";
+      const p = document.createElement("div");
+      p.textContent = msg.text;
+      bubble.appendChild(p);
+      const replay = document.createElement("button");
+      replay.type = "button";
+      replay.className = "speak-again";
+      replay.innerHTML = "\uD83D\uDD0A " + t("btn_speak_again");
+      replay.addEventListener("click", ()=>speak(msg.text, state.lang));
+      bubble.appendChild(replay);
+    }
+    scroll.appendChild(bubble);
+  });
+  scroll.scrollTop = scroll.scrollHeight;
+  renderChipRow();
+}
+
+async function sendVoiceQuery(text){
+  if(!text || !text.trim()) return;
+  state.chat.push({role:"user", text: text.trim()});
+  state.chat.push({role:"thinking"});
+  renderChatScroll();
+  const input = document.getElementById("sheetTextInput");
+  if(input) input.value = "";
+
+  const reply = await callClaudeAPI(text.trim(), state.lang, state.user.occupation, state.user.homeState);
+  state.chat.pop();
+  state.chat.push({role:"ai", text: reply});
+  renderChatScroll();
+  speak(reply, state.lang);
+}
+
+function startSheetMic(){
+  const btn = document.getElementById("sheetMicBtn");
+  btn.classList.add("listening");
+  startListening((transcript)=>{
+    btn.classList.remove("listening");
+    sendVoiceQuery(transcript);
+  }, ()=>{ btn.classList.remove("listening"); });
+}
+
+/* ---------- VOICE SIGNUP — PER-FIELD MIC HANDLERS ---------- */
+
+/* Pre-request mic permission once so the browser remembers it.
+   Works reliably on http://localhost; file:// may still ask each time
+   (browser security — only localhost origins cache mic permissions). */
+let micPermissionGranted = false;
+function requestMicPermission(){
+  if(micPermissionGranted || !navigator.mediaDevices) return;
+  navigator.mediaDevices.getUserMedia({audio:true})
+    .then(stream=>{ micPermissionGranted=true; stream.getTracks().forEach(t=>t.stop()); })
+    .catch(()=>{}); // user denied — will surface naturally on first use
+}
+
+function setFieldMicState(dotId, hintId, errorId, listening){
+  /* dotId is the mic-dot id — find its parent button to toggle .listening */
+  const dot   = document.getElementById(dotId);
+  const btn   = dot ? dot.closest("button") : null;
+  const hint  = document.getElementById(hintId);
+  const error = document.getElementById(errorId);
+  if(btn)   btn.classList.toggle("listening", listening);
+  if(hint)  hint.style.display = listening ? "block" : "none";
+  if(error) error.style.display = "none"; // clear error on new attempt
+}
+
+function showFieldError(errorId, message){
+  const el = document.getElementById(errorId);
+  if(el){ el.textContent = message; el.style.display = "block"; }
+}
+
+/* NAME field mic */
+function startVoiceSignup(){
+  /* kept for backwards compatibility — delegates to name mic */
+  startNameMic();
+}
+function startNameMic(){
+  const btn = document.getElementById("btnMicName");
+  if(!btn) return;
+  btn.disabled = true;
+  setFieldMicState("micDotName","hintName","errorName", true);
+  startListening((transcript)=>{
+    btn.disabled = false;
+    setFieldMicState("micDotName","hintName","errorName", false);
+    const name = transcript.trim();
+    if(!name){
+      showFieldError("errorName","Could not hear a name. Please try again.");
+      speak("I could not hear your name. Please try again.", state.lang);
+      return;
+    }
+    document.getElementById("inputName").value = name;
+    speak("Got it. Your name is " + name, state.lang);
+  }, ()=>{ btn.disabled=false; setFieldMicState("micDotName","hintName","errorName", false); });
+}
+
+/* PHONE field mic — digits only, must be exactly 10 */
+function startPhoneMic(){
+  const btn = document.getElementById("btnMicPhone");
+  if(!btn) return;
+  btn.disabled = true;
+  setFieldMicState("micDotPhone","hintPhone","errorPhone", true);
+  startListening((transcript)=>{
+    btn.disabled = false;
+    setFieldMicState("micDotPhone","hintPhone","errorPhone", false);
+
+    /* Extract only digit characters from what was spoken */
+    const digits = transcript.replace(/\D/g,"");
+
+    if(!digits){
+      /* Non-numeric speech — e.g. "hello", "I don't know" */
+      showFieldError("errorPhone","Please say your 10-digit mobile number only.");
+      speak("Invalid number. Please say your 10-digit mobile number.", state.lang);
+      return;
+    }
+    if(digits.length !== 10){
+      showFieldError("errorPhone","Mobile number must be exactly 10 digits. You said " + digits.length + " digit" + (digits.length===1?"":"s") + ".");
+      speak("Invalid number. A mobile number must be 10 digits. You said " + digits.length + " digits. Please try again.", state.lang);
+      return;
+    }
+    document.getElementById("inputPhone").value = digits;
+    document.getElementById("errorPhone").style.display = "none";
+    speak("Got it. Mobile number saved.", state.lang);
+  }, ()=>{ btn.disabled=false; setFieldMicState("micDotPhone","hintPhone","errorPhone", false); });
+}
+
+function startOtpVoice(){
+  const btn = document.getElementById("btnSayOtp");
+  btn.classList.add("listening");
+  showToast(t("voice_listening"));
+  startListening((transcript)=>{
+    btn.classList.remove("listening");
+    const digits = (transcript.match(/\d/g) || []).join("").slice(0,4);
+    if(digits){
+      state.otp = digits;
+      document.getElementById("otpHiddenInput").value = digits;
+      updateOtpBoxes();
+    }
+  }, ()=>{ btn.classList.remove("listening"); });
+}
+
+/* ---------- LIVE CLAUDE API INTEGRATION ----------
+   Routes through Node proxy at localhost:3001 (keeps API key server-side).
+   Proxy endpoint: POST http://localhost:3001/api/chat
+   Body: { message, lang, occupation, homeState }
+   Response: { reply: "..." }
+   ---------------------------------------------------------- */
+const PROXY_URL = "http://localhost:3001/api/chat";
+
+/* Strip markdown + emoji from text before TTS */
+function cleanForTTS(raw){
+  return raw
+    .replace(/\*\*(.*?)\*\*/g,"$1")
+    .replace(/\*(.*?)\*/g,"$1")
+    .replace(/#{1,6} /g,"")
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu,"")
+    .replace(/[\u{2600}-\u{27BF}]/gu,"")
+    .replace(/\n{2,}/g,". ")
+    .replace(/\s{2,}/g," ")
+    .trim();
+}
+
+async function callClaudeAPI(userMessage, lang, occupation, homeState){
+  try{
+    const response = await fetch(PROXY_URL, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ message: userMessage, lang, occupation, homeState })
+    });
+    if(!response.ok) throw new Error("Proxy error " + response.status);
+    const data = await response.json();
+    const raw = data.reply || "";
+    return cleanForTTS(raw) || (FALLBACK_MESSAGES[lang] || FALLBACK_MESSAGES.en);
+  } catch(err){
+    console.error("ArthaAI proxy error:", err);
+    /* Show actionable error in chat instead of silent fallback */
+    return "\u26A0\uFE0F Server offline. Start it: cd C:\\ArthaAI-server && node index.js \u2014 then retry.";
+  }
+}
+
+/* ============================================================
+   6. INIT
+   ============================================================ */
+function bindEvents(){
+  document.getElementById("btnLangContinue").addEventListener("click", ()=>{
+    if(!languageChosen) return;
+    goTo("welcome");
+  });
+
+  document.getElementById("btnGetStarted").addEventListener("click", ()=>goTo("signup"));
+  document.getElementById("btnExploreGuest").addEventListener("click", ()=>{
+    state.user.signedUp = false;
+    renderHome();
+    renderSchemes();
+    renderProfile();
+    goTo("home");
+  });
+
+  /* Per-field voice mic buttons */
+  const btnMicName = document.getElementById("btnMicName");
+  if(btnMicName) btnMicName.addEventListener("click", startNameMic);
+  const btnMicPhone = document.getElementById("btnMicPhone");
+  if(btnMicPhone) btnMicPhone.addEventListener("click", startPhoneMic);
+
+  /* Also validate phone on manual typing */
+  const inputPhone = document.getElementById("inputPhone");
+  if(inputPhone){
+    inputPhone.addEventListener("input", ()=>{
+      const digits = inputPhone.value.replace(/\D/g,"");
+      inputPhone.value = digits; // strip any non-numeric typed chars
+      const err = document.getElementById("errorPhone");
+      if(err) err.style.display = digits.length > 0 && digits.length !== 10 ? "block" : "none";
+      if(err) err.textContent = digits.length > 0 && digits.length !== 10 ? "Mobile number must be exactly 10 digits." : "";
+    });
+  }
+  document.getElementById("btnSignupSubmit").addEventListener("click", ()=>{
+    const nameVal = document.getElementById("inputName").value.trim();
+    state.user.name = nameVal || "Friend";
+    state.user.phone = document.getElementById("inputPhone").value.trim();
+    goTo("otp");
+    resetOtpBoxes();
+  });
+
+  const otpHidden = document.getElementById("otpHiddenInput");
+  otpHidden.addEventListener("input", (e)=>{
+    const v = e.target.value.replace(/\D/g,"").slice(0,4);
+    e.target.value = v;
+    state.otp = v;
+    updateOtpBoxes();
+  });
+  document.getElementById("otpRow").addEventListener("click", ()=>otpHidden.focus());
+  document.getElementById("btnSayOtp").addEventListener("click", startOtpVoice);
+  document.getElementById("btnVerifyOtp").addEventListener("click", ()=>{
+    if(state.otp.length !== 4){ otpHidden.focus(); showToast(t("otp_demo_hint")); return; }
+    state.user.signedUp = true;
+    const modal = document.getElementById("otpVerifiedModal");
+    modal.classList.add("open");
+    setTimeout(()=>{
+      modal.classList.remove("open");
+      renderHome();
+      renderSchemes();
+      renderProfile();
+      goTo("home");
+    }, 1300);
+  });
+  document.getElementById("btnResendOtp").addEventListener("click", ()=>showToast(t("otp_demo_hint")));
+
+  document.getElementById("btnHomeAskAI").addEventListener("click", openVoiceSheet);
+  document.getElementById("voiceFab").addEventListener("click", openVoiceSheet);
+  document.getElementById("btnGuestSignup").addEventListener("click", ()=>goTo("signup"));
+  document.getElementById("btnCloseVoiceSheet").addEventListener("click", closeVoiceSheet);
+  document.getElementById("voiceSheet").addEventListener("click", (e)=>{
+    if(e.target.id === "voiceSheet") closeVoiceSheet();
+  });
+  document.getElementById("sheetMicBtn").addEventListener("click", startSheetMic);
+  document.getElementById("sheetSendBtn").addEventListener("click", ()=>{
+    const input = document.getElementById("sheetTextInput");
+    sendVoiceQuery(input.value);
+  });
+  document.getElementById("sheetTextInput").addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      e.preventDefault();
+      sendVoiceQuery(e.target.value);
+    }
+  });
+
+  document.getElementById("remitSlider").addEventListener("input", (e)=>{
+    remitAmount = parseInt(e.target.value, 10) || 0;
+    renderRemittance();
+  });
+
+  document.getElementById("btnWageAdd").addEventListener("click", ()=>{
+    const input = document.getElementById("wageAddInput");
+    const val = parseInt(input.value, 10);
+    addWageEntry(val);
+    input.value = "";
+  });
+
+  document.getElementById("rowChangeLang").addEventListener("click", openLanguageScreenForChange);
+  document.getElementById("btnResetDemo").addEventListener("click", resetDemo);
+
+  document.querySelectorAll(".tab").forEach(tab=>{
+    tab.addEventListener("click", ()=>goTo(tab.getAttribute("data-nav")));
+  });
+}
+
+function updateClock(){
+  const el = document.getElementById("statusClock");
+  if(!el) return;
+  const now = new Date();
+  let h = now.getHours();
+  const m = now.getMinutes();
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12; if(h === 0) h = 12;
+  el.textContent = h + ":" + (m<10?"0":"") + m + " " + ampm;
+}
+
+function init(){
+  seedWageEntries();
+  renderLanguageGrid();
+  bindEvents();
+  applyTranslations();
+  goTo("language");
+  updateClock();
+  setInterval(updateClock, 30000);
+  /* Request mic permission early so browser caches it — avoids repeated
+     permission dialogs on every mic tap (effective on http://localhost).
+     Delayed 2s so it doesn't interrupt the language screen load. */
+  setTimeout(requestMicPermission, 2000);
+}
+
+init();
+</script>
+</body>
+</html>

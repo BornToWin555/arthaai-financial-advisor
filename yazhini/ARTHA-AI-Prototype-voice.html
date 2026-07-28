@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARTHA AI — Voice-Integrated Prototype</title>
+<!--
+  ARTHA-AI-Prototype-voice.html
+  UI/UX: Yazhini's design (ARTHA-AI-Prototype.html)
+  Voice: Claude API proxy (http://localhost:3001/api/chat) + Web Speech API
+  Integration by: AI Product Manager
+  Date: 2026-07-25
+  Requires: Node proxy server running at localhost:3001 with ANTHROPIC_API_KEY in .env
+-->
+<style>
+:root{
+  --bg:#FAF9F6; --surface:#FFFFFF; --border:#E2E6EA; --text:#22282F; --text-muted:#5B6470;
+  --accent:#1F6F54; --accent-dark:#175640; --accent-tint:#E7F2EE; --gold:#B8963F; --gold-tint:#F7F1E3;
+  --danger:#B3413A; --danger-tint:#FBEAE8;
+  --radius-s:8px; --radius-m:14px; --radius-l:22px;
+  --font:'Noto Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--font); background:#EDECE8; color:var(--text); min-height:100vh; display:flex;
+  align-items:flex-start; justify-content:center; gap:32px; padding:32px 16px; line-height:1.6;}
+button{font-family:var(--font); cursor:pointer;}
+input,select,textarea{font-family:var(--font);}
+
+/* ── Phone frame ── */
+.phone{position:relative; width:390px; height:844px; background:var(--bg); border-radius:40px;
+  border:10px solid #16181B; box-shadow:0 30px 60px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.05);
+  overflow:hidden; flex-shrink:0;}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:26px;
+  background:#16181B;border-radius:0 0 16px 16px;z-index:50;}
+
+/* ── Screens ── */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);
+  opacity:0;transform:translateX(12px);transition:opacity .22s ease,transform .22s ease;overflow-y:auto;}
+.screen.active{display:flex;opacity:1;transform:translateX(0);}
+.screen-body{padding:20px 20px 110px;flex:1;}
+
+/* ── Top bar ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;
+  padding-top:34px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;}
+.topbar .side{display:flex;align-items:center;gap:6px;min-width:48px;}
+.topbar .title{font-size:16px;font-weight:700;}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text);}
+.icon-btn:active{transform:scale(.94);}
+
+/* ── Buttons ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  border-radius:var(--radius-m);font-size:16px;font-weight:600;border:none;padding:12px 18px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:disabled{background:#B9C3BE;color:#fff;cursor:not-allowed;}
+.btn-primary:active:not(:disabled){background:var(--accent-dark);}
+.btn-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--border);}
+
+/* ── Screen 1: Language ── */
+#screen1 .screen-body{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:48px;}
+.wordmark{font-size:26px;font-weight:700;color:var(--accent-dark);}
+.wordmark span{color:var(--gold);}
+.microcopy{color:var(--text-muted);font-size:14.5px;margin:10px 0 6px;max-width:300px;}
+.voice-hint{color:var(--text-muted);font-size:12px;margin:0 0 20px;}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+.lang-chip{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-m);
+  padding:12px 10px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.lang-chip .native{font-size:16px;font-weight:600;}
+.lang-chip .roman{font-size:11px;color:var(--text-muted);}
+.lang-chip.selected{border-color:var(--accent);background:var(--accent-tint);box-shadow:0 0 0 2px var(--accent) inset;}
+
+/* ── Mic FAB ── */
+.mic-fab{position:absolute;right:18px;bottom:22px;z-index:40;width:60px;height:60px;border-radius:50%;
+  border:none;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px -4px rgba(31,111,84,.55);}
+.mic-fab.listening{background:var(--gold);animation:pulse 1s infinite;}
+.mic-fab.processing{background:#4A5A66;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,150,63,.5);}70%{box-shadow:0 0 0 16px rgba(184,150,63,0);}100%{box-shadow:0 0 0 0 rgba(184,150,63,0);}}
+.wave{display:flex;align-items:center;gap:2px;height:18px;}
+.wave span{width:3px;background:#fff;border-radius:2px;height:6px;}
+.mic-fab.listening .wave span{animation:bar .6s ease-in-out infinite alternate;}
+.wave span:nth-child(1){animation-delay:0s;} .wave span:nth-child(2){animation-delay:.1s;}
+.wave span:nth-child(3){animation-delay:.2s;} .wave span:nth-child(4){animation-delay:.3s;}
+@keyframes bar{from{height:5px;}to{height:17px;}}
+.mic-bubble{position:absolute;right:18px;bottom:92px;z-index:41;max-width:250px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius-m) var(--radius-m) 4px var(--radius-m);
+  padding:10px 12px;font-size:13px;box-shadow:0 10px 24px -8px rgba(0,0,0,.25);display:none;}
+.mic-bubble.show{display:block;}
+.spinner-sm{width:16px;height:16px;border-radius:50%;border:2px solid rgba(31,111,84,.3);border-top-color:var(--accent);
+  animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── Auth cards ── */
+.auth-heading{font-size:20px;font-weight:700;}
+.auth-sub{color:var(--text-muted);font-size:13.5px;margin-bottom:10px;}
+.auth-card{width:100%;min-height:64px;border-radius:var(--radius-m);border:1.5px solid var(--border);
+  background:var(--surface);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;font-size:16px;font-weight:600;text-align:left;}
+.auth-card small{display:block;font-weight:400;font-size:12px;color:var(--text-muted);margin-top:2px;}
+.auth-card .arrow{color:var(--accent);font-size:18px;}
+.trust-line{margin-top:auto;padding-top:18px;font-size:12px;color:var(--text-muted);text-align:center;}
+
+/* ── Phone / OTP ── */
+.field-label{font-size:13px;font-weight:600;color:var(--text-muted);margin:18px 0 8px;}
+.phone-input-row{display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);
+  border-radius:var(--radius-m);background:var(--surface);padding:4px 4px 4px 14px;}
+.phone-input-row .cc{font-weight:600;color:var(--text-muted);font-size:15px;}
+.phone-input-row input{border:none;outline:none;flex:1;font-size:17px;padding:12px 4px;background:transparent;}
+.mini-mic{width:40px;height:40px;border-radius:10px;border:none;background:var(--accent-tint);color:var(--accent);font-size:16px;flex-shrink:0;}
+.otp-boxes{display:flex;gap:8px;justify-content:space-between;margin:6px 0 16px;}
+.otp-box{width:44px;height:52px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;}
+.otp-box.filled{border-color:var(--accent);}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;}
+.keypad button{min-height:52px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:18px;font-weight:600;}
+.success-check{width:84px;height:84px;border-radius:50%;background:var(--accent-tint);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:40px;margin:60px auto 20px;animation:pop .35s ease;}
+@keyframes pop{0%{transform:scale(.4);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+/* ── Profile form ── */
+.mode-toggle{display:flex;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:4px;margin-bottom:18px;}
+.mode-toggle button{flex:1;border:none;background:transparent;padding:10px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--text-muted);}
+.mode-toggle button.active{background:var(--accent);color:#fff;}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;}
+.form-row input,.form-row select{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:13px 12px;font-size:15px;background:var(--surface);color:var(--text);}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip-row button{border:1.5px solid var(--border);background:var(--surface);border-radius:20px;padding:9px 16px;font-size:13.5px;font-weight:600;color:var(--text);}
+.chip-row button.selected{background:var(--accent);border-color:var(--accent);color:#fff;}
+.confirm-card{position:absolute;inset:0;background:rgba(250,249,246,.97);display:none;align-items:center;
+  justify-content:center;flex-direction:column;z-index:60;text-align:center;padding:30px;}
+.confirm-card.show{display:flex;}
+
+/* ── Home tiles ── */
+.greeting{font-size:19px;font-weight:700;margin:4px 0 18px;}
+.tile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.tile{position:relative;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-l);
+  padding:16px 12px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;}
+.tile .emoji{font-size:24px;}
+.tile .label{font-size:13.5px;font-weight:700;line-height:1.3;}
+
+/* ── Accordions ── */
+.accordion{border:1.5px solid var(--border);border-radius:var(--radius-m);margin-bottom:12px;background:var(--surface);overflow:hidden;}
+.accordion-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;gap:10px;width:100%;background:none;border:none;text-align:left;}
+.accordion-head .t{font-size:14.5px;font-weight:700;display:block;}
+.accordion-head .s{font-size:12px;color:var(--text-muted);font-weight:400;margin-top:2px;display:block;}
+.accordion-head .chev{font-size:14px;color:var(--accent);transition:transform .2s;}
+.accordion.open .chev{transform:rotate(180deg);}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.accordion.open .accordion-body{max-height:6000px;}
+.accordion-inner{padding:0 16px 18px;font-size:13.5px;}
+.voice-explain{display:inline-flex;align-items:center;gap:6px;background:var(--accent-tint);color:var(--accent-dark);
+  border:none;border-radius:20px;padding:8px 14px;font-size:12.5px;font-weight:600;margin:8px 0 14px;}
+.step-list{margin:0;padding-left:0;list-style:none;}
+.step-list li{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);}
+.step-list li:last-child{border-bottom:none;}
+.step-list .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── Bank directory ── */
+.bankdir-search{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;font-size:13.5px;margin-bottom:6px;}
+.bankdir-cat-h{font-size:12.5px;font-weight:700;color:var(--accent-dark);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.4px;}
+.bank-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.bank-card .bn{font-size:13px;font-weight:700;}
+.bank-card a{font-size:12px;color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap;border:1.5px solid var(--accent);border-radius:20px;padding:6px 12px;}
+
+/* ── ATM simulator ── */
+.atm-screen{background:#1B2620;color:#DCEFE6;border-radius:14px;padding:18px;text-align:center;margin-top:10px;}
+.atm-screen .cap{font-size:12px;color:#9FC8B7;letter-spacing:.4px;margin-top:8px;}
+.atm-screen .msg{font-size:15px;font-weight:600;margin-top:6px;min-height:40px;}
+.atm-nav{display:flex;gap:8px;margin-top:12px;}
+.atm-nav button{flex:1;min-height:42px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;}
+
+/* ── Scam checker ── */
+textarea.scam-input{width:100%;min-height:70px;border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:13.5px;resize:vertical;}
+.scam-result{margin-top:12px;border-radius:12px;padding:12px;font-size:13px;display:none;}
+.scam-result.show{display:block;}
+.scam-result.risky{background:var(--danger-tint);border:1.5px solid var(--danger);}
+.scam-result.unclear{background:var(--gold-tint);border:1.5px solid var(--gold);}
+.scam-result.safe{background:var(--accent-tint);border:1.5px solid var(--accent);}
+
+/* ── Schemes ── */
+.scheme-card{border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;}
+.scheme-card h5{margin:0 0 4px;font-size:13.5px;color:var(--accent-dark);}
+
+/* ── AI panel ── */
+.ai-panel-backdrop{position:absolute;inset:0;background:rgba(34,40,47,.45);z-index:95;display:none;align-items:flex-end;}
+.ai-panel-backdrop.show{display:flex;}
+.ai-panel{background:var(--surface);width:100%;max-height:86%;height:86%;border-radius:20px 20px 0 0;padding:16px 16px 12px;display:flex;flex-direction:column;}
+.ai-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.ai-panel-head h3{margin:0;font-size:16px;}
+.ai-panel-body{flex:1;overflow-y:auto;padding:4px 2px;}
+.ai-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.ai-chip-row button{border:1.5px solid var(--accent);color:var(--accent-dark);background:var(--accent-tint);
+  border-radius:16px;padding:8px 12px;font-size:12.5px;font-weight:600;text-align:left;max-width:100%;}
+.ai-input-row{display:flex;gap:8px;align-items:center;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.ai-input-row input{flex:1;border:1.5px solid var(--border);border-radius:20px;padding:11px 16px;font-size:13.5px;}
+.ai-input-row button{width:44px;height:44px;border-radius:50%;border:none;flex-shrink:0;}
+.chat-bubble{max-width:85%;padding:10px 14px;border-radius:14px;font-size:14px;margin-bottom:10px;}
+.chat-bubble.ai{background:var(--accent-tint);color:var(--accent-dark);border-bottom-left-radius:4px;}
+.chat-bubble.user{background:var(--surface);border:1px solid var(--border);margin-left:auto;border-bottom-right-radius:4px;}
+.chat-bubble.thinking{opacity:.6;font-style:italic;}
+
+/* ── Toast ── */
+.toast{position:absolute;left:50%;top:80px;transform:translate(-50%,-14px);background:#22282F;color:#fff;
+  font-size:13px;padding:10px 16px;border-radius:24px;z-index:90;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ── Dev panel ── */
+.devpanel{width:260px;background:#fff;border:1px dashed #C9C2B0;border-radius:16px;padding:16px;font-size:12.5px;color:#5B5344;flex-shrink:0;}
+.devpanel h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8A806C;}
+.devpanel p{font-size:11px;color:#9C927D;margin:0 0 14px;}
+.devpanel .grp{margin-bottom:14px;}
+.devpanel button{width:100%;text-align:left;background:#FAF7EE;border:1px solid #E6DEC8;border-radius:9px;padding:9px 10px;margin-bottom:6px;font-size:12px;color:#4A4636;}
+.devpanel .jumprow{display:flex;flex-wrap:wrap;gap:6px;}
+.devpanel .jumprow button{width:38px;text-align:center;margin-bottom:0;}
+.api-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:5px 9px;border-radius:20px;border:1px solid;}
+.api-status.ok{background:#E7F2EE;border-color:var(--accent);color:var(--accent-dark);}
+.api-status.err{background:var(--danger-tint);border-color:var(--danger);color:var(--danger);}
+.api-status.checking{background:var(--gold-tint);border-color:var(--gold);color:#7A5A10;}
+</style>
+</head>
+<body>
+
+<!-- ══════════ PHONE ══════════ -->
+<div class="phone" id="phone">
+  <div class="notch"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- ▸ SCREEN 1: Language -->
+  <section class="screen active" id="screen1">
+    <div class="screen-body">
+      <div class="wordmark">ARTHA <span>AI</span></div>
+      <p class="microcopy">Your personal financial guide — speaks your language</p>
+      <p class="voice-hint">🎤 Tap the mic and say your language</p>
+      <div class="lang-grid" id="langGrid"></div>
+      <button class="btn btn-primary" id="continueBtn" style="margin-top:26px;" disabled>Continue →</button>
+    </div>
+    <button class="mic-fab" id="micFab1" aria-label="Voice: select language">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble1"></div>
+  </section>
+
+  <!-- ▸ SCREEN 2: Auth -->
+  <section class="screen" id="screen2">
+    <div class="topbar"><div class="side"></div><div class="title">Welcome</div>
+      <div class="side" style="justify-content:flex-end;"><button class="icon-btn" id="langSwitch2">🌐</button></div></div>
+    <div class="screen-body" style="display:flex;flex-direction:column;gap:14px;padding-top:34px;">
+      <div class="auth-heading">How would you like to start?</div>
+      <div class="auth-sub">New or returning, we'll guide you in your language.</div>
+      <button class="auth-card" id="signInCard"><span>Sign In<small>Already have an account</small></span><span class="arrow">›</span></button>
+      <button class="auth-card" id="signUpCard"><span>Create Account<small>New to ARTHA AI</small></span><span class="arrow">›</span></button>
+      <button class="auth-card" id="guestCard"><span>Explore as Guest<small>No account needed</small></span><span class="arrow">›</span></button>
+      <div class="trust-line">🔒 Your data is encrypted and never shared</div>
+    </div>
+    <button class="mic-fab" id="micFab2" aria-label="Voice assistant">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble2"></div>
+  </section>
+
+  <!-- ▸ SCREEN 3: Phone / OTP -->
+  <section class="screen" id="screen3">
+    <div class="topbar"><div class="side"><button class="icon-btn" id="back3">←</button></div>
+      <div class="title">Verify Mobile</div>
+      <div class="side" style="justify-content:flex-end;"><button class="icon-btn" id="langSwitch3">🌐</button></div></div>
+    <div class="screen-body" style="position:relative;">
+      <div id="stepMobile">
+        <div class="field-label">Mobile Number</div>
+        <div class="phone-input-row">
+          <span class="cc">+91</span>
+          <input type="tel" id="mobileInput" maxlength="10" inputmode="numeric" placeholder="10-digit number">
+          <button class="mini-mic" id="mobileMic">🎤</button>
+        </div>
+        <button class="btn btn-primary" id="sendOtpBtn" style="margin-top:22px;" disabled>Send OTP</button>
+      </div>
+      <div id="stepOtp" style="display:none;">
+        <div class="field-label">Enter OTP sent to your mobile</div>
+        <div class="otp-boxes" id="otpBoxes">
+          <div class="otp-box"></div><div class="otp-box"></div><div class="otp-box"></div>
+          <div class="otp-box"></div><div class="otp-box"></div><div class="otp-box"></div>
+        </div>
+        <div class="keypad" id="keypad"></div>
+        <button class="btn btn-primary" id="verifyBtn" style="margin-top:16px;">Verify OTP</button>
+      </div>
+      <div id="stepSuccess" style="display:none;text-align:center;">
+        <div class="success-check">✓</div>
+        <p style="font-weight:700;font-size:16px;">Mobile verified!</p>
+      </div>
+    </div>
+    <button class="mic-fab" id="micFab3" aria-label="Voice assistant">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble3"></div>
+  </section>
+
+  <!-- ▸ SCREEN 4: Profile -->
+  <section class="screen" id="screen4">
+    <div class="topbar"><div class="side"><button class="icon-btn" id="back4">←</button></div>
+      <div class="title">Your Profile</div>
+      <div class="side" style="justify-content:flex-end;"><button class="icon-btn" id="langSwitch4">🌐</button></div></div>
+    <div class="screen-body" style="position:relative;">
+      <div class="mode-toggle">
+        <button id="modeManualBtn" class="active">✍️ Manual</button>
+        <button id="modeVoiceBtn">🎤 Voice Guided</button>
+      </div>
+      <div id="manualForm">
+        <div class="form-row"><label>First Name</label><input type="text" id="firstName" placeholder="e.g. Ravi"></div>
+        <div class="form-row"><label>Last Name</label><input type="text" id="lastName" placeholder="e.g. Kumar"></div>
+        <div class="form-row"><label>Age</label><input type="number" id="ageInput" min="14" max="90" placeholder="25"></div>
+        <div class="form-row"><label>Gender</label>
+          <div class="chip-row" id="genderChips">
+            <button data-val="woman">Woman</button>
+            <button data-val="man">Man</button>
+            <button data-val="other">Other</button>
+            <button data-val="prefer">Prefer not to say</button>
+          </div></div>
+        <div class="form-row"><label>Occupation</label>
+          <select id="occupationSelect">
+            <option value="">Select occupation</option>
+            <option value="daily_wage">Daily Wage Worker</option>
+            <option value="domestic">Domestic Worker</option>
+            <option value="driver">Driver / Transport</option>
+            <option value="vendor">Street Vendor</option>
+            <option value="farmer">Farmer / Agricultural</option>
+            <option value="student">Student</option>
+            <option value="homemaker">Homemaker</option>
+            <option value="other">Other</option>
+          </select></div>
+        <div class="form-row"><label>Home State</label>
+          <select id="homeStateSelect">
+            <option value="">Select state</option>
+            <option>Uttar Pradesh</option><option>Bihar</option><option>Rajasthan</option>
+            <option>Madhya Pradesh</option><option>Maharashtra</option><option>West Bengal</option>
+            <option>Odisha</option><option>Jharkhand</option><option>Chhattisgarh</option>
+            <option>Gujarat</option><option>Other</option>
+          </select></div>
+      </div>
+      <div id="voiceGuided" style="display:none;">
+        <div id="voiceChatLog"></div>
+        <button class="mic-fab" style="position:static;margin:12px auto 0;display:flex;" id="profileVoiceMic">
+          <span class="wave"><span></span><span></span><span></span><span></span></span>
+        </button>
+      </div>
+      <button class="btn btn-primary" id="submitProfileBtn" style="margin-top:22px;">Save Profile</button>
+      <div class="confirm-card" id="confirmCard">
+        <div class="success-check" style="margin:0 0 16px;">✓</div>
+        <p style="font-weight:700;font-size:18px;">Profile Saved!</p>
+        <p style="color:var(--text-muted);font-size:13px;margin-top:6px;">Taking you to your dashboard…</p>
+      </div>
+    </div>
+    <button class="mic-fab" id="micFab4" aria-label="Voice assistant">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble4"></div>
+  </section>
+
+  <!-- ▸ SCREEN 5: Home -->
+  <section class="screen" id="screen5">
+    <div class="topbar" style="padding-top:34px;">
+      <div class="side">
+        <button class="icon-btn" id="homeIcon5">🏠</button>
+        <button class="icon-btn" id="accountIcon5">👤</button>
+      </div>
+      <div class="title">My Dashboard</div>
+      <div class="side" style="justify-content:flex-end;">
+        <button class="icon-btn" id="langSwitch5">🌐</button>
+      </div>
+    </div>
+    <div class="screen-body">
+      <div class="greeting" id="greeting5">Good day! 👋</div>
+      <div class="tile-grid">
+        <button class="tile" id="tileSavings"><span class="emoji">💰</span><span class="label">Savings & Banking</span></button>
+        <button class="tile" id="tileTransfer"><span class="emoji">💸</span><span class="label">Send Money Home</span></button>
+        <button class="tile" id="tileSchemes"><span class="emoji">📋</span><span class="label">Govt Schemes</span></button>
+        <button class="tile" id="tileAtm"><span class="emoji">🏧</span><span class="label">ATM Learning</span></button>
+        <button class="tile" id="tileHelp" style="grid-column:1/-1;"><span class="emoji">🛟</span><span class="label">Help & Scam Protection</span></button>
+      </div>
+    </div>
+    <button class="mic-fab" id="micFab5" aria-label="Voice assistant">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble5"></div>
+  </section>
+
+  <!-- ▸ SCREEN 6: Content -->
+  <section class="screen" id="screen6">
+    <div class="topbar" style="padding-top:34px;">
+      <div class="side">
+        <button class="icon-btn" id="homeIcon6">🏠</button>
+        <button class="icon-btn" id="backIcon6">←</button>
+      </div>
+      <div class="title" id="screen6Title">Learn & Do</div>
+      <div class="side" style="justify-content:flex-end;">
+        <button class="icon-btn" id="langSwitch6">🌐</button>
+      </div>
+    </div>
+    <div class="screen-body">
+
+      <!-- Savings -->
+      <div class="accordion" id="accSavings">
+        <button class="accordion-head">
+          <span><span class="t">💰 Savings & Bank Account</span><span class="s">Open a Jan Dhan or SBI account</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <button class="voice-explain" data-speak="savings">🔊 Explain this to me</button>
+          <ol class="step-list">
+            <li><span class="n">1</span><span>Visit your nearest bank branch or business correspondent</span></li>
+            <li><span class="n">2</span><span>Bring Aadhaar card + one photo</span></li>
+            <li><span class="n">3</span><span>Fill Form A1 (bank staff will help you)</span></li>
+            <li><span class="n">4</span><span>Receive passbook same day — zero balance account</span></li>
+          </ol>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">Under PMJDY you get ₹1 lakh accident insurance free.</p>
+        </div></div>
+      </div>
+
+      <!-- Transfer -->
+      <div class="accordion" id="accTransfer">
+        <button class="accordion-head">
+          <span><span class="t">💸 Send Money Home</span><span class="s">UPI, NEFT, or Cash Transfer</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <button class="voice-explain" data-speak="transfer">🔊 Explain this to me</button>
+          <ol class="step-list">
+            <li><span class="n">1</span><span>Open any UPI app (PhonePe, GPay, Paytm)</span></li>
+            <li><span class="n">2</span><span>Enter family member's UPI ID or bank account</span></li>
+            <li><span class="n">3</span><span>Enter amount — confirm with your UPI PIN</span></li>
+            <li><span class="n">4</span><span>Money reaches instantly — no agent fee needed!</span></li>
+          </ol>
+          <div style="background:var(--gold-tint);border:1px solid var(--gold);border-radius:10px;padding:10px;margin-top:10px;font-size:12.5px;">
+            💡 Sending ₹5,000? Save ₹150–400 vs. money agent. Use UPI directly!
+          </div>
+        </div></div>
+      </div>
+
+      <!-- Bank Directory -->
+      <div class="accordion" id="accBankDir">
+        <button class="accordion-head">
+          <span><span class="t">🏦 Bank Directory</span><span class="s">Find the right bank for you</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <input class="bankdir-search" type="search" id="bankSearch" placeholder="Search bank...">
+          <div id="bankListWrap"></div>
+        </div></div>
+      </div>
+
+      <!-- ATM -->
+      <div class="accordion" id="accAtm">
+        <button class="accordion-head">
+          <span><span class="t">🏧 ATM Learning</span><span class="s">Practice using ATM safely</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <button class="voice-explain" data-speak="atm">🔊 Explain this to me</button>
+          <div class="atm-screen">
+            <div class="cap">ATM SIMULATOR</div>
+            <div class="msg" id="atmMsg">Insert your ATM card</div>
+          </div>
+          <div class="atm-nav">
+            <button id="atmBack">← Back</button>
+            <button id="atmNext">Next →</button>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- Scam Protection -->
+      <div class="accordion" id="accScam">
+        <button class="accordion-head">
+          <span><span class="t">🛡️ Scam Protection</span><span class="s">Check if a message is a scam</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Paste a suspicious message or describe what someone told you:</p>
+          <textarea class="scam-input" id="scamInput" placeholder="e.g. 'Your KYC is expired, share OTP to avoid account block...'"></textarea>
+          <button class="btn btn-secondary" id="scamCheckBtn" style="margin-top:10px;">🤖 Check with AI</button>
+          <div class="scam-result" id="scamResult"></div>
+        </div></div>
+      </div>
+
+      <!-- Schemes -->
+      <div class="accordion" id="accSchemes">
+        <button class="accordion-head">
+          <span><span class="t">📋 Government Schemes</span><span class="s">Benefits you may be eligible for</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <button class="voice-explain" data-speak="schemes">🔊 Explain this to me</button>
+          <div class="scheme-card">
+            <h5>PM Jan Dhan Yojana (PMJDY)</h5>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">Zero-balance savings account with ₹1L accident cover</p>
+          </div>
+          <div class="scheme-card">
+            <h5>PM Suraksha Bima Yojana (PMSBY)</h5>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">₹2L accident insurance for just ₹20/year</p>
+          </div>
+          <div class="scheme-card">
+            <h5>Atal Pension Yojana (APY)</h5>
+            <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 8px;">Guaranteed pension of ₹1,000–5,000/month after age 60</p>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- Help -->
+      <div class="accordion" id="accHelp">
+        <button class="accordion-head">
+          <span><span class="t">🛟 Help & Support</span><span class="s">Helplines and guidance</span></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-inner">
+          <ol class="step-list">
+            <li><span class="n">📞</span><span>National Helpline: 14440 (financial literacy)</span></li>
+            <li><span class="n">📞</span><span>Cyber Crime: 1930</span></li>
+            <li><span class="n">📞</span><span>Women Helpline: 181</span></li>
+            <li><span class="n">📱</span><span>Ask ARTHA AI — tap the mic anytime!</span></li>
+          </ol>
+        </div></div>
+      </div>
+
+    </div>
+    <button class="mic-fab" id="micFab6" aria-label="Voice assistant">
+      <span class="wave"><span></span><span></span><span></span><span></span></span>
+    </button>
+    <div class="mic-bubble" id="micBubble6"></div>
+  </section>
+
+  <!-- ── AI Panel (shared across all screens) ── -->
+  <div class="ai-panel-backdrop" id="aiPanelBackdrop">
+    <div class="ai-panel">
+      <div class="ai-panel-head">
+        <h3>🤖 ARTHA AI Assistant</h3>
+        <button class="icon-btn" id="aiPanelClose">✕</button>
+      </div>
+      <div class="ai-panel-body" id="aiPanelBody"></div>
+      <div class="ai-input-row">
+        <input type="text" id="aiTextInput" placeholder="Ask anything about money, banking, schemes…">
+        <button class="icon-btn" id="aiMicBtn" aria-label="Speak" style="background:var(--accent);color:#fff;">🎤</button>
+        <button class="icon-btn" id="aiSendBtn" aria-label="Send" style="background:var(--accent);color:#fff;">➤</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- ══════════ DEV PANEL ══════════ -->
+<div class="devpanel">
+  <h4>Developer Panel</h4>
+  <p>Voice-Integrated Prototype — v1.0<br>API: Claude Haiku via localhost:3001</p>
+
+  <div class="grp">
+    <div style="margin-bottom:8px;font-weight:700;">API Status</div>
+    <span class="api-status checking" id="apiStatusBadge">⏳ Checking…</span>
+  </div>
+
+  <div class="grp">
+    <div style="margin-bottom:6px;font-weight:700;">Jump to Screen</div>
+    <div class="jumprow">
+      <button onclick="goTo(1)">1</button>
+      <button onclick="goTo(2)">2</button>
+      <button onclick="goTo(3)">3</button>
+      <button onclick="goTo(4)">4</button>
+      <button onclick="goTo(5)">5</button>
+      <button onclick="goTo(6)">6</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <div style="margin-bottom:6px;font-weight:700;">Quick Actions</div>
+    <button onclick="openAiPanel()">Open AI Panel</button>
+    <button onclick="goTo(6); document.getElementById('accScam').classList.add('open');">Open Scam Checker</button>
+    <button onclick="resetAll()">↺ Reset App</button>
+  </div>
+
+  <div class="grp">
+    <div style="margin-bottom:6px;font-weight:700;">Current Profile</div>
+    <div id="devProfileInfo" style="font-size:11px;color:#7A7364;line-height:1.7;">
+      Language: English<br>Gender: —<br>Occupation: —
+    </div>
+  </div>
+
+  <div style="font-size:10px;color:#B9B2A0;margin-top:8px;padding-top:8px;border-top:1px dashed #E0D9C8;">
+    <b style="color:#7A5A10;">Step 1:</b> Start server:<br>
+    <code style="font-size:9.5px;">cd C:\ArthaAI-server</code><br>
+    <code style="font-size:9.5px;">node index.js</code><br><br>
+    <b style="color:#7A5A10;">Step 2 (if error persists):</b><br>
+    Fix CORS in index.js — allow <code style="font-size:9px;">null</code> origin.<br>
+    See <code style="font-size:9px;">voice-api-setup.md</code> for the exact code fix.
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ── State ── */
+const state = {
+  lang: 'en',
+  gender: null,
+  occupation: '',
+  homeState: '',
+  firstName: '',
+  atmStep: 0,
+};
+
+/* ── Helpers ── */
+const $ = id => document.getElementById(id);
+const qsa = sel => document.querySelectorAll(sel);
+
+function showToast(msg, dur=2500){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+function goTo(n){
+  qsa('.screen').forEach(s=>s.classList.remove('active'));
+  const s=$('screen'+n);
+  if(s){ s.classList.add('active'); }
+}
+
+/* ── Languages ── */
+const LANGS = [
+  {code:'en', native:'English',  roman:'English'},
+  {code:'hi', native:'हिन्दी',   roman:'Hindi'},
+  {code:'ta', native:'தமிழ்',    roman:'Tamil'},
+  {code:'te', native:'తెలుగు',   roman:'Telugu'},
+  {code:'bn', native:'বাংলা',    roman:'Bengali'},
+  {code:'ml', native:'മലയാളം',   roman:'Malayalam'},
+  {code:'kn', native:'ಕನ್ನಡ',    roman:'Kannada'},
+  {code:'mr', native:'मराठी',    roman:'Marathi'},
+  {code:'gu', native:'ગુજરાતી',  roman:'Gujarati'},
+  {code:'pa', native:'ਪੰਜਾਬੀ',   roman:'Punjabi'},
+  {code:'or', native:'ଓଡ଼ିଆ',    roman:'Odia'},
+  {code:'ur', native:'اردو',     roman:'Urdu'},
+];
+const LANG_BCP47 = {en:'en-IN',hi:'hi-IN',ta:'ta-IN',te:'te-IN',bn:'bn-IN',ml:'ml-IN',kn:'kn-IN',mr:'mr-IN',gu:'gu-IN',pa:'pa-IN',or:'or-IN',ur:'ur-IN'};
+
+/* Build language grid */
+const grid = $('langGrid');
+LANGS.forEach(l=>{
+  const btn = document.createElement('button');
+  btn.className='lang-chip'; btn.dataset.code=l.code;
+  btn.innerHTML=`<span class="native">${l.native}</span><span class="roman">${l.roman}</span>`;
+  btn.addEventListener('click', ()=>{
+    qsa('.lang-chip').forEach(c=>c.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.lang = l.code;
+    document.documentElement.lang = LANG_BCP47[l.code]||'en-IN';
+    $('continueBtn').disabled = false;
+    updateDevPanel();
+  });
+  grid.appendChild(btn);
+});
+
+/* Restore chip highlight when returning to screen 1 */
+function restoreLangChip(){
+  qsa('.lang-chip').forEach(c=>c.classList.remove('selected'));
+  const sel=document.querySelector(`.lang-chip[data-code="${state.lang}"]`);
+  if(sel){ sel.classList.add('selected'); $('continueBtn').disabled=false; }
+}
+
+$('continueBtn').addEventListener('click', ()=>goTo(2));
+
+/* ── Navigation ── */
+$('signInCard').addEventListener('click', ()=>goTo(3));
+$('signUpCard').addEventListener('click', ()=>goTo(3));
+$('guestCard').addEventListener('click', ()=>goTo(5));
+$('back3').addEventListener('click', ()=>goTo(2));
+$('back4').addEventListener('click', ()=>goTo(3));
+$('backIcon6').addEventListener('click', ()=>goTo(5));
+$('homeIcon5').addEventListener('click', ()=>goTo(5));
+$('homeIcon6').addEventListener('click', ()=>goTo(5));
+[2,3,4,5,6].forEach(n=>{ const b=$('langSwitch'+n); if(b) b.addEventListener('click', ()=>{ goTo(1); restoreLangChip(); }); });
+
+/* ── OTP / Mobile ── */
+const mobileInput = $('mobileInput');
+mobileInput.addEventListener('input', ()=>{ $('sendOtpBtn').disabled = mobileInput.value.length<10; });
+$('mobileMic').addEventListener('click', ()=>{
+  startListening(text=>{
+    const digits = text.replace(/\D/g,'').slice(0,10);
+    if(digits.length>=10){ mobileInput.value=digits; $('sendOtpBtn').disabled=false; }
+  }, ()=>{});
+});
+$('sendOtpBtn').addEventListener('click', ()=>{
+  $('stepMobile').style.display='none'; $('stepOtp').style.display='block';
+  buildKeypad(); showToast('OTP sent to +91 '+mobileInput.value);
+});
+function buildKeypad(){
+  const kp=$('keypad'); kp.innerHTML='';
+  let otp='';
+  const boxes=qsa('#otpBoxes .otp-box');
+  [1,2,3,4,5,6,7,8,9,'*',0,'⌫'].forEach(k=>{
+    const b=document.createElement('button'); b.textContent=k;
+    b.addEventListener('click', ()=>{
+      if(k==='⌫'){ otp=otp.slice(0,-1); }
+      else if(k!=='*' && otp.length<6){ otp+=k; }
+      boxes.forEach((box,i)=>{ box.textContent=otp[i]||''; box.classList.toggle('filled',!!otp[i]); });
+    });
+    kp.appendChild(b);
+  });
+}
+$('verifyBtn').addEventListener('click', ()=>{
+  $('stepOtp').style.display='none'; $('stepSuccess').style.display='block';
+  setTimeout(()=>goTo(4), 1500);
+});
+
+/* ── Profile ── */
+$('modeManualBtn').addEventListener('click', ()=>{
+  $('modeManualBtn').classList.add('active'); $('modeVoiceBtn').classList.remove('active');
+  $('manualForm').style.display='block'; $('voiceGuided').style.display='none';
+});
+$('modeVoiceBtn').addEventListener('click', ()=>{
+  $('modeVoiceBtn').classList.add('active'); $('modeManualBtn').classList.remove('active');
+  $('manualForm').style.display='none'; $('voiceGuided').style.display='block';
+  startVoiceProfileCollection();
+});
+qsa('#genderChips button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    qsa('#genderChips button').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.gender = btn.dataset.val;
+  });
+});
+$('submitProfileBtn').addEventListener('click', ()=>{
+  state.firstName=$('firstName').value||'Friend';
+  state.occupation=$('occupationSelect').value;
+  state.homeState=$('homeStateSelect').value;
+  $('confirmCard').classList.add('show');
+  updateGreeting();
+  updateDevPanel();
+  setTimeout(()=>{ $('confirmCard').classList.remove('show'); goTo(5); }, 1800);
+});
+
+function updateGreeting(){
+  const name = state.firstName||'Friend';
+  const hour = new Date().getHours();
+  const greet = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  $('greeting5').textContent = `${greet}, ${name}! 👋`;
+}
+
+function startVoiceProfileCollection(){
+  const log=$('voiceChatLog');
+  log.innerHTML='';
+  addVoiceChatBubble(log, 'ai', 'Hello! I\'ll help you set up your profile. What\'s your name?');
+  speak('Hello! I will help you set up your profile. What is your name?');
+  let step=0;
+  $('profileVoiceMic').addEventListener('click', function handler(){
+    startListening(text=>{
+      addVoiceChatBubble(log, 'user', text);
+      if(step===0){ state.firstName=text; $('firstName').value=text;
+        setTimeout(()=>{ addVoiceChatBubble(log,'ai',`Nice to meet you, ${text}! What is your occupation?`); speak(`Nice to meet you, ${text}! What is your occupation?`); step++; },400);
+      } else if(step===1){ state.occupation=text; $('occupationSelect').value='other';
+        setTimeout(()=>{ addVoiceChatBubble(log,'ai','Which state are you from originally?'); speak('Which state are you from originally?'); step++; },400);
+      } else if(step===2){ state.homeState=text; $('homeStateSelect').value='Other';
+        addVoiceChatBubble(log,'ai','Your profile is ready! Tap Save Profile to continue.');
+        speak('Your profile is ready! Tap Save Profile to continue.'); step++;
+      }
+    }, ()=>showToast('Could not hear you. Try again.'));
+  });
+}
+function addVoiceChatBubble(log, who, text){
+  const b=document.createElement('div'); b.className='chat-bubble '+who; b.textContent=text;
+  log.appendChild(b); log.scrollTop=log.scrollHeight;
+}
+
+/* ── Home tiles ── */
+['tileSavings','tileTransfer','tileSchemes','tileAtm','tileHelp'].forEach(id=>{
+  $(id) && $(id).addEventListener('click', ()=>{
+    goTo(6);
+    const map={tileSavings:'accSavings',tileTransfer:'accTransfer',tileSchemes:'accSchemes',tileAtm:'accAtm',tileHelp:'accScam'};
+    qsa('.accordion').forEach(a=>a.classList.remove('open'));
+    const acc=$(map[id]); if(acc) acc.classList.add('open');
+  });
+});
+
+/* ── Accordions ── */
+qsa('.accordion-head').forEach(head=>{
+  head.addEventListener('click', ()=>{ head.closest('.accordion').classList.toggle('open'); });
+});
+
+/* ── ATM Simulator ── */
+const ATM_STEPS=['Insert your ATM card','Enter your 4-digit PIN (keep hand over keypad)','Select: Withdraw → Savings → Enter amount','Collect cash and card. Check receipt!'];
+function atmRender(){ $('atmMsg').textContent = ATM_STEPS[state.atmStep]; }
+$('atmNext').addEventListener('click', ()=>{ state.atmStep=Math.min(3,state.atmStep+1); atmRender(); });
+$('atmBack').addEventListener('click', ()=>{ state.atmStep=Math.max(0,state.atmStep-1); atmRender(); });
+atmRender();
+
+/* ── Bank Directory ── */
+const BANKS=[
+  {name:'State Bank of India (SBI)',cat:'psu',url:'https://sbi.co.in'},
+  {name:'Bank of Baroda',cat:'psu',url:'https://bankofbaroda.in'},
+  {name:'Punjab National Bank',cat:'psu',url:'https://pnbindia.in'},
+  {name:'Canara Bank',cat:'psu',url:'https://canarabank.com'},
+  {name:'Union Bank of India',cat:'psu',url:'https://unionbankofindia.co.in'},
+  {name:'Bank of India',cat:'psu',url:'https://bankofindia.co.in'},
+  {name:'HDFC Bank',cat:'private',url:'https://hdfcbank.com'},
+  {name:'ICICI Bank',cat:'private',url:'https://icicibank.com'},
+  {name:'Axis Bank',cat:'private',url:'https://axisbank.com'},
+  {name:'Kotak Mahindra Bank',cat:'private',url:'https://kotak.com'},
+  {name:'IndusInd Bank',cat:'private',url:'https://indusind.com'},
+  {name:'Yes Bank',cat:'private',url:'https://yesbank.in'},
+];
+function renderBankDir(){
+  const wrap=$('bankListWrap'); if(!wrap) return;
+  const q=($('bankSearch').value||'').toLowerCase();
+  wrap.innerHTML='';
+  ['psu','private'].forEach(cat=>{
+    const list=BANKS.filter(b=>b.cat===cat && b.name.toLowerCase().includes(q));
+    if(!list.length) return;
+    const h=document.createElement('div'); h.className='bankdir-cat-h';
+    h.textContent=cat==='psu'?'Public Sector Banks':'Private Banks'; wrap.appendChild(h);
+    list.forEach(b=>{
+      const card=document.createElement('div'); card.className='bank-card';
+      card.innerHTML=`<span class="bn">${b.name}</span><a href="${b.url}" target="_blank" rel="noopener">Visit →</a>`;
+      wrap.appendChild(card);
+    });
+  });
+}
+$('bankSearch').addEventListener('input', renderBankDir);
+renderBankDir();
+
+/* ══════════════════════════════════════════
+   VOICE ENGINE — Web Speech API + Claude API
+   ══════════════════════════════════════════ */
+const SERVER = 'http://localhost:3001/api/chat';
+
+/* Strip markdown + emoji before TTS */
+function cleanForTTS(text){
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'$1')
+    .replace(/\*(.*?)\*/g,'$1')
+    .replace(/#{1,6} /g,'')
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu,'')
+    .replace(/[\u{2600}-\u{27BF}]/gu,'')
+    .replace(/\n{2,}/g,'. ')
+    .replace(/\s{2,}/g,' ')
+    .trim();
+}
+
+/* TTS — gender-aware voice selection */
+function speak(text, langCode, gender){
+  if(!('speechSynthesis' in window)||!text) return;
+  window.speechSynthesis.cancel();
+  const clean = cleanForTTS(text);
+  const utt = new SpeechSynthesisUtterance(clean);
+  const bcp47 = LANG_BCP47[langCode||state.lang]||'en-IN';
+  utt.lang = bcp47; utt.rate = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const wantFemale = (gender||state.gender)==='woman'||(gender||state.gender)==='female';
+  const langVoices = voices.filter(v=>v.lang.startsWith(bcp47.split('-')[0]));
+  const pick = langVoices.find(v=>
+    wantFemale ? /female|woman|zira|heera|veena|lekha/i.test(v.name)
+               : /male|man|ravi|hemant|david/i.test(v.name)
+  ) || langVoices[wantFemale ? 0 : langVoices.length-1] || voices[0];
+  if(pick) utt.voice = pick;
+  window.speechSynthesis.speak(utt);
+}
+/* Ensure voices are loaded */
+if(window.speechSynthesis.onvoiceschanged !== undefined){
+  window.speechSynthesis.onvoiceschanged = ()=>window.speechSynthesis.getVoices();
+}
+
+/* STT */
+let activeRec = null;
+function startListening(onResult, onError){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ if(onError) onError('nosupport'); return; }
+  window.speechSynthesis.cancel();
+  if(activeRec){ try{ activeRec.abort(); }catch(e){} activeRec=null; }
+  const rec = new SR();
+  activeRec = rec;
+  rec.lang = LANG_BCP47[state.lang]||'en-IN';
+  rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onresult = e=>{ activeRec=null; onResult(e.results[0][0].transcript); };
+  rec.onerror = e=>{ activeRec=null; if(onError) onError(e.error); };
+  rec.onend = ()=>{ activeRec=null; };
+  try{ rec.start(); }catch(e){ if(onError) onError('nosupport'); }
+}
+
+/* Call Claude API — handles file:// null-origin CORS gracefully */
+async function callClaude(message){
+  const res = await fetch(SERVER, {
+    method:'POST',
+    mode:'cors',
+    headers:{
+      'Content-Type':'application/json',
+      'Accept':'application/json'
+    },
+    body: JSON.stringify({
+      message,
+      lang: state.lang,
+      occupation: state.occupation || 'migrant worker',
+      homeState: state.homeState || 'India'
+    })
+  });
+  if(!res.ok) throw new Error('Server error '+res.status);
+  const data = await res.json();
+  return data.reply || 'Sorry, I could not get a response. Please try again.';
+}
+
+/* ── Voice-Explain buttons: TTS read of accordion content ── */
+qsa('.voice-explain').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const acc = btn.closest('.accordion');
+    const parts = [];
+    acc.querySelectorAll('.step-list li span:last-child,.accordion-inner p').forEach(el=>{
+      if(el.textContent.trim()) parts.push(el.textContent.trim());
+    });
+    const txt = parts.slice(0,8).join('. ');
+    speak(txt);
+    showToast('🔊 Speaking…');
+  });
+});
+
+/* ── AI Panel ── */
+function openAiPanel(){
+  $('aiPanelBackdrop').classList.add('show');
+  buildAiSuggestions();
+}
+$('aiPanelClose').addEventListener('click', ()=>$('aiPanelBackdrop').classList.remove('show'));
+
+function addAiBubble(text, who){
+  const body=$('aiPanelBody');
+  const b=document.createElement('div'); b.className='chat-bubble '+who; b.textContent=text;
+  body.appendChild(b); body.scrollTop=body.scrollHeight;
+  return b;
+}
+
+const SUGGESTIONS=['How do I open a Jan Dhan account?','What is UPI and how do I use it?','Which schemes am I eligible for?','How do I use an ATM for the first time?','How can I send money home cheaply?','What is a scam OTP call?','Tell me about SBI savings account'];
+
+function buildAiSuggestions(){
+  const body=$('aiPanelBody');
+  body.innerHTML='';
+  const h=document.createElement('div');
+  h.style.cssText='font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;';
+  h.textContent='Suggested questions:'; body.appendChild(h);
+  const row=document.createElement('div'); row.className='ai-chip-row';
+  SUGGESTIONS.forEach(q=>{
+    const b=document.createElement('button'); b.textContent=q;
+    b.addEventListener('click', ()=>handleAiQuery(q));
+    row.appendChild(b);
+  });
+  body.appendChild(row);
+}
+
+/* ── Main AI Query Handler — calls real Claude API ── */
+async function handleAiQuery(text){
+  addAiBubble(text, 'user');
+  $('aiTextInput').value='';
+  const thinking = addAiBubble('⏳ Thinking…', 'ai thinking');
+  try {
+    const reply = await callClaude(text);
+    thinking.className='chat-bubble ai'; thinking.textContent=reply;
+    $('aiPanelBody').scrollTop=$('aiPanelBody').scrollHeight;
+    speak(reply);
+  } catch(e) {
+    thinking.className='chat-bubble ai';
+    thinking.innerHTML='⚠️ Server offline. Start it with:<br><code style="font-size:11px;background:#f1f0ec;padding:2px 6px;border-radius:4px;">cd C:\\ArthaAI-server &amp;&amp; node index.js</code><br><span style="font-size:11px;color:var(--text-muted);">Then refresh this page.</span>';
+  }
+}
+
+$('aiMicBtn').addEventListener('click', ()=>{
+  $('aiMicBtn').style.background='var(--gold)';
+  startListening(
+    text=>{ $('aiMicBtn').style.background='var(--accent)'; handleAiQuery(text); },
+    err=>{ $('aiMicBtn').style.background='var(--accent)'; addAiBubble(err==='not-allowed'?'Mic blocked. Please allow mic access.':'Speech not supported in this browser.','ai'); }
+  );
+});
+$('aiSendBtn').addEventListener('click', ()=>{ const v=$('aiTextInput').value.trim(); if(v) handleAiQuery(v); });
+$('aiTextInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ const v=e.target.value.trim(); if(v) handleAiQuery(v); } });
+
+/* ── Scam Checker — real Claude API ── */
+$('scamCheckBtn').addEventListener('click', async ()=>{
+  const text=$('scamInput').value.trim();
+  const result=$('scamResult');
+  if(!text){ showToast('Please paste a message to check'); return; }
+  result.className='scam-result show unclear'; result.textContent='⏳ Analysing with AI…';
+  try{
+    const prompt = `You are a scam detection assistant for Indian migrant workers. Analyse this message and tell clearly if it is a scam/fraud attempt or not. Be direct, plain-language, and in 2-3 sentences max. Message: "${text}"`;
+    const reply = await callClaude(prompt);
+    const isRisky = /scam|fraud|fake|suspicious|warning|danger|do not|don't|beware/i.test(reply);
+    result.className='scam-result show '+(isRisky?'risky':'safe');
+    result.textContent=reply;
+    speak(reply);
+  }catch(e){
+    result.className='scam-result show unclear';
+    result.textContent='⚠️ Could not reach server. Check that the Node proxy is running.';
+  }
+});
+
+/* ── Mic FABs — wire all 6 ── */
+function wireMicFab(fabId, bubbleId){
+  const fab=$(fabId), bubble=$(bubbleId); if(!fab) return;
+  fab.addEventListener('click', ()=>{
+    if(activeRec){ activeRec.abort(); activeRec=null; fab.classList.remove('listening'); return; }
+    fab.classList.add('listening');
+    if(bubble){ bubble.classList.add('show'); bubble.innerHTML='<span class="spinner-sm"></span>Listening…'; }
+    startListening(
+      text=>{
+        fab.classList.remove('listening');
+        if(bubble){ bubble.textContent='"'+text+'"'; setTimeout(()=>bubble.classList.remove('show'),2500); }
+        openAiPanel();
+        $('aiTextInput').value=text;
+        handleAiQuery(text);
+      },
+      err=>{
+        fab.classList.remove('listening');
+        if(bubble){
+          bubble.textContent=err==='not-allowed'?'Mic access denied. Use text input.':'Voice not supported. Use the AI panel.';
+          bubble.innerHTML+=` <button onclick="openAiPanel();this.closest('.mic-bubble').classList.remove('show');" style="margin-top:6px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px;font-size:12px;font-weight:600;">Open AI Panel</button>`;
+          bubble.classList.add('show');
+          setTimeout(()=>bubble.classList.remove('show'), 4000);
+        }
+      }
+    );
+  });
+}
+['1','2','3','4','5','6'].forEach(n=>wireMicFab('micFab'+n,'micBubble'+n));
+
+/* ── API health check ── */
+async function checkApiStatus(){
+  const badge=$('apiStatusBadge');
+  try{
+    const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'ping',lang:'en',occupation:'test',homeState:'test'})});
+    if(r.ok){ badge.className='api-status ok'; badge.textContent='✅ Server connected'; }
+    else{ badge.className='api-status err'; badge.textContent='⚠️ Server error '+r.status; }
+  }catch(e){
+    badge.className='api-status err'; badge.textContent='❌ Server offline';
+  }
+}
+checkApiStatus();
+
+/* ── Dev panel info ── */
+function updateDevPanel(){
+  $('devProfileInfo').innerHTML=`Language: ${state.lang}<br>Gender: ${state.gender||'—'}<br>Occupation: ${state.occupation||'—'}<br>Home State: ${state.homeState||'—'}`;
+}
+
+/* ── Reset ── */
+function resetAll(){
+  state.lang='en'; state.gender=null; state.occupation=''; state.homeState=''; state.firstName=''; state.atmStep=0;
+  $('mobileInput').value=''; $('firstName').value=''; $('lastName').value=''; $('ageInput').value='';
+  $('occupationSelect').value=''; $('homeStateSelect').value='';
+  $('stepMobile').style.display='block'; $('stepOtp').style.display='none'; $('stepSuccess').style.display='none';
+  $('aiPanelBody').innerHTML=''; $('aiPanelBackdrop').classList.remove('show');
+  $('scamInput').value=''; $('scamResult').classList.remove('show');
+  qsa('.accordion').forEach(a=>a.classList.remove('open'));
+  qsa('.lang-chip').forEach(c=>c.classList.remove('selected'));
+  $('continueBtn').disabled=true;
+  atmRender(); updateDevPanel(); goTo(1);
+}
+window.resetAll=resetAll;
+window.goTo=goTo;
+window.openAiPanel=openAiPanel;
+
+})();
+</script>
+</body>
+</html>

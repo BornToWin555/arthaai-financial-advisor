@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaAI Financial Advisor</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #000; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const ICON_DATA = {
+      Mic: [["path", {"d": "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"}], ["path", {"d": "M19 10v2a7 7 0 0 1-14 0v-2"}], ["path", {"d": "M12 19v3"}]],
+      Home: [["path", {"d": "m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}], ["polyline", {"points": "9 22 9 12 15 12 15 22"}]],
+      BookOpen: [["path", {"d": "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"}], ["path", {"d": "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"}]],
+      Layers: [["path", {"d": "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"}], ["path", {"d": "m22 17.08-9.17 4.92a2 2 0 0 1-1.66 0L2 17.08"}], ["path", {"d": "m22 12.08-9.17 4.92a2 2 0 0 1-1.66 0L2 12.08"}]],
+      User: [["path", {"d": "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"}], ["circle", {"cx": "12", "cy": "7", "r": "4"}]],
+      Bell: [["path", {"d": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"}], ["path", {"d": "M10.3 21a1.94 1.94 0 0 0 3.4 0"}]],
+      Globe: [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["path", {"d": "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"}], ["path", {"d": "M2 12h20"}]],
+      ChevronRight: [["path", {"d": "m9 18 6-6-6-6"}]],
+      Shield: [["path", {"d": "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"}]],
+      ArrowLeft: [["path", {"d": "m12 19-7-7 7-7"}], ["path", {"d": "M19 12H5"}]],
+      Check: [["path", {"d": "M20 6 9 17l-5-5"}]],
+      Play: [["polygon", {"points": "5 3 19 12 5 21 5 3"}]],
+      X: [["path", {"d": "M18 6 6 18"}], ["path", {"d": "m6 6 12 12"}]],
+      Search: [["circle", {"cx": "11", "cy": "11", "r": "8"}], ["path", {"d": "m21 21-4.35-4.35"}]],
+      Plus: [["path", {"d": "M5 12h14"}], ["path", {"d": "M12 5v14"}]],
+      AlertTriangle: [["path", {"d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"}], ["path", {"d": "M12 9v4"}], ["path", {"d": "M12 17h.01"}]],
+      Building2: [["path", {"d": "M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z"}], ["path", {"d": "M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"}], ["path", {"d": "M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"}], ["path", {"d": "M10 6h4"}], ["path", {"d": "M10 10h4"}], ["path", {"d": "M10 14h4"}], ["path", {"d": "M10 18h4"}]],
+      TrendingUp: [["path", {"d": "m22 7-8.5 8.5-5-5L2 17"}], ["path", {"d": "M16 7h6v6"}]],
+      ShieldAlert: [["path", {"d": "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"}], ["path", {"d": "M12 8v4"}], ["path", {"d": "M12 16h.01"}]],
+      SendHorizontal: [["path", {"d": "m3 3 3 9-3 9 19-9z"}], ["path", {"d": "M6 12h13"}]],
+      Target: [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["circle", {"cx": "12", "cy": "12", "r": "6"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}]],
+      BarChart2: [["path", {"d": "M18 20V10"}], ["path", {"d": "M12 20V4"}], ["path", {"d": "M6 20v-6"}]],
+      BookMarked: [["path", {"d": "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"}], ["polyline", {"points": "10 2 10 10 13 7 16 10 16 2"}]],
+      Wallet: [["path", {"d": "M19 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"}], ["circle", {"cx": "16", "cy": "13", "r": "2"}]],
+      Info: [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["path", {"d": "M12 16v-4"}], ["path", {"d": "M12 8h.01"}]],
+      Star: [["polygon", {"points": "12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"}]],
+      Volume2: [["polygon", {"points": "11 5 6 9 2 9 2 15 6 15 11 19 11 5"}], ["path", {"d": "M19.07 4.93a10 10 0 0 1 0 14.14"}], ["path", {"d": "M15.54 8.46a5 5 0 0 1 0 7.07"}]],
+      Radio: [["path", {"d": "M4.9 19.1C1 15.2 1 8.8 4.9 4.9"}], ["path", {"d": "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}]],
+      DollarSign: [["path", {"d": "M12 1v22"}], ["path", {"d": "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"}]],
+      Landmark: [["path", {"d": "M3 22h18"}], ["path", {"d": "M6 18V7"}], ["path", {"d": "M10 18V7"}], ["path", {"d": "M14 18V7"}], ["path", {"d": "M18 18V7"}], ["path", {"d": "M21 7 12 2 3 7z"}]],
+      GraduationCap: [["path", {"d": "M22 10v6"}], ["path", {"d": "M2 10l10-5 10 5-10 5z"}], ["path", {"d": "M6 12v5c3 3 9 3 12 0v-5"}]],
+      Banknote: [["rect", {"x": "2", "y": "6", "width": "20", "height": "12", "rx": "2"}], ["circle", {"cx": "12", "cy": "12", "r": "2"}], ["path", {"d": "M6 12h.01M18 12h.01"}]],
+      BadgeAlert: [["path", {"d": "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z"}], ["path", {"d": "M12 8v4"}], ["path", {"d": "M12 16h.01"}]],
+      Repeat2: [["path", {"d": "m2 9 3-3 3 3"}], ["path", {"d": "M13 18H7a2 2 0 0 1-2-2V6"}], ["path", {"d": "m22 15-3 3-3-3"}], ["path", {"d": "M11 6h6a2 2 0 0 1 2 2v10"}]],
+      ClipboardList: [["rect", {"x": "8", "y": "2", "width": "8", "height": "4", "rx": "1"}], ["path", {"d": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}], ["path", {"d": "M12 11h4"}], ["path", {"d": "M12 16h4"}], ["path", {"d": "M8 11h.01"}], ["path", {"d": "M8 16h.01"}]],
+      Flag: [["path", {"d": "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"}], ["path", {"d": "M4 22v-7"}]],
+      Eye: [["path", {"d": "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"}], ["circle", {"cx": "12", "cy": "12", "r": "3"}]],
+      EyeOff: [["path", {"d": "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"}], ["path", {"d": "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"}], ["path", {"d": "m1 1 22 22"}]],
+      PhoneCall: [["path", {"d": "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 15.1a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 4.27L6.23 4a2 2 0 0 1 1.84 1.35c.246.735.553 1.45.916 2.13a2 2 0 0 1-.45 2.24L7.09 10.9a16 16 0 0 0 6 6l1.18-1.44a2 2 0 0 1 2.24-.45c.68.363 1.396.67 2.13.917A2 2 0 0 1 20 17.8z"}], ["path", {"d": "M14.05 2a9 9 0 0 1 8 7.94"}], ["path", {"d": "M14.05 6A5 5 0 0 1 18 10"}]],
+    };
+
+    function _mkIcon(name) {
+      return function LI({ size=24, color='currentColor', strokeWidth=2, style, className }={}) {
+        const elems = ICON_DATA[name] || [];
+        return React.createElement('svg', {
+          xmlns: 'http://www.w3.org/2000/svg', width: size, height: size,
+          viewBox: '0 0 24 24', fill: 'none', stroke: color, strokeWidth,
+          strokeLinecap: 'round', strokeLinejoin: 'round', style, className
+        }, ...elems.map(([tag, attrs], i) => React.createElement(tag, {key: i, ...attrs})));
+      };
+    }
+    const Mic = _mkIcon("Mic");
+    const Home = _mkIcon("Home");
+    const BookOpen = _mkIcon("BookOpen");
+    const Layers = _mkIcon("Layers");
+    const User = _mkIcon("User");
+    const Bell = _mkIcon("Bell");
+    const Globe = _mkIcon("Globe");
+    const ChevronRight = _mkIcon("ChevronRight");
+    const Shield = _mkIcon("Shield");
+    const ArrowLeft = _mkIcon("ArrowLeft");
+    const Check = _mkIcon("Check");
+    const Play = _mkIcon("Play");
+    const X = _mkIcon("X");
+    const Search = _mkIcon("Search");
+    const Plus = _mkIcon("Plus");
+    const AlertTriangle = _mkIcon("AlertTriangle");
+    const Building2 = _mkIcon("Building2");
+    const TrendingUp = _mkIcon("TrendingUp");
+    const ShieldAlert = _mkIcon("ShieldAlert");
+    const SendHorizontal = _mkIcon("SendHorizontal");
+    const Target = _mkIcon("Target");
+    const BarChart2 = _mkIcon("BarChart2");
+    const BookMarked = _mkIcon("BookMarked");
+    const Wallet = _mkIcon("Wallet");
+    const Info = _mkIcon("Info");
+    const Star = _mkIcon("Star");
+    const Volume2 = _mkIcon("Volume2");
+    const Radio = _mkIcon("Radio");
+    const DollarSign = _mkIcon("DollarSign");
+    const Landmark = _mkIcon("Landmark");
+    const GraduationCap = _mkIcon("GraduationCap");
+    const Banknote = _mkIcon("Banknote");
+    const BadgeAlert = _mkIcon("BadgeAlert");
+    const Repeat2 = _mkIcon("Repeat2");
+    const ClipboardList = _mkIcon("ClipboardList");
+    const Flag = _mkIcon("Flag");
+    const Eye = _mkIcon("Eye");
+    const EyeOff = _mkIcon("EyeOff");
+    const PhoneCall = _mkIcon("PhoneCall");
+
+const TRANSLATIONS = {
+  en: {
+    tagline: "Your voice. Your money. Your guide.",
+    chooseLang: "Choose your language", tapSpeak: "Tap to speak your language",
+    continueBtn: "Continue →", welcomeTitle: "Welcome to ArthaAI",
+    welcomeSub: "Free financial guidance. No bank account needed.",
+    createAccount: "Create Free Account", exploreGuest: "Explore as Guest",
+    whySafe: "Why is ArthaAI safe?", whySafeTitle: "Why ArthaAI is Safe",
+    namaste: "Namaste", helpToday: "How can I help you today?",
+    tapAsk: "Tap to ask", whatHelp: "What do you need help with?",
+    tabHome: "Home", tabLearn: "Learn", tabTools: "Tools", tabProfile: "Profile",
+    openBank: "Open Bank Account", bankingGuide: "Banking Guide",
+    govtSchemes: "Govt Schemes", savingsGuide: "Savings Guide",
+    loanEdu: "Loan Education", atmLearn: "ATM Learning",
+    scamAlerts: "Scam Alerts", sendMoney: "Send Money Compare",
+    wageTracker: "Wage Tracker", myGoals: "My Goals",
+    createAccTitle: "Create Account", step1of2: "Step 1 of 2 — Your details",
+    firstName: "First Name", lastName: "Last Name",
+    mobileNum: "Mobile Number", homeState: "Home State",
+    occupation: "Occupation", gender: "Gender",
+    male: "Male", female: "Female", other: "Other",
+    sendOTP: "Send OTP →", voiceSignup: "Switch to voice sign-up",
+    enterOTP: "Enter OTP", otpSentTo: "Sent to +91 98765 XXXXX",
+    sayOTP: "Or say your OTP", resendIn: "Resend in", verify: "Verify →",
+    orResend: "Resend OTP", holdSpeak: "Hold to speak", listening: "Listening...",
+    tryAsking: "Try saying:", todaysTips: "Today's Financial Tips",
+    learningModules: "Learning Modules", listen: "Listen",
+    remittanceTitle: "Remittance Comparator", remittanceSub: "Compare transfer costs — educational only",
+    wageTitle: "Wage Tracker", thisMonth: "This month",
+    todayEarnings: "Today's earnings ₹", schemesTitle: "Government Schemes",
+    searchSchemes: "Search schemes…", checkEligibility: "Check Eligibility →",
+    settings: "Settings", language: "Language", notifications: "Notifications",
+    voiceSpeed: "Voice Speed", privacyPolicy: "Privacy Policy",
+    helpSupport: "Help & Support", signOut: "Sign Out",
+    guestBannerTitle: "Viewing sample data",
+    guestBannerSub: "Create a free account to unlock personalized guidance",
+    signUpFree: "Sign Up Free",
+    guestPrompt: "You're exploring as a guest",
+    guestPromptSub: "Create a free account for personalized guidance",
+    securityGuard: "Security Guard", houseHelp: "House Help",
+    construction: "Construction", factoryWorker: "Factory Worker",
+    driver: "Driver", selectState: "Select state",
+    normal: "Normal", cheapest: "✓ Cheapest", verified: "Verified! Setting up your account…",
+    atm: "ATM Usage", upi: "UPI Basics", saving500: "Saving ₹500/month", avoidScams: "Avoiding Scams",
+  },
+  hi: {
+    tagline: "आपकी आवाज़। आपका पैसा। आपका मार्गदर्शक।",
+    chooseLang: "अपनी भाषा चुनें", tapSpeak: "बोलकर अपनी भाषा चुनें",
+    continueBtn: "जारी रखें →", welcomeTitle: "ArthaAI में आपका स्वागत है",
+    welcomeSub: "मुफ्त वित्तीय मार्गदर्शन। कोई बैंक खाता ज़रूरी नहीं।",
+    createAccount: "मुफ्त खाता बनाएं", exploreGuest: "अतिथि के रूप में देखें",
+    whySafe: "ArthaAI सुरक्षित क्यों है?", whySafeTitle: "ArthaAI क्यों सुरक्षित है",
+    namaste: "नमस्ते", helpToday: "आज मैं आपकी कैसे मदद करूं?",
+    tapAsk: "बोलने के लिए दबाएं", whatHelp: "आपको किसमें मदद चाहिए?",
+    tabHome: "होम", tabLearn: "सीखें", tabTools: "टूल्स", tabProfile: "प्रोफाइल",
+    openBank: "बैंक खाता खोलें", bankingGuide: "बैंकिंग गाइड",
+    govtSchemes: "सरकारी योजनाएं", savingsGuide: "बचत मार्गदर्शन",
+    loanEdu: "लोन शिक्षा", atmLearn: "ATM सीखें",
+    scamAlerts: "धोखाधड़ी अलर्ट", sendMoney: "पैसे भेजने की तुलना",
+    wageTracker: "वेतन ट्रैकर", myGoals: "मेरे लक्ष्य",
+    createAccTitle: "खाता बनाएं", step1of2: "चरण 1 / 2 — आपकी जानकारी",
+    firstName: "पहला नाम", lastName: "अंतिम नाम",
+    mobileNum: "मोबाइल नंबर", homeState: "गृह राज्य",
+    occupation: "पेशा", gender: "लिंग",
+    male: "पुरुष", female: "महिला", other: "अन्य",
+    sendOTP: "OTP भेजें →", voiceSignup: "आवाज़ से साइन अप करें",
+    enterOTP: "OTP दर्ज करें", otpSentTo: "+91 98765 XXXXX पर भेजा गया",
+    sayOTP: "या अपना OTP बोलें", resendIn: "पुनः भेजें", verify: "सत्यापित करें →",
+    orResend: "OTP दोबारा भेजें", holdSpeak: "बोलने के लिए दबाकर रखें", listening: "सुन रहा हूं...",
+    tryAsking: "यह बोलकर देखें:", todaysTips: "आज की वित्तीय सलाह",
+    learningModules: "सीखने के मॉड्यूल", listen: "सुनें",
+    remittanceTitle: "पैसे भेजने की तुलना", remittanceSub: "ट्रांसफर लागत की तुलना — केवल जानकारी",
+    wageTitle: "वेतन ट्रैकर", thisMonth: "इस महीने",
+    todayEarnings: "आज की कमाई ₹", schemesTitle: "सरकारी योजनाएं",
+    searchSchemes: "योजनाएं खोजें…", checkEligibility: "पात्रता जांचें →",
+    settings: "सेटिंग्स", language: "भाषा", notifications: "सूचनाएं",
+    voiceSpeed: "आवाज़ की गति", privacyPolicy: "गोपनीयता नीति",
+    helpSupport: "सहायता", signOut: "साइन आउट",
+    guestBannerTitle: "नमूना डेटा दिखाया जा रहा है",
+    guestBannerSub: "व्यक्तिगत मार्गदर्शन के लिए खाता बनाएं",
+    signUpFree: "मुफ्त साइन अप करें",
+    guestPrompt: "आप अतिथि के रूप में देख रहे हैं",
+    guestPromptSub: "व्यक्तिगत मार्गदर्शन के लिए खाता बनाएं",
+    securityGuard: "सुरक्षा गार्ड", houseHelp: "घरेलू सहायक",
+    construction: "निर्माण", factoryWorker: "फैक्ट्री कर्मचारी",
+    driver: "ड्राइवर", selectState: "राज्य चुनें",
+    normal: "सामान्य", cheapest: "✓ सबसे सस्ता", verified: "सत्यापित! खाता बन रहा है…",
+    atm: "ATM उपयोग", upi: "UPI मूल बातें", saving500: "₹500/माह बचाना", avoidScams: "धोखाधड़ी से बचें",
+  },
+  mr: {
+    tagline: "तुमचा आवाज़. तुमचे पैसे. तुमचा मार्गदर्शक.",
+    chooseLang: "तुमची भाषा निवडा", tapSpeak: "बोलून भाषा निवडा",
+    continueBtn: "पुढे जा →", welcomeTitle: "ArthaAI मध्ये स्वागत आहे",
+    welcomeSub: "मोफत आर्थिक मार्गदर्शन. बँक खाते आवश्यक नाही.",
+    createAccount: "मोफत खाते तयार करा", exploreGuest: "पाहुणे म्हणून पहा",
+    whySafe: "ArthaAI सुरक्षित का आहे?", whySafeTitle: "ArthaAI का सुरक्षित आहे",
+    namaste: "नमस्कार", helpToday: "आज मी तुम्हाला कसे मदत करू?",
+    tapAsk: "बोलण्यासाठी दाबा", whatHelp: "तुम्हाला कशात मदत हवी?",
+    tabHome: "होम", tabLearn: "शिका", tabTools: "साधने", tabProfile: "प्रोफाइल",
+    openBank: "बँक खाते उघडा", bankingGuide: "बँकिंग मार्गदर्शक",
+    govtSchemes: "सरकारी योजना", savingsGuide: "बचत मार्गदर्शन",
+    loanEdu: "कर्ज शिक्षण", atmLearn: "ATM शिका",
+    scamAlerts: "फसवणूक सावधान", sendMoney: "पैसे पाठवण्याची तुलना",
+    wageTracker: "वेतन ट्रॅकर", myGoals: "माझे ध्येय",
+    createAccTitle: "खाते तयार करा", step1of2: "पायरी 1 / 2 — तुमची माहिती",
+    firstName: "पहिले नाव", lastName: "आडनाव",
+    mobileNum: "मोबाइल नंबर", homeState: "गृह राज्य",
+    occupation: "व्यवसाय", gender: "लिंग",
+    male: "पुरुष", female: "स्त्री", other: "इतर",
+    sendOTP: "OTP पाठवा →", voiceSignup: "आवाजाने साइन अप करा",
+    enterOTP: "OTP टाका", otpSentTo: "+91 98765 XXXXX वर पाठवले",
+    sayOTP: "किंवा OTP बोला", resendIn: "पुन्हा पाठवा", verify: "सत्यापित करा →",
+    orResend: "OTP पुन्हा पाठवा", holdSpeak: "बोलण्यासाठी दाबून ठेवा", listening: "ऐकत आहे...",
+    tryAsking: "हे बोलून बघा:", todaysTips: "आजच्या आर्थिक टिप्स",
+    learningModules: "शिकण्याचे मॉड्यूल", listen: "ऐका",
+    remittanceTitle: "पैसे पाठवण्याची तुलना", remittanceSub: "ट्रान्सफर खर्चाची तुलना",
+    wageTitle: "वेतन ट्रॅकर", thisMonth: "या महिन्यात",
+    todayEarnings: "आजची कमाई ₹", schemesTitle: "सरकारी योजना",
+    searchSchemes: "योजना शोधा…", checkEligibility: "पात्रता तपासा →",
+    settings: "सेटिंग्ज", language: "भाषा", notifications: "सूचना",
+    voiceSpeed: "आवाजाचा वेग", privacyPolicy: "गोपनीयता धोरण",
+    helpSupport: "मदत", signOut: "साइन आउट",
+    guestBannerTitle: "नमुना डेटा दाखवत आहे",
+    guestBannerSub: "वैयक्तिक मार्गदर्शनासाठी खाते तयार करा",
+    signUpFree: "मोफत साइन अप करा",
+    guestPrompt: "तुम्ही पाहुणे म्हणून पाहत आहात",
+    guestPromptSub: "वैयक्तिक मार्गदर्शनासाठी खाते तयार करा",
+    securityGuard: "सुरक्षा रक्षक", houseHelp: "घरगुती मदतनीस",
+    construction: "बांधकाम", factoryWorker: "कारखाना कामगार",
+    driver: "ड्रायव्हर", selectState: "राज्य निवडा",
+    normal: "सामान्य", cheapest: "✓ सर्वात स्वस्त", verified: "सत्यापित! खाते तयार होत आहे…",
+    atm: "ATM वापर", upi: "UPI मूलभूत", saving500: "₹500/महिना बचत", avoidScams: "फसवणूक टाळा",
+  },
+  bn: {
+    tagline: "আপনার কণ্ঠ। আপনার টাকা। আপনার গাইড।",
+    chooseLang: "আপনার ভাষা বেছে নিন", tapSpeak: "ভাষা বলতে ট্যাপ করুন",
+    continueBtn: "এগিয়ে যান →", welcomeTitle: "ArthaAI-তে আপনাকে স্বাগতম",
+    welcomeSub: "বিনামূল্যে আর্থিক পরামর্শ। ব্যাংক অ্যাকাউন্ট লাগবে না।",
+    createAccount: "বিনামূল্যে অ্যাকাউন্ট তৈরি করুন", exploreGuest: "অতিথি হিসেবে দেখুন",
+    whySafe: "ArthaAI কেন নিরাপদ?", whySafeTitle: "ArthaAI কেন নিরাপদ",
+    namaste: "নমস্কার", helpToday: "আজ আমি আপনাকে কীভাবে সাহায্য করতে পারি?",
+    tapAsk: "বলতে ট্যাপ করুন", whatHelp: "আপনার কোন বিষয়ে সাহায্য দরকার?",
+    tabHome: "হোম", tabLearn: "শিখুন", tabTools: "টুলস", tabProfile: "প্রোফাইল",
+    openBank: "ব্যাংক অ্যাকাউন্ট খুলুন", bankingGuide: "ব্যাংকিং গাইড",
+    govtSchemes: "সরকারি প্রকল্প", savingsGuide: "সঞ্চয় গাইড",
+    loanEdu: "ঋণ শিক্ষা", atmLearn: "ATM শিখুন",
+    scamAlerts: "প্রতারণা সতর্কতা", sendMoney: "টাকা পাঠানোর তুলনা",
+    wageTracker: "মজুরি ট্র্যাকার", myGoals: "আমার লক্ষ্য",
+    createAccTitle: "অ্যাকাউন্ট তৈরি করুন", step1of2: "ধাপ ১ / ২ — আপনার তথ্য",
+    firstName: "প্রথম নাম", lastName: "পদবি",
+    mobileNum: "মোবাইল নম্বর", homeState: "নিজ রাজ্য",
+    occupation: "পেশা", gender: "লিঙ্গ",
+    male: "পুরুষ", female: "মহিলা", other: "অন্যান্য",
+    sendOTP: "OTP পাঠান →", voiceSignup: "ভয়েসে সাইন আপ করুন",
+    enterOTP: "OTP দিন", otpSentTo: "+91 98765 XXXXX-তে পাঠানো হয়েছে",
+    sayOTP: "অথবা OTP বলুন", resendIn: "পুনরায় পাঠান", verify: "যাচাই করুন →",
+    orResend: "OTP আবার পাঠান", holdSpeak: "বলতে চাপ ধরুন", listening: "শুনছি...",
+    tryAsking: "এটি বলে দেখুন:", todaysTips: "আজকের আর্থিক টিপস",
+    learningModules: "শেখার মডিউল", listen: "শুনুন",
+    remittanceTitle: "টাকা পাঠানোর তুলনা", remittanceSub: "ট্রান্সফার খরচের তুলনা",
+    wageTitle: "মজুরি ট্র্যাকার", thisMonth: "এই মাসে",
+    todayEarnings: "আজকের আয় ₹", schemesTitle: "সরকারি প্রকল্প",
+    searchSchemes: "প্রকল্প খুঁজুন…", checkEligibility: "যোগ্যতা যাচাই করুন →",
+    settings: "সেটিংস", language: "ভাষা", notifications: "বিজ্ঞপ্তি",
+    voiceSpeed: "ভয়েসের গতি", privacyPolicy: "গোপনীয়তা নীতি",
+    helpSupport: "সাহায্য", signOut: "সাইন আউট",
+    guestBannerTitle: "নমুনা তথ্য দেখানো হচ্ছে",
+    guestBannerSub: "ব্যক্তিগত গাইডেন্সের জন্য অ্যাকাউন্ট তৈরি করুন",
+    signUpFree: "বিনামূল্যে সাইন আপ করুন",
+    guestPrompt: "আপনি অতিথি হিসেবে দেখছেন",
+    guestPromptSub: "ব্যক্তিগত গাইডেন্সের জন্য অ্যাকাউন্ট তৈরি করুন",
+    securityGuard: "নিরাপত্তা রক্ষী", houseHelp: "গৃহসহায়িকা",
+    construction: "নির্মাণ", factoryWorker: "কারখানা শ্রমিক",
+    driver: "ড্রাইভার", selectState: "রাজ্য বেছে নিন",
+    normal: "স্বাভাবিক", cheapest: "✓ সবচেয়ে সস্তা", verified: "যাচাই হয়েছে! অ্যাকাউন্ট তৈরি হচ্ছে…",
+    atm: "ATM ব্যবহার", upi: "UPI মূল বিষয়", saving500: "₹500/মাস সঞ্চয়", avoidScams: "প্রতারণা এড়ান",
+  },
+  ta: {
+    tagline: "உங்கள் குரல். உங்கள் பணம். உங்கள் வழிகாட்டி.",
+    chooseLang: "உங்கள் மொழியை தேர்ந்தெடுங்கள்", tapSpeak: "மொழியை பேசுங்கள்",
+    continueBtn: "தொடரவும் →", welcomeTitle: "ArthaAI-க்கு வரவேற்கிறோம்",
+    welcomeSub: "இலவச நிதி வழிகாட்டுதல். வங்கி கணக்கு தேவையில்லை.",
+    createAccount: "இலவச கணக்கு உருவாக்கு", exploreGuest: "விருந்தினராக பார்க்கவும்",
+    whySafe: "ArthaAI ஏன் பாதுகாப்பானது?", whySafeTitle: "ArthaAI ஏன் பாதுகாப்பானது",
+    namaste: "வணக்கம்", helpToday: "இன்று நான் உங்களுக்கு எப்படி உதவலாம்?",
+    tapAsk: "பேச தட்டவும்", whatHelp: "உங்களுக்கு என்ன உதவி வேண்டும்?",
+    tabHome: "முகப்பு", tabLearn: "கற்றல்", tabTools: "கருவிகள்", tabProfile: "சுயவிவரம்",
+    openBank: "வங்கி கணக்கு திறக்கவும்", bankingGuide: "வங்கி வழிகாட்டி",
+    govtSchemes: "அரசு திட்டங்கள்", savingsGuide: "சேமிப்பு வழிகாட்டி",
+    loanEdu: "கடன் கல்வி", atmLearn: "ATM கற்றல்",
+    scamAlerts: "மோசடி எச்சரிக்கை", sendMoney: "பணம் அனுப்பல் ஒப்பீடு",
+    wageTracker: "ஊதிய கண்காணிப்பு", myGoals: "என் இலக்குகள்",
+    createAccTitle: "கணக்கு உருவாக்கு", step1of2: "படி 1 / 2 — உங்கள் விவரங்கள்",
+    firstName: "முதல் பெயர்", lastName: "கடைசி பெயர்",
+    mobileNum: "மொபைல் எண்", homeState: "சொந்த மாநிலம்",
+    occupation: "தொழில்", gender: "பாலினம்",
+    male: "ஆண்", female: "பெண்", other: "மற்றவை",
+    sendOTP: "OTP அனுப்பு →", voiceSignup: "குரல் மூலம் பதிவு செய்யவும்",
+    enterOTP: "OTP உள்ளிடவும்", otpSentTo: "+91 98765 XXXXX-க்கு அனுப்பப்பட்டது",
+    sayOTP: "அல்லது OTP சொல்லுங்கள்", resendIn: "மீண்டும் அனுப்பு", verify: "சரிபார்க்கவும் →",
+    orResend: "OTP மீண்டும் அனுப்பு", holdSpeak: "பேசுவதற்கு பிடிக்கவும்", listening: "கேட்கிறேன்...",
+    tryAsking: "இதை சொல்லி பாருங்கள்:", todaysTips: "இன்றைய நிதி குறிப்புகள்",
+    learningModules: "கற்றல் தொகுதிகள்", listen: "கேளுங்கள்",
+    remittanceTitle: "பணம் அனுப்பல் ஒப்பீடு", remittanceSub: "பரிமாற்ற செலவு ஒப்பீடு",
+    wageTitle: "ஊதிய கண்காணிப்பு", thisMonth: "இந்த மாதம்",
+    todayEarnings: "இன்றைய வருமானம் ₹", schemesTitle: "அரசு திட்டங்கள்",
+    searchSchemes: "திட்டங்கள் தேடுங்கள்…", checkEligibility: "தகுதி சரிபார்க்கவும் →",
+    settings: "அமைப்புகள்", language: "மொழி", notifications: "அறிவிப்புகள்",
+    voiceSpeed: "குரல் வேகம்", privacyPolicy: "தனியுரிமை கொள்கை",
+    helpSupport: "உதவி", signOut: "வெளியேறு",
+    guestBannerTitle: "மாதிரி தரவு காட்டப்படுகிறது",
+    guestBannerSub: "தனிப்பயன் வழிகாட்டுதலுக்கு கணக்கு உருவாக்கவும்",
+    signUpFree: "இலவசமாக பதிவு செய்யுங்கள்",
+    guestPrompt: "நீங்கள் விருந்தினராக பார்க்கிறீர்கள்",
+    guestPromptSub: "தனிப்பயன் வழிகாட்டுதலுக்கு கணக்கு உருவாக்கவும்",
+    securityGuard: "பாதுகாப்பு காவலர்", houseHelp: "வீட்டு உதவியாளர்",
+    construction: "கட்டுமானம்", factoryWorker: "தொழிற்சாலை தொழிலாளி",
+    driver: "ஓட்டுநர்", selectState: "மாநிலம் தேர்ந்தெடு",
+    normal: "சாதாரண", cheapest: "✓ மலிவானது", verified: "சரிபார்க்கப்பட்டது! கணக்கு தயாராகிறது…",
+    atm: "ATM பயன்பாடு", upi: "UPI அடிப்படைகள்", saving500: "₹500/மாதம் சேமிப்பு", avoidScams: "மோசடியை தவிர்க்கவும்",
+  },
+  te: {
+    tagline: "మీ గొంతు. మీ డబ్బు. మీ మార్గదర్శి.",
+    chooseLang: "మీ భాషను ఎంచుకోండి", tapSpeak: "మీ భాష చెప్పడానికి నొక్కండి",
+    continueBtn: "కొనసాగించు →", welcomeTitle: "ArthaAI కి స్వాగతం",
+    welcomeSub: "ఉచిత ఆర్థిక మార్గదర్శనం. బ్యాంక్ ఖాతా అవసరం లేదు.",
+    createAccount: "ఉచిత ఖాతా తయారు చేయండి", exploreGuest: "అతిథిగా చూడండి",
+    whySafe: "ArthaAI ఎందుకు సురక్షితం?", whySafeTitle: "ArthaAI ఎందుకు సురక్షితం",
+    namaste: "నమస్కారం", helpToday: "ఈరోజు నేను మీకు ఎలా సహాయం చేయాలి?",
+    tapAsk: "మాట్లాడడానికి నొక్కండి", whatHelp: "మీకు ఏ విషయంలో సహాయం కావాలి?",
+    tabHome: "హోమ్", tabLearn: "నేర్చుకో", tabTools: "సాధనాలు", tabProfile: "ప్రొఫైల్",
+    openBank: "బ్యాంక్ ఖాతా తెరవండి", bankingGuide: "బ్యాంకింగ్ గైడ్",
+    govtSchemes: "ప్రభుత్వ పథకాలు", savingsGuide: "పొదుపు మార్గదర్శనం",
+    loanEdu: "రుణ విద్య", atmLearn: "ATM నేర్చుకో",
+    scamAlerts: "మోసం అప్రమత్తత", sendMoney: "డబ్బు పంపే పోలిక",
+    wageTracker: "వేతన ట్రాకర్", myGoals: "నా లక్ష్యాలు",
+    createAccTitle: "ఖాతా తయారు చేయండి", step1of2: "దశ 1 / 2 — మీ వివరాలు",
+    firstName: "మొదటి పేరు", lastName: "చివరి పేరు",
+    mobileNum: "మొబైల్ నంబర్", homeState: "స్వగ్రామ రాష్ట్రం",
+    occupation: "వృత్తి", gender: "లింగం",
+    male: "పురుషుడు", female: "స్త్రీ", other: "ఇతర",
+    sendOTP: "OTP పంపండి →", voiceSignup: "వాయిస్ ద్వారా సైన్ అప్",
+    enterOTP: "OTP నమోదు చేయండి", otpSentTo: "+91 98765 XXXXX కి పంపబడింది",
+    sayOTP: "లేదా OTP చెప్పండి", resendIn: "మళ్ళీ పంపండి", verify: "ధృవీకరించు →",
+    orResend: "OTP మళ్ళీ పంపండి", holdSpeak: "మాట్లాడడానికి పట్టుకోండి", listening: "వింటున్నాను...",
+    tryAsking: "ఇది చెప్పి చూడండి:", todaysTips: "నేటి ఆర్థిక చిట్కాలు",
+    learningModules: "నేర్చుకునే మాడ్యూల్స్", listen: "వినండి",
+    remittanceTitle: "డబ్బు పంపే పోలిక", remittanceSub: "బదిలీ ఖర్చు పోలిక",
+    wageTitle: "వేతన ట్రాకర్", thisMonth: "ఈ నెలలో",
+    todayEarnings: "నేటి సంపాదన ₹", schemesTitle: "ప్రభుత్వ పథకాలు",
+    searchSchemes: "పథకాలు వెతకండి…", checkEligibility: "అర్హత తనిఖీ →",
+    settings: "సెట్టింగులు", language: "భాష", notifications: "నోటిఫికేషన్లు",
+    voiceSpeed: "వాయిస్ వేగం", privacyPolicy: "గోప్యత విధానం",
+    helpSupport: "సహాయం", signOut: "సైన్ అవుట్",
+    guestBannerTitle: "నమూనా డేటా చూపిస్తున్నాం",
+    guestBannerSub: "వ్యక్తిగత మార్గదర్శనానికి ఖాతా తయారు చేయండి",
+    signUpFree: "ఉచితంగా సైన్ అప్",
+    guestPrompt: "మీరు అతిథిగా చూస్తున్నారు",
+    guestPromptSub: "వ్యక్తిగత మార్గదర్శనానికి ఖాతా తయారు చేయండి",
+    securityGuard: "భద్రతా రక్షకుడు", houseHelp: "గృహ సహాయకుడు",
+    construction: "నిర్మాణం", factoryWorker: "కర్మాగారం కార్మికుడు",
+    driver: "డ్రైవర్", selectState: "రాష్ట్రం ఎంచుకోండి",
+    normal: "సాధారణ", cheapest: "✓ చౌకైనది", verified: "ధృవీకరించబడింది! ఖాతా తయారవుతోంది…",
+    atm: "ATM వాడకం", upi: "UPI ప్రాథమికాలు", saving500: "₹500/నెల పొదుపు", avoidScams: "మోసం నివారించండి",
+  },
+  kn: {
+    tagline: "ನಿಮ್ಮ ಧ್ವನಿ. ನಿಮ್ಮ ಹಣ. ನಿಮ್ಮ ಮಾರ್ಗದರ್ಶಿ.",
+    chooseLang: "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ", tapSpeak: "ಭಾಷೆ ಹೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+    continueBtn: "ಮುಂದುವರೆಯಿರಿ →", welcomeTitle: "ArthaAI ಗೆ ಸ್ವಾಗತ",
+    welcomeSub: "ಉಚಿತ ಹಣಕಾಸು ಮಾರ್ಗದರ್ಶನ. ಬ್ಯಾಂಕ್ ಖಾತೆ ಬೇಡ.",
+    createAccount: "ಉಚಿತ ಖಾತೆ ತೆರೆಯಿರಿ", exploreGuest: "ಅತಿಥಿಯಾಗಿ ನೋಡಿ",
+    whySafe: "ArthaAI ಸುರಕ್ಷಿತ ಏಕೆ?", whySafeTitle: "ArthaAI ಸುರಕ್ಷಿತ ಏಕೆ",
+    namaste: "ನಮಸ್ಕಾರ", helpToday: "ಇಂದು ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
+    tapAsk: "ಮಾತನಾಡಲು ಒತ್ತಿ", whatHelp: "ನಿಮಗೆ ಯಾವ ವಿಷಯದಲ್ಲಿ ಸಹಾಯ ಬೇಕು?",
+    tabHome: "ಮನೆ", tabLearn: "ಕಲಿಯಿರಿ", tabTools: "ಸಾಧನಗಳು", tabProfile: "ಪ್ರೊಫೈಲ್",
+    openBank: "ಬ್ಯಾಂಕ್ ಖಾತೆ ತೆರೆಯಿರಿ", bankingGuide: "ಬ್ಯಾಂಕಿಂಗ್ ಮಾರ್ಗದರ್ಶಿ",
+    govtSchemes: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು", savingsGuide: "ಉಳಿತಾಯ ಮಾರ್ಗದರ್ಶನ",
+    loanEdu: "ಸಾಲ ಶಿಕ್ಷಣ", atmLearn: "ATM ಕಲಿಯಿರಿ",
+    scamAlerts: "ವಂಚನೆ ಎಚ್ಚರಿಕೆ", sendMoney: "ಹಣ ಕಳುಹಿಸುವ ಹೋಲಿಕೆ",
+    wageTracker: "ವೇತನ ಟ್ರ್ಯಾಕರ್", myGoals: "ನನ್ನ ಗುರಿಗಳು",
+    createAccTitle: "ಖಾತೆ ತಯಾರು ಮಾಡಿ", step1of2: "ಹಂತ 1 / 2 — ನಿಮ್ಮ ವಿವರಗಳು",
+    firstName: "ಮೊದಲ ಹೆಸರು", lastName: "ಕೊನೆಯ ಹೆಸರು",
+    mobileNum: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", homeState: "ತವರು ರಾಜ್ಯ",
+    occupation: "ವೃತ್ತಿ", gender: "ಲಿಂಗ",
+    male: "ಪುರುಷ", female: "ಮಹಿಳೆ", other: "ಇತರೆ",
+    sendOTP: "OTP ಕಳುಹಿಸಿ →", voiceSignup: "ಧ್ವನಿಯಿಂದ ಸೈನ್ ಅಪ್",
+    enterOTP: "OTP ನಮೂದಿಸಿ", otpSentTo: "+91 98765 XXXXX ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+    sayOTP: "ಅಥವಾ OTP ಹೇಳಿ", resendIn: "ಮತ್ತೆ ಕಳುಹಿಸಿ", verify: "ದೃಢೀಕರಿಸಿ →",
+    orResend: "OTP ಮತ್ತೆ ಕಳುಹಿಸಿ", holdSpeak: "ಮಾತನಾಡಲು ಹಿಡಿಯಿರಿ", listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ...",
+    tryAsking: "ಇದನ್ನು ಹೇಳಿ ನೋಡಿ:", todaysTips: "ಇಂದಿನ ಹಣಕಾಸು ಸಲಹೆ",
+    learningModules: "ಕಲಿಕಾ ಮಾಡ್ಯೂಲ್‌ಗಳು", listen: "ಕೇಳಿ",
+    remittanceTitle: "ಹಣ ಕಳುಹಿಸುವ ಹೋಲಿಕೆ", remittanceSub: "ವರ್ಗಾವಣೆ ವೆಚ್ಚದ ಹೋಲಿಕೆ",
+    wageTitle: "ವೇತನ ಟ್ರ್ಯಾಕರ್", thisMonth: "ಈ ತಿಂಗಳು",
+    todayEarnings: "ಇಂದಿನ ಗಳಿಕೆ ₹", schemesTitle: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",
+    searchSchemes: "ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ…", checkEligibility: "ಅರ್ಹತೆ ಪರಿಶೀಲಿಸಿ →",
+    settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು", language: "ಭಾಷೆ", notifications: "ಅಧಿಸೂಚನೆಗಳು",
+    voiceSpeed: "ಧ್ವನಿ ವೇಗ", privacyPolicy: "ಗೋಪ್ಯತಾ ನೀತಿ",
+    helpSupport: "ಸಹಾಯ", signOut: "ಸೈನ್ ಔಟ್",
+    guestBannerTitle: "ಮಾದರಿ ಡೇಟಾ ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+    guestBannerSub: "ವ್ಯಕ್ತಿಗತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಖಾತೆ ತೆರೆಯಿರಿ",
+    signUpFree: "ಉಚಿತವಾಗಿ ಸೈನ್ ಅಪ್ ಮಾಡಿ",
+    guestPrompt: "ನೀವು ಅತಿಥಿಯಾಗಿ ನೋಡುತ್ತಿದ್ದೀರಿ",
+    guestPromptSub: "ವ್ಯಕ್ತಿಗತ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಖಾತೆ ತೆರೆಯಿರಿ",
+    securityGuard: "ಭದ್ರತಾ ಸಿಬ್ಬಂದಿ", houseHelp: "ಮನೆ ಸಹಾಯಕ",
+    construction: "ನಿರ್ಮಾಣ", factoryWorker: "ಕಾರ್ಖಾನೆ ಕಾರ್ಮಿಕ",
+    driver: "ಚಾಲಕ", selectState: "ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿ",
+    normal: "ಸಾಮಾನ್ಯ", cheapest: "✓ ಅತ್ಯಂತ ಅಗ್ಗ", verified: "ದೃಢೀಕರಿಸಲಾಗಿದೆ! ಖಾತೆ ತಯಾರಾಗುತ್ತಿದೆ…",
+    atm: "ATM ಬಳಕೆ", upi: "UPI ಮೂಲ ಅಂಶಗಳು", saving500: "₹500/ತಿಂಗಳ ಉಳಿತಾಯ", avoidScams: "ವಂಚನೆ ತಪ್ಪಿಸಿ",
+  },
+  ml: {
+    tagline: "നിങ്ങളുടെ ശബ്ദം. നിങ്ങളുടെ പണം. നിങ്ങളുടെ വഴികാട്ടി.",
+    chooseLang: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക", tapSpeak: "ഭാഷ പറയാൻ ടാപ്പ് ചെയ്യുക",
+    continueBtn: "തുടരുക →", welcomeTitle: "ArthaAI-ലേക്ക് സ്വാഗതം",
+    welcomeSub: "സൗജന്യ സാമ്പത്തിക മാർഗ്ഗദർശനം. ബാങ്ക് അക്കൗണ്ട് ആവശ്യമില്ല.",
+    createAccount: "സൗജന്യ അക്കൗണ്ട് ഉണ്ടാക്കുക", exploreGuest: "അതിഥിയായി കാണുക",
+    whySafe: "ArthaAI സുരക്ഷിതമായിരിക്കുന്നത് എന്തുകൊണ്ട്?", whySafeTitle: "ArthaAI എന്തുകൊണ്ട് സുരക്ഷിതം",
+    namaste: "നമസ്കാരം", helpToday: "ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കണം?",
+    tapAsk: "സംസാരിക്കാൻ ടാപ്പ് ചെയ്യുക", whatHelp: "നിങ്ങൾക്ക് എന്ത് സഹായം വേണം?",
+    tabHome: "ഹോം", tabLearn: "പഠിക്കുക", tabTools: "ടൂളുകൾ", tabProfile: "പ്രൊഫൈൽ",
+    openBank: "ബാങ്ക് അക്കൗണ്ട് തുറക്കുക", bankingGuide: "ബാങ്കിംഗ് ഗൈഡ്",
+    govtSchemes: "സർക്കാർ പദ്ധതികൾ", savingsGuide: "സേവിംഗ്സ് ഗൈഡ്",
+    loanEdu: "വായ്പ വിദ്യാഭ്യാസം", atmLearn: "ATM പഠിക്കുക",
+    scamAlerts: "തട്ടിപ്പ് അലേർട്ട്", sendMoney: "പണം അയക്കൽ താരതമ്യം",
+    wageTracker: "കൂലി ട്രാക്കർ", myGoals: "എന്റെ ലക്ഷ്യങ്ങൾ",
+    createAccTitle: "അക്കൗണ്ട് ഉണ്ടാക്കുക", step1of2: "ഘട്ടം 1 / 2 — നിങ്ങളുടെ വിവരങ്ങൾ",
+    firstName: "ആദ്യ നാമം", lastName: "അവസാന നാമം",
+    mobileNum: "മൊബൈൽ നമ്പർ", homeState: "സ്വന്തം സംസ്ഥാനം",
+    occupation: "തൊഴിൽ", gender: "ലിംഗം",
+    male: "പുരുഷൻ", female: "സ്ത്രീ", other: "മറ്റുള്ളവ",
+    sendOTP: "OTP അയക്കുക →", voiceSignup: "ശബ്ദം ഉപയോഗിച്ച് സൈൻ അപ്പ്",
+    enterOTP: "OTP നൽകുക", otpSentTo: "+91 98765 XXXXX-ലേക്ക് അയച്ചു",
+    sayOTP: "അല്ലെങ്കിൽ OTP പറയുക", resendIn: "വീണ്ടും അയക്കുക", verify: "സ്ഥിരീകരിക്കുക →",
+    orResend: "OTP വീണ്ടും അയക്കുക", holdSpeak: "സംസാരിക്കാൻ പിടിക്കുക", listening: "കേൾക്കുന്നു...",
+    tryAsking: "ഇത് പറഞ്ഞ് നോക്കൂ:", todaysTips: "ഇന്നത്തെ സാമ്പത്തിക നുറുങ്ങുകൾ",
+    learningModules: "പഠന മൊഡ്യൂളുകൾ", listen: "കേൾക്കുക",
+    remittanceTitle: "പണം അയക്കൽ താരതമ്യം", remittanceSub: "ട്രാൻസ്ഫർ ചെലവ് താരതമ്യം",
+    wageTitle: "കൂലി ട്രാക്കർ", thisMonth: "ഈ മാസം",
+    todayEarnings: "ഇന്നത്തെ വരുമാനം ₹", schemesTitle: "സർക്കാർ പദ്ധതികൾ",
+    searchSchemes: "പദ്ധതികൾ തിരയുക…", checkEligibility: "യോഗ്യത പരിശോധിക്കുക →",
+    settings: "ക്രമീകരണങ്ങൾ", language: "ഭാഷ", notifications: "അറിയിപ്പുകൾ",
+    voiceSpeed: "ശബ്ദ വേഗം", privacyPolicy: "സ്വകാര്യതാ നയം",
+    helpSupport: "സഹായം", signOut: "സൈൻ ഔട്ട്",
+    guestBannerTitle: "സാമ്പിൾ ഡേറ്റ കാണിക്കുന്നു",
+    guestBannerSub: "വ്യക്തിഗത മാർഗ്ഗദർശനത്തിന് അക്കൗണ്ട് ഉണ്ടാക്കുക",
+    signUpFree: "സൗജന്യമായി സൈൻ അപ്പ്",
+    guestPrompt: "നിങ്ങൾ അതിഥിയായി കാണുന്നു",
+    guestPromptSub: "വ്യക്തിഗത മാർഗ്ഗദർശനത്തിന് അക്കൗണ്ട് ഉണ്ടാക്കുക",
+    securityGuard: "സുരക്ഷാ ഗാർഡ്", houseHelp: "വീട്ടുജോലിക്കാർ",
+    construction: "നിർമ്മാണം", factoryWorker: "ഫാക്ടറി തൊഴിലാളി",
+    driver: "ഡ്രൈവർ", selectState: "സംസ്ഥാനം തിരഞ്ഞെടുക്കുക",
+    normal: "സാധാരണ", cheapest: "✓ ഏറ്റവും ചെലവ് കുറഞ്ഞത്", verified: "സ്ഥിരീകരിച്ചു! അക്കൗണ്ട് തയ്യാറാകുന്നു…",
+    atm: "ATM ഉപയോഗം", upi: "UPI അടിസ്ഥാനകാര്യങ്ങൾ", saving500: "₹500/മാസം സേവിംഗ്", avoidScams: "തട്ടിപ്പ് ഒഴിവാക്കൂ",
+  },
+  or: {
+    tagline: "ଆପଣଙ୍କ ଗଳା। ଆପଣଙ୍କ ଟଙ୍କା। ଆପଣଙ୍କ ମାର୍ଗଦର୍ଶୀ।",
+    chooseLang: "ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ", tapSpeak: "ଭାଷା କହିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ",
+    continueBtn: "ଆଗକୁ ଯାଆନ୍ତୁ →", welcomeTitle: "ArthaAI କୁ ସ୍ୱାଗତ",
+    welcomeSub: "ମାଗଣା ଆର୍ଥିକ ମାର୍ଗଦର୍ଶନ। ବ୍ୟାଙ୍କ ଖାତା ଦରକାର ନାହିଁ।",
+    createAccount: "ମାଗଣା ଖାତା ଖୋଲନ୍ତୁ", exploreGuest: "ଅତିଥି ଭାବରେ ଦେଖନ୍ତୁ",
+    whySafe: "ArthaAI ସୁରକ୍ଷିତ କାହିଁକି?", whySafeTitle: "ArthaAI ସୁରକ୍ଷିତ କାହିଁକି",
+    namaste: "ନମସ୍କାର", helpToday: "ଆଜି ମୁଁ ଆପଣଙ୍କୁ କିଭଳି ସାହାଯ୍ୟ କରିପାରିବି?",
+    tapAsk: "କହିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ", whatHelp: "ଆପଣଙ୍କୁ କ'ଣ ସାହାଯ୍ୟ ଦରକାର?",
+    tabHome: "ହୋମ", tabLearn: "ଶିଖନ୍ତୁ", tabTools: "ଟୁଲ୍ସ", tabProfile: "ପ୍ରୋଫାଇଲ୍",
+    openBank: "ବ୍ୟାଙ୍କ ଖାତା ଖୋଲନ୍ତୁ", bankingGuide: "ବ୍ୟାଙ୍କିଂ ଗାଇଡ",
+    govtSchemes: "ସରକାରୀ ଯୋଜନା", savingsGuide: "ସଞ୍ଚୟ ଗାଇଡ",
+    loanEdu: "ଋଣ ଶିକ୍ଷା", atmLearn: "ATM ଶିଖନ୍ତୁ",
+    scamAlerts: "ଠକେଇ ସତର୍କତା", sendMoney: "ଟଙ୍କା ପଠାଇବା ତୁଳନା",
+    wageTracker: "ମଜୁରି ଟ୍ରାକର", myGoals: "ମୋ ଲକ୍ଷ୍ୟ",
+    createAccTitle: "ଖାତା ତିଆରି କରନ୍ତୁ", step1of2: "ଧାପ 1 / 2 — ଆପଣଙ୍କ ବିବରଣୀ",
+    firstName: "ପ୍ରଥମ ନାମ", lastName: "ଶେଷ ନାମ",
+    mobileNum: "ମୋବାଇଲ ନମ୍ବର", homeState: "ଗୃହ ରାଜ୍ୟ",
+    occupation: "ପେଶା", gender: "ଲିଙ୍ଗ",
+    male: "ପୁରୁଷ", female: "ମହିଳା", other: "ଅନ୍ୟ",
+    sendOTP: "OTP ପଠାନ୍ତୁ →", voiceSignup: "ଭଏସ ଦ୍ୱାରା ସାଇନ ଅପ",
+    enterOTP: "OTP ଭର୍ତ୍ତି କରନ୍ତୁ", otpSentTo: "+91 98765 XXXXX କୁ ପଠାଯାଇଛି",
+    sayOTP: "କିମ୍ବା OTP କୁହନ୍ତୁ", resendIn: "ପୁଣି ପଠାନ୍ତୁ", verify: "ଯାଞ୍ଚ କରନ୍ତୁ →",
+    orResend: "OTP ପୁଣି ପଠାନ୍ତୁ", holdSpeak: "କହିବା ପାଇଁ ଧରନ୍ତୁ", listening: "ଶୁଣୁଛି...",
+    tryAsking: "ଏହା କୁହନ୍ତୁ:", todaysTips: "ଆଜିର ଆର୍ଥିକ ସୁପାରିଶ",
+    learningModules: "ଶିକ୍ଷା ମଡ୍ୟୁଲ", listen: "ଶୁଣନ୍ତୁ",
+    remittanceTitle: "ଟଙ୍କା ପଠାଇବା ତୁଳନା", remittanceSub: "ଟ୍ରାନ୍ସଫର ଖର୍ଚ ତୁଳନା",
+    wageTitle: "ମଜୁରି ଟ୍ରାକର", thisMonth: "ଏହି ମାସ",
+    todayEarnings: "ଆଜିର ରୋଜଗାର ₹", schemesTitle: "ସରକାରୀ ଯୋଜନା",
+    searchSchemes: "ଯୋଜନା ଖୋଜନ୍ତୁ…", checkEligibility: "ଯୋଗ୍ୟତା ଯାଞ୍ଚ →",
+    settings: "ସେଟିଂ", language: "ଭାଷା", notifications: "ସୂଚନା",
+    voiceSpeed: "ଭଏସ ଗତି", privacyPolicy: "ଗୋପନୀୟତା ନୀତି",
+    helpSupport: "ସାହାଯ୍ୟ", signOut: "ସାଇନ ଆଉଟ",
+    guestBannerTitle: "ଉଦାହରଣ ଡାଟା ଦେଖାଉଛି",
+    guestBannerSub: "ବ୍ୟକ୍ତିଗତ ମାର୍ଗଦର୍ଶନ ପାଇଁ ଖାତା ଖୋଲନ୍ତୁ",
+    signUpFree: "ମାଗଣା ସାଇନ ଅପ",
+    guestPrompt: "ଆପଣ ଅତିଥି ଭାବରେ ଦେଖୁଛନ୍ତି",
+    guestPromptSub: "ବ୍ୟକ୍ତିଗତ ମାର୍ଗଦର୍ଶନ ପାଇଁ ଖାତା ଖୋଲନ୍ତୁ",
+    securityGuard: "ସୁରକ୍ଷା ରକ୍ଷୀ", houseHelp: "ଘରୋଇ ସହାୟକ",
+    construction: "ନିର୍ମାଣ", factoryWorker: "କାରଖାନା କର୍ମଚାରୀ",
+    driver: "ଡ୍ରାଇଭର", selectState: "ରାଜ୍ୟ ବାଛନ୍ତୁ",
+    normal: "ସାଧାରଣ", cheapest: "✓ ସବୁଠୁ ସସ୍ତା", verified: "ଯାଞ୍ଚ ହୋଇଗଲା! ଖାତା ତିଆରି ହେଉଛି…",
+    atm: "ATM ବ୍ୟବହାର", upi: "UPI ମୂଳ ଜ୍ଞାନ", saving500: "₹500/ମାସ ସଞ୍ଚୟ", avoidScams: "ଠକେଇ ଏଡ଼ାନ୍ତୁ",
+  },
+  bho: {
+    tagline: "रउरा अवाज़। रउरा पइसा। रउरा रहनुमा।",
+    chooseLang: "अपना भाषा चुनीं", tapSpeak: "भाषा बोले खातिर दबाईं",
+    continueBtn: "आगे बढ़ीं →", welcomeTitle: "ArthaAI में रउरा स्वागत बा",
+    welcomeSub: "मुफ्त पइसा के सलाह। बैंक खाता के ज़रूरत नइखे।",
+    createAccount: "मुफ्त खाता बनाईं", exploreGuest: "मेहमान के रूप में देखीं",
+    whySafe: "ArthaAI काहे सुरक्षित बा?", whySafeTitle: "ArthaAI काहे सुरक्षित बा",
+    namaste: "प्रणाम", helpToday: "आज हम रउरा के कइसे मदद करीं?",
+    tapAsk: "बोले खातिर दबाईं", whatHelp: "रउरा के का मदद चाहीं?",
+    tabHome: "होम", tabLearn: "सीखीं", tabTools: "टूल्स", tabProfile: "प्रोफाइल",
+    openBank: "बैंक खाता खोलीं", bankingGuide: "बैंकिंग गाइड",
+    govtSchemes: "सरकारी योजना", savingsGuide: "बचत सलाह",
+    loanEdu: "लोन के जानकारी", atmLearn: "ATM सीखीं",
+    scamAlerts: "धोखाधड़ी से बचीं", sendMoney: "पइसा भेजे के तुलना",
+    wageTracker: "मज़दूरी ट्रैकर", myGoals: "हमार लक्ष्य",
+    createAccTitle: "खाता बनाईं", step1of2: "कदम 1 / 2 — रउरा जानकारी",
+    firstName: "पहिला नाम", lastName: "आखिरी नाम",
+    mobileNum: "मोबाइल नंबर", homeState: "घर के राज्य",
+    occupation: "काम", gender: "लिंग",
+    male: "मरद", female: "मेहरारू", other: "दूसर",
+    sendOTP: "OTP भेजीं →", voiceSignup: "आवाज़ से साइन अप करीं",
+    enterOTP: "OTP डालीं", otpSentTo: "+91 98765 XXXXX पर भेजल गइल",
+    sayOTP: "या OTP बोलीं", resendIn: "फिर से भेजीं", verify: "पक्का करीं →",
+    orResend: "OTP फिर भेजीं", holdSpeak: "बोले खातिर दबाके रखीं", listening: "सुन रहल बानी...",
+    tryAsking: "ई बोलके देखीं:", todaysTips: "आज के वित्तीय सलाह",
+    learningModules: "सीखे के मॉड्यूल", listen: "सुनीं",
+    remittanceTitle: "पइसा भेजे के तुलना", remittanceSub: "ट्रांसफर लागत के तुलना",
+    wageTitle: "मज़दूरी ट्रैकर", thisMonth: "इ महीना",
+    todayEarnings: "आज के कमाई ₹", schemesTitle: "सरकारी योजना",
+    searchSchemes: "योजना खोजीं…", checkEligibility: "पात्रता जांचीं →",
+    settings: "सेटिंग", language: "भाषा", notifications: "सूचना",
+    voiceSpeed: "आवाज़ के गति", privacyPolicy: "गोपनीयता नीति",
+    helpSupport: "सहायता", signOut: "साइन आउट",
+    guestBannerTitle: "नमूना डेटा देखावत बानी",
+    guestBannerSub: "निजी सलाह खातिर खाता बनाईं",
+    signUpFree: "मुफ्त साइन अप करीं",
+    guestPrompt: "रउरा मेहमान के रूप में देख रहल बानीं",
+    guestPromptSub: "निजी सलाह खातिर खाता बनाईं",
+    securityGuard: "सुरक्षा गार्ड", houseHelp: "घरेलू नौकर",
+    construction: "निर्माण", factoryWorker: "कारखाना मज़दूर",
+    driver: "ड्राइवर", selectState: "राज्य चुनीं",
+    normal: "साधारण", cheapest: "✓ सबसे सस्ता", verified: "पक्का भइल! खाता बन रहल बा…",
+    atm: "ATM उपयोग", upi: "UPI के जानकारी", saving500: "₹500/महीना बचत", avoidScams: "धोखाधड़ी से बचीं",
+  },
+  as: {
+    tagline: "আপোনাৰ কণ্ঠ। আপোনাৰ টকা। আপোনাৰ পথ প্ৰদৰ্শক।",
+    chooseLang: "আপোনাৰ ভাষা বাছক", tapSpeak: "ভাষা ক'বলৈ টেপ কৰক",
+    continueBtn: "আগবাঢ়ক →", welcomeTitle: "ArthaAI লৈ স্বাগতম",
+    welcomeSub: "বিনামূলীয়া বিত্তীয় নিৰ্দেশনা। বেংক একাউণ্ট নালাগে।",
+    createAccount: "বিনামূলীয়া একাউণ্ট বনাওক", exploreGuest: "অতিথি হিচাপে চাওক",
+    whySafe: "ArthaAI কিয় সুৰক্ষিত?", whySafeTitle: "ArthaAI কিয় সুৰক্ষিত",
+    namaste: "নমস্কাৰ", helpToday: "আজি মই আপোনাক কেনেকৈ সহায় কৰিব পাৰো?",
+    tapAsk: "কথা পাতিবলৈ টেপ কৰক", whatHelp: "আপোনাক কিহত সহায় লাগে?",
+    tabHome: "হোম", tabLearn: "শিকক", tabTools: "সঁজুলি", tabProfile: "প্ৰ'ফাইল",
+    openBank: "বেংক একাউণ্ট খোলক", bankingGuide: "বেংকিং গাইড",
+    govtSchemes: "চৰকাৰী আঁচনি", savingsGuide: "সঞ্চয় নিৰ্দেশনা",
+    loanEdu: "ঋণ শিক্ষা", atmLearn: "ATM শিকক",
+    scamAlerts: "প্ৰতাৰণা সতৰ্কতা", sendMoney: "টকা পঠোৱাৰ তুলনা",
+    wageTracker: "মজুৰি ট্ৰেকাৰ", myGoals: "মোৰ লক্ষ্য",
+    createAccTitle: "একাউণ্ট বনাওক", step1of2: "পদক্ষেপ 1 / 2 — আপোনাৰ বিৱৰণ",
+    firstName: "প্ৰথম নাম", lastName: "শেষ নাম",
+    mobileNum: "মোবাইল নম্বৰ", homeState: "গৃহ ৰাজ্য",
+    occupation: "পেচা", gender: "লিংগ",
+    male: "পুৰুষ", female: "মহিলা", other: "অন্য",
+    sendOTP: "OTP পঠাওক →", voiceSignup: "ভইচেৰে ছাইন আপ কৰক",
+    enterOTP: "OTP দিয়ক", otpSentTo: "+91 98765 XXXXX লৈ পঠোৱা হৈছে",
+    sayOTP: "অথবা OTP কওক", resendIn: "পুনৰ পঠাওক", verify: "যাচাই কৰক →",
+    orResend: "OTP পুনৰ পঠাওক", holdSpeak: "কথা পাতিবলৈ ধৰক", listening: "শুনিছো...",
+    tryAsking: "এইটো কওক:", todaysTips: "আজিৰ বিত্তীয় পৰামৰ্শ",
+    learningModules: "শিকাৰ মডিউল", listen: "শুনক",
+    remittanceTitle: "টকা পঠোৱাৰ তুলনা", remittanceSub: "স্থানান্তৰ ব্যয়ৰ তুলনা",
+    wageTitle: "মজুৰি ট্ৰেকাৰ", thisMonth: "এই মাহত",
+    todayEarnings: "আজিৰ উপাৰ্জন ₹", schemesTitle: "চৰকাৰী আঁচনি",
+    searchSchemes: "আঁচনি বিচাৰক…", checkEligibility: "যোগ্যতা পৰীক্ষা →",
+    settings: "ছেটিং", language: "ভাষা", notifications: "জাননী",
+    voiceSpeed: "কণ্ঠৰ গতি", privacyPolicy: "গোপনীয়তা নীতি",
+    helpSupport: "সহায়", signOut: "ছাইন আউট",
+    guestBannerTitle: "নমুনা তথ্য দেখুৱাইছে",
+    guestBannerSub: "ব্যক্তিগত নিৰ্দেশনাৰ বাবে একাউণ্ট বনাওক",
+    signUpFree: "বিনামূলীয়াকৈ ছাইন আপ কৰক",
+    guestPrompt: "আপুনি অতিথি হিচাপে চাইছে",
+    guestPromptSub: "ব্যক্তিগত নিৰ্দেশনাৰ বাবে একাউণ্ট বনাওক",
+    securityGuard: "নিৰাপত্তা ৰক্ষী", houseHelp: "ঘৰুৱা সহায়ক",
+    construction: "নিৰ্মাণ", factoryWorker: "কাৰখানা কৰ্মী",
+    driver: "ড্ৰাইভাৰ", selectState: "ৰাজ্য বাছক",
+    normal: "সাধাৰণ", cheapest: "✓ সবচেয়ে কম খৰচ", verified: "যাচাই হ'ল! একাউণ্ট তৈয়াৰ হৈছে…",
+    atm: "ATM ব্যৱহাৰ", upi: "UPI মূল কথা", saving500: "₹500/মাহ সঞ্চয়", avoidScams: "প্ৰতাৰণা এৰক",
+  },
+  mni: {
+    tagline: "নংগী লাইরিক্। নংগী পাইসা। নংগী মপান।",
+    chooseLang: "নংগী লোন শেনশিনবিয়ু", tapSpeak: "লোন ফোংদোক্পদা ট্যাপ তৌবিয়ু",
+    continueBtn: "চৎপিবিয়ু →", welcomeTitle: "ArthaAI দা পোক্পা উৎলে",
+    welcomeSub: "ফ্রী ফিনান্সিয়েল মপান। ব্যাংক একাউণ্ট মখল নত্তে।",
+    createAccount: "ফ্রী একাউণ্ট থাদোক্পিবিয়ু", exploreGuest: "গেষ্ট নীংবা হন্নদুনা উৎলিবিয়ু",
+    whySafe: "ArthaAI অমুক নুমিৎ ফজবনো?", whySafeTitle: "ArthaAI অমুক নুমিৎ ফজবনো",
+    namaste: "খুরুমজরি", helpToday: "অদোমদা কদায়দা উপায় লৈগদৌরি?",
+    tapAsk: "ফোংদোক্পদা ট্যাপ তৌবিয়ু", whatHelp: "অদোমদা কদায়দা উপায় মখল?",
+    tabHome: "হোম", tabLearn: "থাজবিয়ু", tabTools: "টুলস", tabProfile: "প্রোফাইল",
+    openBank: "ব্যাংক একাউণ্ট উফ্রে", bankingGuide: "ব্যাংকিং গাইড",
+    govtSchemes: "সরকারী স্কিম", savingsGuide: "সেভিং মপান",
+    loanEdu: "লোন থাজনবা", atmLearn: "ATM থাজবিয়ু",
+    scamAlerts: "স্ক্যাম এলার্ট", sendMoney: "পাইসা থাবিবগী তুলনা",
+    wageTracker: "ওয়েজ ট্র্যাকর", myGoals: "ঙাগী লক্ষ্য",
+    createAccTitle: "একাউণ্ট থাদোক্পিবিয়ু", step1of2: "স্টেপ 1 / 2 — অদোমগী থোংচৎ",
+    firstName: "মপুং মিং", lastName: "মতেং মিং",
+    mobileNum: "মোবাইল নম্বর", homeState: "ইমা লৈবাক",
+    occupation: "থবক", gender: "অনৌবা",
+    male: "মিপু", female: "নুপি", other: "মথৌ",
+    sendOTP: "OTP থাবিবিয়ু →", voiceSignup: "লাইরিক্কী সাইন আপ",
+    enterOTP: "OTP পুথোক্পিবিয়ু", otpSentTo: "+91 98765 XXXXX দা থাবিখি",
+    sayOTP: "নত্তনা OTP ফোংদোক্পিবিয়ু", resendIn: "অনৌবা থাবিবিয়ু", verify: "ভেরিফাই তৌবিয়ু →",
+    orResend: "OTP অনৌবা থাবিবিয়ু", holdSpeak: "ফোংদোক্পদা পুম্নমক তৌবিয়ু", listening: "চংলি...",
+    tryAsking: "মসিগুম ফোংদোক্পিবিয়ু:", todaysTips: "অদুগী ফিনান্সিয়েল টিপস",
+    learningModules: "থাজনবগী মডিউল", listen: "চংবিয়ু",
+    remittanceTitle: "পাইসা থাবিবগী তুলনা", remittanceSub: "ট্রান্সফার খর্চগী তুলনা",
+    wageTitle: "ওয়েজ ট্র্যাকর", thisMonth: "মসি ইংলেন",
+    todayEarnings: "অদুগী লৈরবা ₹", schemesTitle: "সরকারী স্কিম",
+    searchSchemes: "স্কিম থাজবিয়ু…", checkEligibility: "যোগ্যতা চেক →",
+    settings: "সেটিং", language: "লোন", notifications: "নোটিফিকেশন",
+    voiceSpeed: "লাইরিক্ স্পিড", privacyPolicy: "প্রাইভেসি পলিসি",
+    helpSupport: "হেল্প", signOut: "সাইন আউট",
+    guestBannerTitle: "স্যাম্পল ডেটা উৎলিবা",
+    guestBannerSub: "পার্সোনাল মপানখিবগী একাউণ্ট থাদোকপিবিয়ু",
+    signUpFree: "ফ্রী সাইন আপ",
+    guestPrompt: "অদোম গেষ্ট নীংবা হন্নদুনা উৎলিবা",
+    guestPromptSub: "পার্সোনাল মপানখিবগী একাউণ্ট থাদোকপিবিয়ু",
+    securityGuard: "সিকিউরিটি গার্ড", houseHelp: "ঘরোয়া সহায়",
+    construction: "কন্সট্রাকশন", factoryWorker: "ফ্যাক্টরি ওয়ার্কর",
+    driver: "ড্রাইভর", selectState: "লৈবাক শেনশিনবিয়ু",
+    normal: "নর্মাল", cheapest: "✓ মনাক্তা চেপ", verified: "ভেরিফাই তৌখিবা! একাউণ্ট থাদোকপা...",
+    atm: "ATM শিজিনবা", upi: "UPI মথৌ", saving500: "₹500/ইংলেন সেভিং", avoidScams: "স্ক্যাম পাংথোকপা",
+  },
+};
+
+function useT(lang) {
+  const code = lang || "en";
+  return (key) => (TRANSLATIONS[code] && TRANSLATIONS[code][key]) || TRANSLATIONS.en[key] || key;
+}
+
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+
+const SCREEN = {
+  LANGUAGE: "language", WELCOME: "welcome", SIGNUP: "signup",
+  OTP: "otp", HOME: "home", LEARN: "learn", TOOLS: "tools", PROFILE: "profile",
+};
+
+const LANGUAGES = [
+  { code: "en", label: "English" }, { code: "hi", label: "हिंदी" },
+  { code: "mr", label: "मराठी" }, { code: "bn", label: "বাংলা" },
+  { code: "or", label: "ଓଡ଼ିଆ" }, { code: "bho", label: "भोजपुरी" },
+  { code: "ta", label: "தமிழ்" }, { code: "te", label: "తెలుగు" },
+  { code: "kn", label: "ಕನ್ನಡ" }, { code: "ml", label: "മലയാളം" },
+  { code: "as", label: "অসমীয়া" }, { code: "mni", label: "মৈতৈলোন্" },
+];
+
+const OCCUPATIONS = [
+  { icon: Shield, label: "Security Guard" }, { icon: Home, label: "House Help" },
+  { icon: Building2, label: "Construction" }, { icon: Layers, label: "Factory Worker" },
+  { icon: Repeat2, label: "Driver" }, { icon: User, label: "Other" },
+];
+
+const QUICK_ACTIONS = [
+  { icon: Landmark, labelKey: "openBank", color: "#4A00FF" },
+  { icon: BookMarked, labelKey: "bankingGuide", color: "#7C3AED" },
+  { icon: Flag, labelKey: "govtSchemes", color: "#6D28D9" },
+  { icon: TrendingUp, labelKey: "savingsGuide", color: "#5B21B6" },
+  { icon: GraduationCap, labelKey: "loanEdu", color: "#4C1D95" },
+  { icon: Building2, labelKey: "atmLearn", color: "#4A00FF" },
+  { icon: ShieldAlert, labelKey: "scamAlerts", color: "#7C3AED" },
+  { icon: SendHorizontal, labelKey: "sendMoney", color: "#6D28D9" },
+  { icon: ClipboardList, labelKey: "wageTracker", color: "#5B21B6" },
+  { icon: Target, labelKey: "myGoals", color: "#4C1D95" },
+];
+
+const LEARN_MODULES = [
+  { icon: Building2, titleKey: "atm", steps: 4, progress: 75, color: "#4A00FF" },
+  { icon: Repeat2, titleKey: "upi", steps: 6, progress: 33, color: "#8B2EFF" },
+  { icon: TrendingUp, titleKey: "saving500", steps: 3, progress: 0, color: "#6D28D9" },
+  { icon: ShieldAlert, titleKey: "avoidScams", steps: 5, progress: 20, color: "#7C3AED" },
+];
+
+const TIPS = [
+  { category: "Savings", headline: "Start with ₹10 a day", body: "Small daily savings add up to ₹3,650 per year without feeling the pinch." },
+  { category: "Banking", headline: "Zero balance accounts", body: "Jan Dhan accounts require no minimum balance — ideal for first-time account holders." },
+  { category: "Safety", headline: "OTP is private", body: "No bank, government office, or agent will ever ask for your OTP. Ever." },
+];
+
+const SCHEMES = [
+  { name: "PM Jan Dhan Yojana", benefit: "Free bank account + ₹10,000 overdraft + insurance", tag: "Banking" },
+  { name: "PM Awas Yojana", benefit: "Subsidized housing loan up to ₹2.67 lakh", tag: "Housing" },
+  { name: "Atal Pension Yojana", benefit: "Guaranteed pension ₹1,000–₹5,000/month after 60", tag: "Pension" },
+];
+
+const TRANSFER_OPTIONS = [
+  { method: "Bank Transfer (NEFT)", fee: "₹2.50", time: "2 hrs", recommended: false },
+  { method: "UPI (PhonePe/GPay)", fee: "Free", time: "Instant", recommended: true },
+  { method: "Agent / Hawala", fee: "₹50–₹200", time: "1–2 days", recommended: false },
+];
+
+const VOICE_PROMPTS = [
+  "Send money home", "Open bank account", "Govt schemes for me",
+  "How to use ATM", "Avoid scams",
+];
+
+// ─── DESIGN HELPERS ───────────────────────────────────────────────────────────
+
+const S = {
+  bg: { backgroundColor: "#0A0A0F" },
+  surface: { backgroundColor: "#13131A", border: "1px solid #1E1E2E" },
+  gradientBg: { background: "linear-gradient(135deg, #4A00FF 0%, #8B2EFF 100%)" },
+  gradientText: {
+    background: "linear-gradient(135deg, #8B2EFF, #D14DFF)",
+    WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
+  },
+  glow: { boxShadow: "0 0 30px rgba(139,46,255,0.25)" },
+  glowSm: { boxShadow: "0 0 14px rgba(139,46,255,0.2)" },
+  textPrimary: { color: "#FFFFFF" }, textSec: { color: "#9A9AB0" },
+  success: { color: "#22C55E" }, warning: { color: "#F59E0B" }, error: { color: "#EF4444" },
+};
+
+function GradientButton({ children, onClick, disabled, outline, style = {} }) {
+  const base = {
+    width: "100%", height: 56, borderRadius: 100, fontWeight: 700,
+    fontSize: 17, cursor: disabled ? "not-allowed" : "pointer",
+    border: "none", display: "flex", alignItems: "center",
+    justifyContent: "center", gap: 8, transition: "opacity 0.2s",
+    opacity: disabled ? 0.4 : 1, ...style,
+  };
+  if (outline) {
+    return (
+      <button onClick={onClick} disabled={disabled} style={{ ...base, background: "transparent", border: "1.5px solid #8B2EFF", color: "#C084FC" }}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <button onClick={onClick} disabled={disabled} style={{ ...base, ...S.gradientBg, color: "#fff", ...S.glowSm }}>
+      {children}
+    </button>
+  );
+}
+
+function Card({ children, style = {}, onClick }) {
+  return (
+    <div onClick={onClick} style={{ ...S.surface, borderRadius: 20, padding: 16, cursor: onClick ? "pointer" : "default", ...style }}>
+      {children}
+    </div>
+  );
+}
+
+function PulseRing({ active }) {
+  return active ? (
+    <span style={{ position: "absolute", inset: 0, borderRadius: "50%" }}>
+      <span style={{ position: "absolute", inset: -4, borderRadius: "50%", border: "2px solid rgba(139,46,255,0.5)", animation: "ping 1.5s cubic-bezier(0,0,0.2,1) infinite" }} />
+      <span style={{ position: "absolute", inset: -10, borderRadius: "50%", border: "1px solid rgba(139,46,255,0.25)", animation: "ping 1.5s cubic-bezier(0,0,0.2,1) infinite 0.3s" }} />
+    </span>
+  ) : null;
+}
+
+function Waveform({ active }) {
+  const bars = [0.4, 0.7, 1, 0.8, 0.5, 0.9, 0.6, 1, 0.7, 0.4];
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 3, height: 28 }}>
+      {bars.map((h, i) => (
+        <div key={i} style={{
+          width: 3, borderRadius: 4,
+          background: "linear-gradient(180deg, #8B2EFF, #4A00FF)",
+          height: active ? `${h * 100}%` : "20%",
+          transition: `height ${0.2 + i * 0.05}s ease`,
+          animation: active ? `wave ${0.8 + i * 0.1}s ease-in-out infinite alternate` : "none",
+        }} />
+      ))}
+    </div>
+  );
+}
+
+function TopBar({ title, onBack, onHome, onLanguage, onVoice, onBell }) {
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", justifyContent: "space-between",
+      padding: "12px 20px", borderBottom: "1px solid #1E1E2E",
+      backgroundColor: "rgba(10,10,15,0.95)", backdropFilter: "blur(12px)",
+      position: "sticky", top: 0, zIndex: 50,
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        {onBack ? (
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}>
+            <ArrowLeft size={22} color="#FFFFFF" />
+          </button>
+        ) : (
+          <span style={{ fontSize: 18, fontWeight: 800, ...S.gradientText }}>ArthaAI</span>
+        )}
+        {title && <span style={{ fontSize: 16, fontWeight: 600, color: "#FFFFFF", marginLeft: onBack ? 0 : 8 }}>{title}</span>}
+      </div>
+      <div style={{ display: "flex", gap: 4 }}>
+        {onHome && <IconBtn icon={Home} onClick={onHome} />}
+        <IconBtn icon={Globe} onClick={onLanguage} />
+        <IconBtn icon={Mic} onClick={onVoice} />
+        <IconBtn icon={Bell} onClick={onBell} />
+      </div>
+    </div>
+  );
+}
+
+function IconBtn({ icon: Icon, onClick, active }) {
+  return (
+    <button onClick={onClick} style={{
+      width: 36, height: 36, borderRadius: "50%", display: "flex",
+      alignItems: "center", justifyContent: "center",
+      background: active ? "rgba(139,46,255,0.2)" : "transparent",
+      border: "none", cursor: "pointer",
+    }}>
+      <Icon size={20} color={active ? "#C084FC" : "#9A9AB0"} />
+    </button>
+  );
+}
+
+function BottomNav({ current, onChange, lang }) {
+  const t = useT(lang);
+  const tabs = [
+    { id: SCREEN.HOME, icon: Home, labelKey: "tabHome" },
+    { id: SCREEN.LEARN, icon: BookOpen, labelKey: "tabLearn" },
+    { id: SCREEN.TOOLS, icon: Layers, labelKey: "tabTools" },
+    { id: SCREEN.PROFILE, icon: User, labelKey: "tabProfile" },
+  ];
+  return (
+    <div style={{ display: "flex", borderTop: "1px solid #1E1E2E", backgroundColor: "#0D0D14", position: "sticky", bottom: 0, zIndex: 50 }}>
+      {tabs.map(({ id, icon: Icon, labelKey }) => {
+        const active = current === id;
+        return (
+          <button key={id} onClick={() => onChange(id)} style={{
+            flex: 1, padding: "10px 0 8px", background: "none", border: "none",
+            cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+          }}>
+            <Icon size={22} color={active ? "#8B2EFF" : "#9A9AB0"} />
+            <span style={{ fontSize: 11, fontWeight: active ? 700 : 400, color: active ? "#C084FC" : "#9A9AB0" }}>
+              {t(labelKey)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function VoiceFAB({ onOpen }) {
+  const [pulse, setPulse] = useState(false);
+  useEffect(() => { const t = setInterval(() => setPulse(p => !p), 2000); return () => clearInterval(t); }, []);
+  return (
+    <button onClick={onOpen} style={{
+      position: "absolute", bottom: 80, right: 20, width: 60, height: 60,
+      borderRadius: "50%", ...S.gradientBg, border: "none", cursor: "pointer",
+      display: "flex", alignItems: "center", justifyContent: "center",
+      boxShadow: "0 4px 20px rgba(139,46,255,0.5)", zIndex: 40,
+    }}>
+      <div style={{ position: "relative" }}>
+        <PulseRing active={pulse} />
+        <Mic size={26} color="#fff" />
+      </div>
+    </button>
+  );
+}
+
+// ─── VOICE API HELPERS ───────────────────────────────────────────────────────
+
+const LANG_TO_BCP47 = {
+  en: "en-IN", hi: "hi-IN", mr: "mr-IN", bn: "bn-IN",
+  ta: "ta-IN", te: "te-IN", kn: "kn-IN", ml: "ml-IN",
+  or: "or-IN", bho: "hi-IN", as: "as-IN", mni: "mni-IN",
+};
+
+function speakText(text, langCode) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = LANG_TO_BCP47[langCode] || "en-IN";
+  utt.rate = 0.9;
+  window.speechSynthesis.speak(utt);
+}
+
+function VoiceSheet({ onClose, lang }) {
+  const [active, setActive] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [response, setResponse] = useState("");
+  const [unsupported, setUnsupported] = useState(false);
+  const recognitionRef = useRef(null);
+  const t = useT(lang);
+
+  const startListening = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setUnsupported(true); return; }
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    setTranscript(""); setResponse("");
+    const rec = new SR();
+    rec.lang = LANG_TO_BCP47[lang] || "en-IN";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (e) => {
+      const interim = Array.from(e.results).map(r => r[0].transcript).join("");
+      setTranscript(interim);
+      if (e.results[e.results.length - 1].isFinal) {
+        const final = e.results[e.results.length - 1][0].transcript;
+
+        // Call Claude API via proxy server
+        setResponse("⏳ Thinking...");
+        fetch("http://localhost:3001/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: final,
+            lang: lang,
+            occupation: "migrant worker",
+            homeState: "India"
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          const reply = data.reply || "Sorry, could not get a response.";
+          setResponse(reply);
+          speakText(reply, lang);
+        })
+        .catch(() => {
+          const errMsg = "Network error. Please make sure the server is running.";
+          setResponse(errMsg);
+          speakText(errMsg, lang);
+        });
+      }
+    };
+    rec.onerror = () => setTranscript("Could not hear clearly. Try again.");
+    rec.start();
+    recognitionRef.current = rec;
+    setActive(true);
+  };
+
+  const stopListening = () => {
+    recognitionRef.current && recognitionRef.current.stop();
+    setActive(false);
+  };
+
+  useEffect(() => { return () => { stopListening(); window.speechSynthesis && window.speechSynthesis.cancel(); }; }, []);
+
+  return (
+    <div style={{
+      position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.7)",
+      backdropFilter: "blur(4px)", zIndex: 100, display: "flex",
+      flexDirection: "column", justifyContent: "flex-end",
+    }} onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{ ...S.surface, borderRadius: "28px 28px 0 0", padding: "24px 20px 36px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+          <span style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>{t("tapAsk")}</span>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}>
+            <X size={22} color="#9A9AB0" />
+          </button>
+        </div>
+        {unsupported ? (
+          <div style={{ textAlign: "center", padding: "16px 0" }}>
+            <p style={{ color: "#EF4444", fontSize: 14, marginBottom: 8 }}>Voice not supported in this browser.</p>
+            <p style={{ color: "#9A9AB0", fontSize: 13 }}>Please use Chrome for voice features.</p>
+          </div>
+        ) : (
+          <>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+              <button
+                onMouseDown={startListening} onMouseUp={stopListening}
+                onTouchStart={startListening} onTouchEnd={stopListening}
+                style={{
+                  width: 80, height: 80, borderRadius: "50%",
+                  background: active ? "linear-gradient(135deg,#8B2EFF,#D14DFF)" : "linear-gradient(135deg,#4A00FF,#8B2EFF)",
+                  border: "none", cursor: "pointer", display: "flex", flexDirection: "column",
+                  alignItems: "center", justifyContent: "center", gap: 6,
+                  boxShadow: active ? "0 0 30px rgba(209,77,255,0.6)" : "0 0 20px rgba(139,46,255,0.4)",
+                  transition: "all 0.2s",
+                }}>
+                <Waveform active={active} />
+              </button>
+            </div>
+            <p style={{ textAlign: "center", ...S.textSec, fontSize: 14, marginBottom: 12 }}>
+              {active ? t("listening") : t("holdSpeak")}
+            </p>
+            {transcript ? (
+              <div style={{ background: "rgba(139,46,255,0.1)", border: "1px solid rgba(139,46,255,0.3)", borderRadius: 14, padding: "10px 14px", marginBottom: 10 }}>
+                <p style={{ margin: 0, fontSize: 13, color: "#C084FC", fontWeight: 600, marginBottom: 2 }}>You said</p>
+                <p style={{ margin: 0, fontSize: 14, color: "#fff" }}>{transcript}</p>
+              </div>
+            ) : null}
+            {response ? (
+              <div style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.3)", borderRadius: 14, padding: "10px 14px", marginBottom: 12 }}>
+                <p style={{ margin: 0, fontSize: 13, color: "#22C55E", fontWeight: 600, marginBottom: 2 }}>ArthaAI</p>
+                <p style={{ margin: 0, fontSize: 14, color: "#fff" }}>{response}</p>
+              </div>
+            ) : null}
+            {!transcript && !response && (
+              <>
+                <p style={{ fontSize: 13, color: "#6B6B80", marginBottom: 10 }}>{t("tryAsking")}</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {VOICE_PROMPTS.map(p => (
+                    <span key={p} style={{ fontSize: 13, padding: "6px 14px", borderRadius: 100, border: "1px solid #2D2D40", color: "#9A9AB0" }}>"{p}"</span>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── SCREENS ──────────────────────────────────────────────────────────────────
+
+function LanguageScreen({ onContinue, onHome }) {
+  const [selected, setSelected] = useState(null);
+  const t = useT(selected);
+  return (
+    <div style={{ ...S.bg, minHeight: "100%", display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "12px 16px", borderBottom: "1px solid #1E1E2E" }}>
+        {onHome && <IconBtn icon={Home} onClick={onHome} />}
+      </div>
+      <div style={{ flex: 1, padding: 24 }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 48, paddingBottom: 32 }}>
+        <div style={{ width: 64, height: 64, borderRadius: 18, ...S.gradientBg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16, ...S.glow }}>
+          <Mic size={30} color="#fff" />
+        </div>
+        <h1 style={{ fontSize: 32, fontWeight: 900, margin: 0, ...S.gradientText }}>ArthaAI</h1>
+        <p style={{ fontSize: 14, ...S.textSec, marginTop: 6, textAlign: "center" }}>{t("tagline")}</p>
+      </div>
+      <h2 style={{ fontSize: 18, fontWeight: 700, color: "#fff", textAlign: "center", marginBottom: 20 }}>{t("chooseLang")}</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10, marginBottom: 24 }}>
+        {LANGUAGES.map(lang => {
+          const active = selected === lang.code;
+          return (
+            <button key={lang.code} onClick={() => setSelected(lang.code)} style={{
+              padding: "10px 4px", borderRadius: 100, fontSize: 13, fontWeight: 600,
+              cursor: "pointer", border: active ? "none" : "1px solid #2D2D40",
+              background: active ? "linear-gradient(135deg,#4A00FF,#8B2EFF)" : "#13131A",
+              color: active ? "#fff" : "#9A9AB0", transition: "all 0.15s",
+            }}>{lang.label}</button>
+          );
+        })}
+      </div>
+      <button style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "14px 20px", borderRadius: 100, background: "rgba(139,46,255,0.12)", border: "1px solid rgba(139,46,255,0.3)", cursor: "pointer", marginBottom: 24 }}>
+        <Mic size={18} color="#8B2EFF" />
+        <span style={{ fontSize: 14, color: "#C084FC", fontWeight: 600 }}>{t("tapSpeak")}</span>
+      </button>
+      <GradientButton onClick={() => onContinue(selected)} disabled={!selected}>{t("continueBtn")}</GradientButton>
+      </div>
+    </div>
+  );
+}
+
+function WelcomeScreen({ onSignup, onGuest, onBack, onHome, lang }) {
+  const [trustOpen, setTrustOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const t = useT(lang);
+  return (
+    <div style={{ ...S.bg, minHeight: "100%", display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid #1E1E2E" }}>
+        <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}>
+          <ArrowLeft size={22} color="#FFFFFF" />
+        </button>
+        {onHome && <IconBtn icon={Home} onClick={onHome} />}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, padding: "32px 24px 0" }}>
+        <div style={{ width: 150, height: 150, borderRadius: "50%", background: "radial-gradient(circle at 40% 40%, #8B2EFF 0%, #4A00FF 50%, transparent 75%)", filter: "blur(1px)", marginBottom: 8, position: "relative" }}>
+          <div style={{ position: "absolute", inset: 20, borderRadius: "50%", background: "rgba(255,255,255,0.05)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Mic size={40} color="#fff" />
+          </div>
+        </div>
+        <h1 style={{ fontSize: 28, fontWeight: 900, color: "#fff", margin: "0 0 8px", textAlign: "center" }}>{t("welcomeTitle")}</h1>
+        <p style={{ fontSize: 15, ...S.textSec, lineHeight: 1.5, margin: "0 0 12px", textAlign: "center" }}>{t("welcomeSub")}</p>
+        <button onClick={() => setTrustOpen(true)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 18px", borderRadius: 100, background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.3)", cursor: "pointer" }}>
+          <Shield size={16} color="#22C55E" />
+          <span style={{ fontSize: 13, color: "#22C55E", fontWeight: 600 }}>{t("whySafe")}</span>
+        </button>
+      </div>
+      <div style={{ padding: "0 24px 40px", display: "flex", flexDirection: "column", gap: 12 }}>
+        <GradientButton onClick={onSignup}>{t("createAccount")}</GradientButton>
+        <GradientButton outline onClick={onGuest}>{t("exploreGuest")}</GradientButton>
+      </div>
+      <button onClick={() => setVoiceOpen(true)} style={{ position: "absolute", bottom: 110, right: 20, width: 60, height: 60, borderRadius: "50%", ...S.gradientBg, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 20px rgba(139,46,255,0.5)" }}>
+        <Mic size={26} color="#fff" />
+      </button>
+      {trustOpen && (
+        <div style={{ position: "absolute", inset: 0, backgroundColor: "rgba(0,0,0,0.8)", zIndex: 100, display: "flex", alignItems: "flex-end" }}>
+          <div style={{ ...S.surface, width: "100%", borderRadius: "28px 28px 0 0", padding: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <span style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>{t("whySafeTitle")}</span>
+              <button onClick={() => setTrustOpen(false)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={22} color="#9A9AB0" /></button>
+            </div>
+            {[
+              { icon: Wallet, text: "We never store or transfer your money. ArthaAI is guidance only." },
+              { icon: Shield, text: "We never ask for your bank PIN, OTP, or Aadhaar number." },
+              { icon: Volume2, text: "Everything is explained in your language, by voice, step by step." },
+            ].map(({ icon: Icon, text }, i) => (
+              <div key={i} style={{ display: "flex", gap: 14, marginBottom: 18 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 12, background: "rgba(139,46,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <Icon size={18} color="#8B2EFF" />
+                </div>
+                <p style={{ margin: 0, fontSize: 14, color: "#C4C4D4", lineHeight: 1.6 }}>{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} lang={lang} />}
+    </div>
+  );
+}
+
+function SignupScreen({ onBack, onHome, onSubmit, lang }) {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [state, setState] = useState("");
+  const [occupation, setOccupation] = useState(null);
+  const [gender, setGender] = useState(null);
+  const [voiceMode, setVoiceMode] = useState(false);
+  const t = useT(lang);
+  const valid = firstName && lastName && phone.length === 10 && occupation !== null && gender;
+  const states = ["Maharashtra", "Bihar", "Uttar Pradesh", "West Bengal", "Rajasthan", "Odisha", "Karnataka", "Tamil Nadu", "Kerala", "Assam"];
+  return (
+    <div style={{ ...S.bg, minHeight: "100%", display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E1E2E" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer" }}><ArrowLeft size={22} color="#fff" /></button>
+          <span style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>{t("createAccTitle")}</span>
+        </div>
+        {onHome && <IconBtn icon={Home} onClick={onHome} />}
+      </div>
+      <div style={{ padding: "16px 20px 0" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 20 }}>
+          <div style={{ height: 4, flex: 1, borderRadius: 2, ...S.gradientBg }} />
+          <div style={{ height: 4, flex: 1, borderRadius: 2, backgroundColor: "#2D2D40" }} />
+        </div>
+        <p style={{ fontSize: 13, ...S.textSec, margin: "0 0 16px" }}>{t("step1of2")}</p>
+      </div>
+      <div style={{ flex: 1, overflowY: "auto", padding: "0 20px 24px" }}>
+        <button onClick={() => setVoiceMode(!voiceMode)} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20, padding: "10px 16px", borderRadius: 100, cursor: "pointer", background: voiceMode ? "rgba(139,46,255,0.15)" : "transparent", border: "1px solid " + (voiceMode ? "#8B2EFF" : "#2D2D40") }}>
+          <Mic size={16} color={voiceMode ? "#8B2EFF" : "#9A9AB0"} />
+          <span style={{ fontSize: 13, color: voiceMode ? "#C084FC" : "#9A9AB0", fontWeight: 600 }}>{t("voiceSignup")}</span>
+        </button>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
+          {[{ label: t("firstName"), val: firstName, set: setFirstName, ph: "Raju" }, { label: t("lastName"), val: lastName, set: setLastName, ph: "Kumar" }].map(({ label, val, set, ph }) => (
+            <div key={label}>
+              <label style={{ fontSize: 13, color: "#9A9AB0", display: "block", marginBottom: 6 }}>{label}</label>
+              <input value={val} onChange={e => set(e.target.value)} placeholder={ph} style={{ width: "100%", height: 52, borderRadius: 14, background: "#13131A", border: "1px solid #2D2D40", color: "#fff", fontSize: 15, padding: "0 14px", outline: "none", boxSizing: "border-box" }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ marginBottom: 14 }}>
+          <label style={{ fontSize: 13, color: "#9A9AB0", display: "block", marginBottom: 6 }}>{t("mobileNum")}</label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ height: 52, padding: "0 14px", borderRadius: 14, background: "#13131A", border: "1px solid #2D2D40", display: "flex", alignItems: "center", fontSize: 15, color: "#9A9AB0" }}>+91</div>
+            <input value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="9876543210" type="tel" style={{ flex: 1, height: 52, borderRadius: 14, background: "#13131A", border: "1px solid #2D2D40", color: "#fff", fontSize: 15, padding: "0 14px", outline: "none" }} />
+          </div>
+        </div>
+        <div style={{ marginBottom: 14 }}>
+          <label style={{ fontSize: 13, color: "#9A9AB0", display: "block", marginBottom: 6 }}>{t("homeState")}</label>
+          <select value={state} onChange={e => setState(e.target.value)} style={{ width: "100%", height: 52, borderRadius: 14, background: "#13131A", border: "1px solid #2D2D40", color: state ? "#fff" : "#9A9AB0", fontSize: 15, padding: "0 14px", outline: "none" }}>
+            <option value="">{t("selectState")}</option>
+            {states.map(s => <option key={s} value={s} style={{ background: "#13131A" }}>{s}</option>)}
+          </select>
+        </div>
+        <div style={{ marginBottom: 14 }}>
+          <label style={{ fontSize: 13, color: "#9A9AB0", display: "block", marginBottom: 10 }}>{t("occupation")}</label>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+            {OCCUPATIONS.map(({ icon: Icon, label }, i) => {
+              const active = occupation === i;
+              return (
+                <button key={label} onClick={() => setOccupation(i)} style={{ padding: "12px 8px", borderRadius: 14, cursor: "pointer", background: active ? "rgba(139,46,255,0.2)" : "#13131A", border: active ? "1.5px solid #8B2EFF" : "1px solid #2D2D40", display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                  <Icon size={20} color={active ? "#C084FC" : "#9A9AB0"} />
+                  <span style={{ fontSize: 11, color: active ? "#C084FC" : "#9A9AB0", textAlign: "center" }}>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div style={{ marginBottom: 24 }}>
+          <label style={{ fontSize: 13, color: "#9A9AB0", display: "block", marginBottom: 10 }}>{t("gender")}</label>
+          <div style={{ display: "flex", gap: 8 }}>
+            {[t("male"), t("female"), t("other")].map(g => {
+              const active = gender === g;
+              return (
+                <button key={g} onClick={() => setGender(g)} style={{ flex: 1, height: 44, borderRadius: 100, cursor: "pointer", background: active ? "linear-gradient(135deg,#4A00FF,#8B2EFF)" : "#13131A", border: active ? "none" : "1px solid #2D2D40", color: active ? "#fff" : "#9A9AB0", fontSize: 14, fontWeight: 600 }}>{g}</button>
+              );
+            })}
+          </div>
+        </div>
+        <GradientButton onClick={onSubmit} disabled={!valid}>{t("sendOTP")}</GradientButton>
+      </div>
+    </div>
+  );
+}
+
+function OTPScreen({ onBack, onHome, onVerify, lang }) {
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [timer, setTimer] = useState(45);
+  const [success, setSuccess] = useState(false);
+  const refs = useRef([]);
+  const t = useT(lang);
+  useEffect(() => { if (timer > 0) { const id = setTimeout(() => setTimer(v => v - 1), 1000); return () => clearTimeout(id); } }, [timer]);
+  const handleDigit = (i, val) => { if (!/^\d*$/.test(val)) return; const next = [...otp]; next[i] = val.slice(-1); setOtp(next); if (val && i < 5) refs.current[i + 1]?.focus(); };
+  const handleKey = (i, e) => { if (e.key === "Backspace" && !otp[i] && i > 0) refs.current[i - 1]?.focus(); };
+  const filled = otp.every(d => d !== "");
+  const handleVerify = () => { setSuccess(true); setTimeout(onVerify, 1200); };
+  return (
+    <div style={{ ...S.bg, minHeight: "100%", display: "flex", flexDirection: "column" }}>
+      <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #1E1E2E" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer" }}><ArrowLeft size={22} color="#fff" /></button>
+          <span style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>{t("enterOTP")}</span>
+        </div>
+        {onHome && <IconBtn icon={Home} onClick={onHome} />}
+      </div>
+      <div style={{ flex: 1, padding: 24 }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 32 }}>
+          <div style={{ height: 4, flex: 1, borderRadius: 2, ...S.gradientBg }} />
+          <div style={{ height: 4, flex: 1, borderRadius: 2, ...S.gradientBg }} />
+        </div>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(139,46,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <PhoneCall size={28} color="#8B2EFF" />
+          </div>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#fff", margin: "0 0 8px" }}>{t("enterOTP")}</h2>
+          <p style={{ fontSize: 14, ...S.textSec, margin: 0 }}>{t("otpSentTo")}</p>
+        </div>
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 24 }}>
+          {otp.map((d, i) => (
+            <input key={i} ref={el => refs.current[i] = el} value={d} onChange={e => handleDigit(i, e.target.value)} onKeyDown={e => handleKey(i, e)} maxLength={1} type="tel" style={{ width: 48, height: 58, borderRadius: 14, textAlign: "center", fontSize: 24, fontWeight: 800, color: "#fff", background: d ? "rgba(139,46,255,0.15)" : "#13131A", border: d ? "1.5px solid #8B2EFF" : "1px solid #2D2D40", outline: "none" }} />
+          ))}
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
+          <button style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", color: "#8B2EFF", fontSize: 14, fontWeight: 600 }}>
+            <Mic size={16} />{t("sayOTP")}
+          </button>
+        </div>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          {timer > 0 ? (
+            <span style={{ fontSize: 14, ...S.textSec }}>{t("resendIn")} 0:{String(timer).padStart(2, "0")}</span>
+          ) : (
+            <button onClick={() => setTimer(45)} style={{ background: "none", border: "none", cursor: "pointer", color: "#8B2EFF", fontSize: 14, fontWeight: 600 }}>{t("orResend")}</button>
+          )}
+        </div>
+        {success ? (
+          <div style={{ height: 56, borderRadius: 100, background: "rgba(34,197,94,0.15)", border: "1px solid #22C55E", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
+            <Check size={20} color="#22C55E" />
+            <span style={{ color: "#22C55E", fontWeight: 700 }}>{t("verified")}</span>
+          </div>
+        ) : (
+          <GradientButton onClick={handleVerify} disabled={!filled}>{t("verify")}</GradientButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({ isGuest, showBanner, onDismissBanner, onOpenVoice, onLanguage, onBack, lang }) {
+  const t = useT(lang);
+  return (
+    <div style={{ ...S.bg, display: "flex", flexDirection: "column", minHeight: "100%" }}>
+      <TopBar onBack={onBack} onLanguage={onLanguage} onVoice={onOpenVoice} onBell={() => {}} />
+      <div style={{ flex: 1, overflowY: "auto", padding: "16px 16px 0" }}>
+        {isGuest && showBanner && (
+          <div style={{ ...S.gradientBg, borderRadius: 16, padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+            <div>
+              <p style={{ margin: 0, fontSize: 13, color: "rgba(255,255,255,0.85)" }}>{t("guestBannerTitle")}</p>
+              <p style={{ margin: "2px 0 0", fontSize: 14, fontWeight: 700, color: "#fff" }}>{t("guestBannerSub")}</p>
+            </div>
+            <button onClick={onDismissBanner} style={{ background: "none", border: "none", cursor: "pointer", padding: 4 }}>
+              <X size={18} color="rgba(255,255,255,0.7)" />
+            </button>
+          </div>
+        )}
+        <div style={{ borderRadius: 24, padding: 20, marginBottom: 20, position: "relative", overflow: "hidden", background: "linear-gradient(135deg, #1a0533 0%, #0f0020 100%)", border: "1px solid rgba(139,46,255,0.3)" }}>
+          <div style={{ position: "absolute", top: -20, right: -20, width: 120, height: 120, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,46,255,0.3), transparent)" }} />
+          <p style={{ fontSize: 13, color: "#9A9AB0", margin: "0 0 4px" }}>{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}</p>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#fff", margin: "0 0 4px" }}>{t("namaste")}{isGuest ? "" : ", Raju"} 👋</h2>
+          <p style={{ fontSize: 14, ...S.textSec, margin: "0 0 16px" }}>{t("helpToday")}</p>
+          <button onClick={onOpenVoice} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 18px", borderRadius: 100, ...S.gradientBg, border: "none", cursor: "pointer" }}>
+            <Mic size={18} color="#fff" />
+            <span style={{ color: "#fff", fontSize: 14, fontWeight: 700 }}>{t("tapAsk")}</span>
+            <div style={{ marginLeft: 4 }}><Waveform active={false} /></div>
+          </button>
+        </div>
+        <h3 style={{ fontSize: 16, fontWeight: 700, color: "#fff", margin: "0 0 12px 4px" }}>{t("whatHelp")}</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, paddingBottom: 24 }}>
+          {QUICK_ACTIONS.map(({ icon: Icon, labelKey, color }) => (
+            <div key={labelKey} style={{ ...S.surface, borderRadius: 18, padding: "14px 14px", cursor: "pointer", display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: color + "22", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icon size={20} color={color === "#4A00FF" ? "#8B2EFF" : color} />
+              </div>
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#fff", lineHeight: 1.4 }}>{t(labelKey)}</p>
+              <ChevronRight size={14} color="#9A9AB0" style={{ alignSelf: "flex-end" }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LearnScreen({ onOpenVoice, lang, onLanguage, onBack, onHome }) {
+  const t = useT(lang);
+  return (
+    <div style={{ ...S.bg, display: "flex", flexDirection: "column", minHeight: "100%" }}>
+      <TopBar title={t("tabLearn")} onBack={onBack} onHome={onHome} onVoice={onOpenVoice} onBell={() => {}} onLanguage={onLanguage} />
+      <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, color: "#fff", margin: "0 0 12px" }}>{t("todaysTips")}</h3>
+        <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4, marginBottom: 24 }}>
+          {TIPS.map(({ category, headline, body }) => (
+            <div key={headline} style={{ ...S.surface, borderRadius: 18, padding: 16, minWidth: 220, flexShrink: 0 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 100, background: "rgba(139,46,255,0.2)", color: "#C084FC", marginBottom: 10, display: "inline-block" }}>{category}</span>
+              <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700, color: "#fff" }}>{headline}</p>
+              <p style={{ margin: "0 0 12px", fontSize: 12, ...S.textSec, lineHeight: 1.5 }}>{body}</p>
+              <button style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", color: "#8B2EFF", fontSize: 13, fontWeight: 600, padding: 0 }}>
+                <Play size={14} fill="#8B2EFF" /> {t("listen")}
+              </button>
+            </div>
+          ))}
+        </div>
+        <h3 style={{ fontSize: 16, fontWeight: 700, color: "#fff", margin: "0 0 12px" }}>{t("learningModules")}</h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingBottom: 24 }}>
+          {LEARN_MODULES.map(({ icon: Icon, titleKey, steps, progress, color }) => (
+            <div key={titleKey} style={{ ...S.surface, borderRadius: 18, padding: "14px 16px", cursor: "pointer", display: "flex", alignItems: "center", gap: 14 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: color + "22", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <Icon size={22} color={color} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>{t(titleKey)}</span>
+                  <span style={{ fontSize: 12, ...S.textSec }}>{steps} steps</span>
+                </div>
+                <div style={{ height: 4, borderRadius: 2, backgroundColor: "#2D2D40", overflow: "hidden" }}>
+                  <div style={{ height: "100%", borderRadius: 2, background: `linear-gradient(90deg, ${color}, #8B2EFF)`, width: progress + "%" }} />
+                </div>
+                <span style={{ fontSize: 11, color: "#9A9AB0", marginTop: 4, display: "block" }}>{progress}% complete</span>
+              </div>
+              <ChevronRight size={16} color="#9A9AB0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ToolsScreen({ onOpenVoice, lang, onLanguage, onBack, onHome }) {
+  const [amount, setAmount] = useState("5000");
+  const [wageInput, setWageInput] = useState("");
+  const [wages, setWages] = useState([420, 350, 480, 400, 450, 0, 380]);
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const maxWage = Math.max(...wages);
+  const t = useT(lang);
+  return (
+    <div style={{ ...S.bg, display: "flex", flexDirection: "column", minHeight: "100%" }}>
+      <TopBar title={t("tabTools")} onBack={onBack} onHome={onHome} onVoice={onOpenVoice} onBell={() => {}} onLanguage={onLanguage} />
+      <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        <Card style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <SendHorizontal size={20} color="#8B2EFF" />
+            <span style={{ fontSize: 16, fontWeight: 700, color: "#fff" }}>{t("remittanceTitle")}</span>
+          </div>
+          <p style={{ fontSize: 13, ...S.textSec, margin: "0 0 12px" }}>{t("remittanceSub")}</p>
+          <div style={{ display: "flex", gap: 8, marginBottom: 16, alignItems: "center" }}>
+            <span style={{ fontSize: 20, color: "#fff" }}>₹</span>
+            <input value={amount} onChange={e => setAmount(e.target.value.replace(/\D/g, ""))} style={{ flex: 1, height: 48, borderRadius: 12, background: "#0A0A0F", border: "1px solid #2D2D40", color: "#fff", fontSize: 18, fontWeight: 700, padding: "0 14px", outline: "none" }} />
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {TRANSFER_OPTIONS.map(({ method, fee, time, recommended }) => (
+              <div key={method} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", borderRadius: 12, background: recommended ? "rgba(34,197,94,0.08)" : "#0A0A0F", border: recommended ? "1px solid rgba(34,197,94,0.3)" : "1px solid #2D2D40" }}>
+                <div>
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: recommended ? "#22C55E" : "#fff" }}>{method}</p>
+                  <p style={{ margin: 0, fontSize: 11, color: "#9A9AB0" }}>{time}</p>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: recommended ? "#22C55E" : "#fff" }}>{fee}</p>
+                  {recommended && <span style={{ fontSize: 10, color: "#22C55E", fontWeight: 700 }}>{t("cheapest")}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+        <Card style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <BarChart2 size={20} color="#8B2EFF" />
+              <span style={{ fontSize: 16, fontWeight: 700, color: "#fff" }}>{t("wageTitle")}</span>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <p style={{ margin: 0, fontSize: 11, color: "#9A9AB0" }}>{t("thisMonth")}</p>
+              <p style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#22C55E" }}>₹{wages.reduce((a, b) => a + b, 0).toLocaleString("en-IN")}</p>
+            </div>
+          </div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 80, marginBottom: 8 }}>
+            {wages.map((w, i) => (
+              <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+                <div style={{ width: "100%", borderRadius: "4px 4px 0 0", background: w ? "linear-gradient(180deg,#8B2EFF,#4A00FF)" : "#2D2D40", height: w ? `${(w / maxWage) * 100}%` : 6, minHeight: 6 }} />
+                <span style={{ fontSize: 10, color: "#9A9AB0" }}>{days[i]}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            <input value={wageInput} onChange={e => setWageInput(e.target.value.replace(/\D/g, ""))} placeholder={t("todayEarnings")} style={{ flex: 1, height: 44, borderRadius: 12, background: "#0A0A0F", border: "1px solid #2D2D40", color: "#fff", fontSize: 15, padding: "0 14px", outline: "none" }} />
+            <button onClick={() => { if (wageInput) { const next = [...wages]; next[new Date().getDay()] = parseInt(wageInput); setWages(next); setWageInput(""); } }} style={{ height: 44, width: 44, borderRadius: 12, ...S.gradientBg, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Plus size={20} color="#fff" />
+            </button>
+            <button style={{ height: 44, width: 44, borderRadius: 12, background: "rgba(139,46,255,0.15)", border: "1px solid #8B2EFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Mic size={18} color="#8B2EFF" />
+            </button>
+          </div>
+        </Card>
+        <Card style={{ marginBottom: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <Flag size={20} color="#8B2EFF" />
+            <span style={{ fontSize: 16, fontWeight: 700, color: "#fff" }}>{t("schemesTitle")}</span>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <div style={{ flex: 1, height: 40, borderRadius: 100, background: "#0A0A0F", border: "1px solid #2D2D40", display: "flex", alignItems: "center", gap: 8, padding: "0 14px" }}>
+              <Search size={15} color="#9A9AB0" />
+              <span style={{ fontSize: 13, color: "#9A9AB0" }}>{t("searchSchemes")}</span>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {SCHEMES.map(({ name, benefit, tag }) => (
+              <div key={name} style={{ background: "#0A0A0F", borderRadius: 14, padding: "12px 14px", border: "1px solid #2D2D40", cursor: "pointer" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#fff", flex: 1, marginRight: 8 }}>{name}</p>
+                  <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 100, background: "rgba(139,46,255,0.2)", color: "#C084FC", flexShrink: 0 }}>{tag}</span>
+                </div>
+                <p style={{ margin: "0 0 10px", fontSize: 12, color: "#9A9AB0", lineHeight: 1.5 }}>{benefit}</p>
+                <button style={{ fontSize: 13, color: "#8B2EFF", fontWeight: 700, background: "none", border: "none", cursor: "pointer", padding: 0 }}>{t("checkEligibility")}</button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function ProfileScreen({ isGuest, onSignup, onLanguage, onSignOut, onBack, onHome, lang }) {
+  const t = useT(lang);
+  const langLabel = LANGUAGES.find(l => l.code === lang)?.label || "English";
+  const settings = [
+    { icon: Globe, labelKey: "language", value: langLabel, action: onLanguage },
+    { icon: Bell, labelKey: "notifications", toggle: true },
+    { icon: Volume2, labelKey: "voiceSpeed", value: t("normal") },
+    { icon: Shield, labelKey: "privacyPolicy" },
+    { icon: Info, labelKey: "helpSupport" },
+  ];
+  return (
+    <div style={{ ...S.bg, display: "flex", flexDirection: "column", minHeight: "100%" }}>
+      <TopBar title={t("tabProfile")} onBack={onBack} onHome={onHome} onVoice={() => {}} onBell={() => {}} onLanguage={onLanguage} />
+      <div style={{ flex: 1, overflowY: "auto", padding: 16 }}>
+        {isGuest ? (
+          <div style={{ ...S.gradientBg, borderRadius: 20, padding: 20, marginBottom: 20, textAlign: "center" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 14, color: "rgba(255,255,255,0.8)" }}>{t("guestPrompt")}</p>
+            <p style={{ margin: "0 0 16px", fontSize: 18, fontWeight: 800, color: "#fff" }}>{t("guestPromptSub")}</p>
+            <button onClick={onSignup} style={{ padding: "12px 24px", borderRadius: 100, background: "rgba(255,255,255,0.2)", border: "1.5px solid rgba(255,255,255,0.4)", color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>{t("signUpFree")}</button>
+          </div>
+        ) : (
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24, padding: "16px 16px", ...S.surface, borderRadius: 20 }}>
+            <div style={{ width: 60, height: 60, borderRadius: "50%", ...S.gradientBg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 800, color: "#fff" }}>RK</div>
+            <div>
+              <p style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#fff" }}>Raju Kumar</p>
+              <p style={{ margin: "2px 0 0", fontSize: 13, color: "#9A9AB0" }}>Security Guard · Bihar</p>
+            </div>
+          </div>
+        )}
+        <h3 style={{ fontSize: 14, fontWeight: 700, color: "#9A9AB0", margin: "0 0 10px 4px", textTransform: "uppercase", letterSpacing: 1 }}>{t("settings")}</h3>
+        <div style={{ ...S.surface, borderRadius: 20, overflow: "hidden", marginBottom: 16 }}>
+          {settings.map(({ icon: Icon, labelKey, value, toggle, action }, i) => (
+            <div key={labelKey} onClick={action} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderBottom: i < settings.length - 1 ? "1px solid #1E1E2E" : "none", cursor: action ? "pointer" : "default" }}>
+              <Icon size={18} color="#8B2EFF" />
+              <span style={{ flex: 1, fontSize: 15, color: "#fff" }}>{t(labelKey)}</span>
+              {value && <span style={{ fontSize: 13, color: "#9A9AB0" }}>{value}</span>}
+              {toggle && (
+                <div style={{ width: 42, height: 24, borderRadius: 100, background: "rgba(139,46,255,0.3)", border: "1px solid #8B2EFF", position: "relative" }}>
+                  <div style={{ position: "absolute", right: 3, top: 3, width: 16, height: 16, borderRadius: "50%", ...S.gradientBg }} />
+                </div>
+              )}
+              {!toggle && <ChevronRight size={16} color="#9A9AB0" />}
+            </div>
+          ))}
+        </div>
+        <button onClick={onSignOut} style={{ width: "100%", height: 52, borderRadius: 100, background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#EF4444", fontSize: 15, fontWeight: 700, cursor: "pointer", marginBottom: 32 }}>
+          {t("signOut")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── ROOT APP ─────────────────────────────────────────────────────────────────
+
+function App() {
+  const [screen, setScreen] = useState(SCREEN.LANGUAGE);
+  const [lang, setLang] = useState(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [showBanner, setShowBanner] = useState(true);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(SCREEN.HOME);
+
+  const mainTabs = [SCREEN.HOME, SCREEN.LEARN, SCREEN.TOOLS, SCREEN.PROFILE];
+  const isMainApp = mainTabs.includes(screen);
+  const handleTabChange = (tab) => { setActiveTab(tab); setScreen(tab); };
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { margin: 0; background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; }
+        input, select, button { font-family: inherit; }
+        ::-webkit-scrollbar { display: none; }
+        @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+        @keyframes wave { from { transform: scaleY(0.5); } to { transform: scaleY(1); } }
+      `}</style>
+      <div style={{ width: 390, height: 844, position: "relative", overflow: "hidden", borderRadius: 44, boxShadow: "0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px #1E1E2E", backgroundColor: "#0A0A0F", display: "flex", flexDirection: "column" }}>
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", position: "relative" }}>
+          {screen === SCREEN.LANGUAGE && <LanguageScreen onContinue={(l) => { setLang(l); setScreen(SCREEN.WELCOME); }} onHome={isGuest || !isGuest ? () => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); } : null} />}
+          {screen === SCREEN.WELCOME && <WelcomeScreen lang={lang} onBack={() => setScreen(SCREEN.LANGUAGE)} onHome={() => { setIsGuest(true); setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onSignup={() => setScreen(SCREEN.SIGNUP)} onGuest={() => { setIsGuest(true); setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} />}
+          {screen === SCREEN.SIGNUP && <SignupScreen lang={lang} onBack={() => setScreen(SCREEN.WELCOME)} onHome={() => { setIsGuest(true); setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onSubmit={() => setScreen(SCREEN.OTP)} />}
+          {screen === SCREEN.OTP && <OTPScreen lang={lang} onBack={() => setScreen(SCREEN.SIGNUP)} onHome={() => { setIsGuest(true); setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onVerify={() => { setIsGuest(false); setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} />}
+          {screen === SCREEN.HOME && <HomeScreen lang={lang} isGuest={isGuest} showBanner={showBanner && isGuest} onDismissBanner={() => setShowBanner(false)} onOpenVoice={() => setVoiceOpen(true)} onLanguage={() => setScreen(SCREEN.LANGUAGE)} onBack={() => setScreen(SCREEN.WELCOME)} />}
+          {screen === SCREEN.LEARN && <LearnScreen lang={lang} onOpenVoice={() => setVoiceOpen(true)} onLanguage={() => setScreen(SCREEN.LANGUAGE)} onBack={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onHome={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} />}
+          {screen === SCREEN.TOOLS && <ToolsScreen lang={lang} onOpenVoice={() => setVoiceOpen(true)} onLanguage={() => setScreen(SCREEN.LANGUAGE)} onBack={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onHome={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} />}
+          {screen === SCREEN.PROFILE && <ProfileScreen lang={lang} isGuest={isGuest} onSignup={() => setScreen(SCREEN.SIGNUP)} onLanguage={() => setScreen(SCREEN.LANGUAGE)} onSignOut={() => { setIsGuest(false); setScreen(SCREEN.WELCOME); }} onBack={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} onHome={() => { setScreen(SCREEN.HOME); setActiveTab(SCREEN.HOME); }} />}
+          {isMainApp && <VoiceFAB onOpen={() => setVoiceOpen(true)} />}
+          {voiceOpen && <VoiceSheet onClose={() => setVoiceOpen(false)} lang={lang} />}
+        </div>
+        {isMainApp && <BottomNav current={activeTab} onChange={handleTabChange} lang={lang} />}
+      </div>
+    </>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>

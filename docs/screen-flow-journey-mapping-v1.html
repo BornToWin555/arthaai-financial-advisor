@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArthaAI — Screen Flow Journey Mapping v1 (Draft)</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0f1117; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0; padding: 20px; min-width: 960px; }
+h1 { font-size: 13px; font-weight: 600; color: #94a3b8; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+h2 { font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 20px; }
+.draft-badge { display: inline-block; background: #f59e0b22; border: 1px solid #f59e0b; color: #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 100px; margin-bottom: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.stage-section { margin-bottom: 28px; }
+.stage-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2d3748; }
+.stage-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.stage-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+.stage-subtitle { font-size: 11px; color: #64748b; margin-left: auto; }
+
+.flow-row { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+.screen-block { flex-shrink: 0; width: 160px; }
+.arrow { flex-shrink: 0; display: flex; align-items: center; padding-top: 28px; }
+.arrow-line { width: 24px; height: 2px; background: #2d3748; }
+.arrow-head { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #2d3748; }
+
+.screen-card { background: #1e2330; border-radius: 10px; padding: 12px; border: 1px solid #2d3748; position: relative; }
+.screen-num { position: absolute; top: -10px; left: 12px; background: #0f1117; padding: 0 6px; font-size: 10px; font-weight: 700; color: #475569; }
+.screen-name { font-size: 12px; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; }
+.screen-icon { font-size: 20px; margin-bottom: 6px; }
+.screen-fn { font-size: 10px; color: #475569; font-family: monospace; margin-bottom: 8px; }
+
+.badges { display: flex; flex-direction: column; gap: 4px; }
+.badge { display: flex; align-items: flex-start; gap: 5px; padding: 5px 7px; border-radius: 6px; }
+.badge-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+.badge-text { font-size: 10px; line-height: 1.3; }
+
+.pain    { background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.2); }
+.aha     { background: rgba(34,197,94,0.08);  border: 1px solid rgba(34,197,94,0.2); }
+.feature { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); }
+.gap     { background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.2); }
+
+.pain    .badge-dot { background: #ef4444; }
+.aha     .badge-dot { background: #22c55e; }
+.feature .badge-dot { background: #8b5cf6; }
+.gap     .badge-dot { background: #f97316; }
+
+.pain    .badge-text { color: #fca5a5; }
+.aha     .badge-text { color: #86efac; }
+.feature .badge-text { color: #c4b5fd; }
+.gap     .badge-text { color: #fdba74; }
+
+.legend { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+.coverage-bar { display: flex; gap: 3px; margin-top: 20px; align-items: center; }
+.coverage-label { font-size: 11px; color: #94a3b8; width: 140px; flex-shrink: 0; }
+.bar-wrap { flex: 1; display: flex; gap: 3px; }
+.bar-seg { height: 16px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; }
+
+.meta { font-size: 10px; color: #475569; margin-top: 20px; padding-top: 12px; border-top: 1px solid #1e2330; }
+</style>
+</head>
+<body>
+
+<div class="draft-badge">Draft v1 — 2026-07-20 — Pending Refinement</div>
+<h1>ArthaAI Prototype · Journey ↔ Screen Mapping</h1>
+<h2>Step-by-Step: Which Screen Addresses What</h2>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Addresses pain point</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Delivers aha / delight</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Core feature</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Gap — not yet covered</div>
+</div>
+
+<!-- STAGE 1 -->
+<div class="stage-section">
+  <div class="stage-header">
+    <div class="stage-num" style="background:#f59e0b">1</div>
+    <div class="stage-title">Discovery &amp; Awareness</div>
+    <div class="stage-subtitle">Persona: skeptical, heard from peers, first time opening app</div>
+  </div>
+  <div class="flow-row">
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S1</div>
+        <div class="screen-icon">🌐</div>
+        <div class="screen-name">Language Select</div>
+        <div class="screen-fn">LanguageScreen()</div>
+        <div class="badges">
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">12 Indian languages — removes first barrier</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Sets language context for all screens</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S2</div>
+        <div class="screen-icon">🛡️</div>
+        <div class="screen-name">Welcome + Trust</div>
+        <div class="screen-fn">WelcomeScreen()</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">Answers "Is this safe?" via trust modal</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">"Free. No bank account needed." value prop</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Guest explore — zero friction entry</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage-section">
+  <div class="stage-header">
+    <div class="stage-num" style="background:#8b5cf6">2</div>
+    <div class="stage-title">Onboarding &amp; Trust Building</div>
+    <div class="stage-subtitle">Persona: nervous, low digital literacy, fears making errors</div>
+  </div>
+  <div class="flow-row">
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S3</div>
+        <div class="screen-icon">📝</div>
+        <div class="screen-name">Sign Up Form</div>
+        <div class="screen-fn">SignupScreen()</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">Low literacy → voice signup button available</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Gender captured → drives voice persona</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Occupation + home state for personalisation</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S4</div>
+        <div class="screen-icon">🔢</div>
+        <div class="screen-name">OTP Verify</div>
+        <div class="screen-fn">OTPScreen()</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">OTP friction → "Say OTP" voice shortcut</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">Verified! — trust established moment</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S5</div>
+        <div class="screen-icon">🏠</div>
+        <div class="screen-name">Home Dashboard</div>
+        <div class="screen-fn">HomeScreen()</div>
+        <div class="badges">
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">First personalised dashboard view</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Voice FAB always visible — quick access</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Guest banner nudges signup</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage-section">
+  <div class="stage-header">
+    <div class="stage-num" style="background:#06b6d4">3</div>
+    <div class="stage-title">First Core Interaction — AHA MOMENT</div>
+    <div class="stage-subtitle">Persona: curious, has a real question, wants instant help</div>
+  </div>
+  <div class="flow-row">
+    <div class="screen-block">
+      <div class="screen-card" style="border-color:#22c55e44">
+        <div class="screen-num">S6</div>
+        <div class="screen-icon">🎙️</div>
+        <div class="screen-name">Voice / Text AI</div>
+        <div class="screen-fn">VoiceSheet()</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">No trusted guidance → Claude API answers in native language</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">SBI/Jan Dhan steps spoken aloud</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">Gender-matched voice — personal &amp; trustworthy</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Text input fallback if mic unavailable</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card" style="border-color:#22c55e44">
+        <div class="screen-num">S7</div>
+        <div class="screen-icon">💸</div>
+        <div class="screen-name">Remittance Tool</div>
+        <div class="screen-fn">ToolsScreen() → Remittance</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">3–8% agent fee → shows cheapest in green</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">₹150 saved — recommended route highlighted</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">UPI / IMPS / Agent fee comparison live</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S8</div>
+        <div class="screen-icon">🏛️</div>
+        <div class="screen-name">Scheme Finder</div>
+        <div class="screen-fn">ToolsScreen() → Schemes</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">No awareness of govt benefits → shows eligible schemes</div></div>
+          <div class="badge gap"><div class="badge-dot"></div><div class="badge-text">Gap: Eligibility filter by state not yet built</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 4 -->
+<div class="stage-section">
+  <div class="stage-header">
+    <div class="stage-num" style="background:#22c55e">4</div>
+    <div class="stage-title">Habit &amp; Ongoing Engagement</div>
+    <div class="stage-subtitle">Persona: returning user, building financial confidence week over week</div>
+  </div>
+  <div class="flow-row">
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S9</div>
+        <div class="screen-icon">📊</div>
+        <div class="screen-name">Wage Tracker</div>
+        <div class="screen-fn">ToolsScreen() → Wage</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">Wage theft → daily log creates proof of earnings</div></div>
+          <div class="badge aha"><div class="badge-dot"></div><div class="badge-text">Monthly total visible — financial visibility delight</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Bar chart — 7-day wage view</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S10</div>
+        <div class="screen-icon">📚</div>
+        <div class="screen-name">Learn &amp; Tips</div>
+        <div class="screen-fn">LearnScreen()</div>
+        <div class="badges">
+          <div class="badge pain"><div class="badge-dot"></div><div class="badge-text">No financial check-in source → daily tips</div></div>
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Learning modules with progress tracking</div></div>
+          <div class="badge gap"><div class="badge-dot"></div><div class="badge-text">Gap: No push notifications or weekly reminder</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+    <div class="screen-block">
+      <div class="screen-card">
+        <div class="screen-num">S11</div>
+        <div class="screen-icon">👤</div>
+        <div class="screen-name">Profile</div>
+        <div class="screen-fn">ProfileScreen()</div>
+        <div class="badges">
+          <div class="badge feature"><div class="badge-dot"></div><div class="badge-text">Language toggle — switch anytime</div></div>
+          <div class="badge gap"><div class="badge-dot"></div><div class="badge-text">Gap: No savings goal or financial milestone tracker</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Coverage summary -->
+<div style="background:#1e2330; border-radius:10px; padding:14px; margin-top:4px;">
+  <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Prototype Coverage Summary</div>
+  <div class="coverage-bar" style="margin-bottom:8px">
+    <div class="coverage-label">Stage 1 · Discovery</div>
+    <div class="bar-wrap">
+      <div class="bar-seg" style="width:80%;background:#22c55e">80% covered</div>
+      <div class="bar-seg" style="width:20%;background:#2d3748;color:#475569">20% gap</div>
+    </div>
+  </div>
+  <div class="coverage-bar" style="margin-bottom:8px">
+    <div class="coverage-label">Stage 2 · Onboarding</div>
+    <div class="bar-wrap">
+      <div class="bar-seg" style="width:95%;background:#22c55e">95% covered</div>
+      <div class="bar-seg" style="width:5%;background:#2d3748;color:#475569">5%</div>
+    </div>
+  </div>
+  <div class="coverage-bar" style="margin-bottom:8px">
+    <div class="coverage-label">Stage 3 · First Use ⭐</div>
+    <div class="bar-wrap">
+      <div class="bar-seg" style="width:75%;background:#06b6d4">75% covered</div>
+      <div class="bar-seg" style="width:25%;background:#f97316">25% gap (scheme filter)</div>
+    </div>
+  </div>
+  <div class="coverage-bar">
+    <div class="coverage-label">Stage 4 · Habit</div>
+    <div class="bar-wrap">
+      <div class="bar-seg" style="width:60%;background:#8b5cf6">60% covered</div>
+      <div class="bar-seg" style="width:40%;background:#f97316">40% gap (notifications, milestones)</div>
+    </div>
+  </div>
+</div>
+
+<div class="meta">ArthaAI Screen Flow · Draft v1 · 2026-07-20 · Author: AI Product Manager · Status: Pending refinement</div>
+</body>
+</html>

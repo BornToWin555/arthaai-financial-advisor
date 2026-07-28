@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArthaAI — Service Blueprint v1 (Draft)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1117; font-family: 'Inter', system-ui, sans-serif; color: #e2e8f0; padding: 20px; min-width: 900px; }
+  h1 { font-size: 13px; font-weight: 600; color: #94a3b8; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  h2 { font-size: 20px; font-weight: 700; color: #f1f5f9; margin-bottom: 24px; }
+  .draft-badge { display: inline-block; background: #f59e0b22; border: 1px solid #f59e0b; color: #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 100px; margin-bottom: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .blueprint { display: grid; grid-template-columns: 1fr 220px; gap: 20px; }
+
+  .journey-area { background: #1e2330; border-radius: 12px; padding: 20px; }
+  .stages-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 8px; }
+  .stage-label { text-align: center; font-size: 11px; font-weight: 600; color: #7c3aed; letter-spacing: 0.05em; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid #2d3748; }
+
+  svg.curve { width: 100%; height: 200px; display: block; }
+
+  .touchpoints-row { display: grid; grid-template-columns: repeat(8, 1fr); margin-top: 4px; }
+  .tp { text-align: center; padding: 4px 2px; }
+  .tp-icon { font-size: 16px; }
+  .tp-label { font-size: 9px; color: #94a3b8; margin-top: 2px; line-height: 1.2; }
+
+  .events-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .event-col { background: #151824; border-radius: 8px; padding: 10px; }
+  .event-col-title { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .pain-item { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+  .pain-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0; margin-top: 3px; }
+  .high-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; margin-top: 3px; }
+  .event-text { font-size: 10px; color: #94a3b8; line-height: 1.4; }
+
+  .emotion-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #2d3748; }
+  .emotion-label { font-size: 10px; color: #64748b; width: 80px; flex-shrink: 0; }
+  .emotion-bar-wrap { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .emotion-bar { border-radius: 4px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+
+  .outcomes-panel { display: flex; flex-direction: column; gap: 12px; }
+  .outcome-card { background: #1e2330; border-radius: 10px; padding: 14px; }
+  .outcome-card-title { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .outcome-big { font-size: 22px; font-weight: 800; color: #f1f5f9; line-height: 1; }
+  .outcome-change { font-size: 11px; color: #22c55e; font-weight: 600; margin-top: 2px; }
+  .outcome-sub { font-size: 10px; color: #64748b; margin-top: 4px; }
+
+  .legend { display: flex; gap: 14px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #94a3b8; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .meta { font-size: 10px; color: #475569; margin-top: 20px; padding-top: 12px; border-top: 1px solid #1e2330; }
+</style>
+</head>
+<body>
+
+<div class="draft-badge">Draft v1 — 2026-07-18 — Pending Refinement</div>
+<h1>ArthaAI · Service Blueprint</h1>
+<h2>Identifying Outcomes &amp; Behaviours</h2>
+
+<div class="blueprint">
+  <div class="journey-area">
+    <div class="stages-row">
+      <div class="stage-label">Stage 1 · Discovery</div>
+      <div class="stage-label">Stage 2 · Onboarding</div>
+      <div class="stage-label">Stage 3 · First Use</div>
+      <div class="stage-label">Stage 4 · Habit</div>
+    </div>
+
+    <svg class="curve" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+      <line x1="0" y1="170" x2="700" y2="170" stroke="#2d3748" stroke-width="1"/>
+      <line x1="0" y1="100" x2="700" y2="100" stroke="#2d3748" stroke-width="1" stroke-dasharray="4,4"/>
+      <line x1="0" y1="30"  x2="700" y2="30"  stroke="#2d3748" stroke-width="1"/>
+      <text x="4" y="34"  font-size="9" fill="#475569">High</text>
+      <text x="4" y="104" font-size="9" fill="#475569">Mid</text>
+      <text x="4" y="174" font-size="9" fill="#475569">Low</text>
+      <line x1="175" y1="10" x2="175" y2="190" stroke="#2d3748" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="350" y1="10" x2="350" y2="190" stroke="#2d3748" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="525" y1="10" x2="525" y2="190" stroke="#2d3748" stroke-width="1" stroke-dasharray="3,3"/>
+      <defs>
+        <linearGradient id="journeyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#f59e0b"/>
+          <stop offset="40%"  stop-color="#8b5cf6"/>
+          <stop offset="70%"  stop-color="#06b6d4"/>
+          <stop offset="100%" stop-color="#22c55e"/>
+        </linearGradient>
+        <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#22c55e"/>
+        </marker>
+      </defs>
+      <path d="M 30,100 C 60,100 80,130 100,135 C 120,140 140,130 160,120 C 180,110 200,70 220,55 C 240,40 260,50 280,55 C 300,60 320,45 340,30 C 370,20 380,25 400,35 C 420,45 440,55 460,50 C 480,45 500,38 520,35 C 540,32 560,30 580,28 C 600,26 640,25 670,22"
+            stroke="url(#journeyGrad)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="135" r="7" fill="#ef4444" opacity="0.9"/>
+      <text x="100" y="158" font-size="8" fill="#ef4444" text-anchor="middle">Agent</text>
+      <text x="100" y="168" font-size="8" fill="#ef4444" text-anchor="middle">distrust</text>
+      <circle cx="210" cy="68" r="7" fill="#ef4444" opacity="0.9"/>
+      <text x="210" y="91" font-size="8" fill="#ef4444" text-anchor="middle">Literacy</text>
+      <text x="210" y="101" font-size="8" fill="#ef4444" text-anchor="middle">barrier</text>
+      <circle cx="295" cy="58" r="7" fill="#f97316" opacity="0.9"/>
+      <text x="295" y="81" font-size="8" fill="#f97316" text-anchor="middle">High</text>
+      <text x="295" y="91" font-size="8" fill="#f97316" text-anchor="middle">fees</text>
+      <circle cx="240" cy="50" r="7" fill="#22c55e" opacity="0.9"/>
+      <text x="240" y="42" font-size="8" fill="#22c55e" text-anchor="middle">Trust</text>
+      <text x="240" y="32" font-size="8" fill="#22c55e" text-anchor="middle">built ✓</text>
+      <circle cx="340" cy="30" r="9" fill="#22c55e" opacity="1"/>
+      <text x="340" y="20" font-size="9" fill="#22c55e" text-anchor="middle" font-weight="bold">Aha!</text>
+      <text x="340" y="10" font-size="8" fill="#22c55e" text-anchor="middle">₹150 saved</text>
+      <circle cx="580" cy="28" r="7" fill="#06b6d4" opacity="0.9"/>
+      <text x="580" y="20" font-size="8" fill="#06b6d4" text-anchor="middle">Confident</text>
+      <text x="580" y="10" font-size="8" fill="#06b6d4" text-anchor="middle">No agent</text>
+      <line x1="340" y1="39" x2="340" y2="50" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arrow)"/>
+    </svg>
+
+    <div class="touchpoints-row">
+      <div class="tp"><div class="tp-icon">👂</div><div class="tp-label">Hears from peers</div></div>
+      <div class="tp"><div class="tp-icon">📱</div><div class="tp-label">Opens app</div></div>
+      <div class="tp"><div class="tp-icon">🌐</div><div class="tp-label">Selects language</div></div>
+      <div class="tp"><div class="tp-icon">🎙️</div><div class="tp-label">Voice signup</div></div>
+      <div class="tp"><div class="tp-icon">💬</div><div class="tp-label">Asks first question</div></div>
+      <div class="tp"><div class="tp-icon">💸</div><div class="tp-label">Sends money home</div></div>
+      <div class="tp"><div class="tp-icon">📊</div><div class="tp-label">Checks wage tracker</div></div>
+      <div class="tp"><div class="tp-icon">🏛️</div><div class="tp-label">Finds schemes</div></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Pain point</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Delight / aha moment</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#06b6d4"></div>Target behaviour</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>Friction point</div>
+    </div>
+
+    <div class="events-grid">
+      <div class="event-col">
+        <div class="event-col-title">Discovery</div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">Mistrusts digital tools after agent exploitation</div></div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">"Is this safe?" — no brand trust</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">Peer referral builds first-level credibility</div></div>
+      </div>
+      <div class="event-col">
+        <div class="event-col-title">Onboarding</div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">Low literacy — can't fill text forms</div></div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">Fear of making errors in signup</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">Voice signup removes literacy barrier ✓</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">12 Indian languages supported ✓</div></div>
+      </div>
+      <div class="event-col">
+        <div class="event-col-title">First Use</div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">Loses 3–8% of earnings to remittance agents</div></div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">No awareness of government schemes</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">Aha! — "I saved ₹150!" moment</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">AI voice explains SBI/Jan Dhan steps</div></div>
+      </div>
+      <div class="event-col">
+        <div class="event-col-title">Habit</div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">No trusted weekly financial check-in source</div></div>
+        <div class="pain-item"><div class="pain-dot"></div><div class="event-text">Wage theft — no record of what's owed</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">Weekly wage tracker builds confidence</div></div>
+        <div class="pain-item"><div class="high-dot"></div><div class="event-text">"I don't need an agent anymore"</div></div>
+      </div>
+    </div>
+
+    <div class="emotion-row">
+      <div class="emotion-label">User satisfaction</div>
+      <div class="emotion-bar-wrap">
+        <div class="emotion-bar" style="background:#f59e0b;opacity:0.85">45%</div>
+        <div class="emotion-bar" style="background:#8b5cf6;opacity:0.85">62%</div>
+        <div class="emotion-bar" style="background:#06b6d4;opacity:0.9">81%</div>
+        <div class="emotion-bar" style="background:#22c55e">93%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="outcomes-panel">
+    <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.07em;padding-bottom:6px;border-bottom:1px solid #2d3748">Target Outcomes</div>
+    <div class="outcome-card" style="border-left:3px solid #22c55e">
+      <div class="outcome-card-title">Remittance Savings</div>
+      <div class="outcome-big">₹100+</div>
+      <div class="outcome-change">↓ From 3–8% → &lt;1%</div>
+      <div class="outcome-sub">Per transaction vs. agent rate</div>
+    </div>
+    <div class="outcome-card" style="border-left:3px solid #8b5cf6">
+      <div class="outcome-card-title">Onboarding Completion</div>
+      <div class="outcome-big">≥ 70%</div>
+      <div class="outcome-change">↑ Target within 3 months</div>
+      <div class="outcome-sub">Language → Signup → OTP → Home</div>
+    </div>
+    <div class="outcome-card" style="border-left:3px solid #06b6d4">
+      <div class="outcome-card-title">Voice Resolution Rate</div>
+      <div class="outcome-big">≥ 60%</div>
+      <div class="outcome-change">↑ Post Claude API launch</div>
+      <div class="outcome-sub">Queries resolved without repeat ask</div>
+    </div>
+    <div class="outcome-card" style="border-left:3px solid #f59e0b">
+      <div class="outcome-card-title">7-Day Retention</div>
+      <div class="outcome-big">≥ 35%</div>
+      <div class="outcome-change">↑ D7 return rate</div>
+      <div class="outcome-sub">Users returning within 7 days</div>
+    </div>
+    <div class="outcome-card" style="border-left:3px solid #ef4444">
+      <div class="outcome-card-title">Reduced Agent Dependency</div>
+      <div class="outcome-big">−60%</div>
+      <div class="outcome-change">↓ Reliance on informal agents</div>
+      <div class="outcome-sub">Self-service financial decisions</div>
+    </div>
+  </div>
+</div>
+
+<div class="meta">
+  ArthaAI Service Blueprint · Draft v1 · 2026-07-18 · Author: AI Product Manager · Status: Pending refinement
+</div>
+</body>
+</html>
