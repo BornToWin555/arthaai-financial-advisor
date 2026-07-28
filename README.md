@@ -51,6 +51,7 @@ ArthaAI-Financial-Advisor/
 ├── prd/                               # ← Product Requirements Documents
 │   └── ArthaAI-PRD-v2.md             # PRD v2 — full feature specification
 │
+├── RUNBOOK.md                        # ← Non-technical reviewer guide
 └── README.md                          # ← You are here
 ```
 
