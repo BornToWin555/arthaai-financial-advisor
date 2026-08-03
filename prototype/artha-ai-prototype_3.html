@@ -1874,7 +1874,7 @@ function startOtpVoice(){
    Body: { message, lang, occupation, homeState }
    Response: { reply: "..." }
    ---------------------------------------------------------- */
-const PROXY_URL = "http://localhost:3001/api/chat";
+const PROXY_URL = "https://arthaai-server.onrender.com/api/chat";
 
 /* Strip markdown + emoji from text before TTS */
 function cleanForTTS(raw){
