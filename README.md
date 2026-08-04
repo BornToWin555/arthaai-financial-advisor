@@ -1,58 +1,71 @@
-# ArthaAI — Financial Advisor for India's Informal Workers
+# ArthaAI — Voice-First Financial Advisor for India's Informal Workers
 
-> **Voice-first, multilingual financial empowerment for India's 500M+ daily wage earners, migrant workers, and first-generation smartphone users.**
+> Capstone Project | BITSoM 2026 | AI Product Management
 
----
-
-## What it does
-
-India's informal workers are financially excluded — not because tools don't exist, but because every tool assumes English fluency, document literacy, and smartphone confidence. ArthaAI removes all three barriers:
-
-- **Ask by voice** in your own language — Hindi, Tamil, Telugu, Bengali, and 9 more
-- **Get plain-language answers** powered by Claude AI (Anthropic)
-- **Learn banking basics** — how to open an account, use an ATM, send money home cheaply
-- **Discover schemes** — PM Jan Dhan, PMSBY, APY, e-Shram eligibility explained in steps
-- **Protect yourself** — AI-powered scam message detection
+**ArthaAI** is a multilingual, voice-first financial guidance app for India's 500M+ informal workers — daily wage earners, migrant workers, and first-generation smartphone users who are excluded from financial services due to language, literacy, and confidence barriers.
 
 ---
 
 ## Live Demo
 
-Open `prototype/artha-ai-prototype_3.html` in Chrome.
-Requires the API proxy server running — see [Server Setup](#server-setup).
+| Resource | URL |
+|----------|-----|
+| **Live App** | https://borntowin555.github.io/arthaai-financial-advisor/prototype/artha-ai-prototype_3.html |
+| **Short Link** | https://bit.ly/arthaai-demo |
+| **Backend API** | https://arthaai-server.onrender.com/health |
+| **GitHub Repo** | https://github.com/BornToWin555/arthaai-financial-advisor |
+
+> **Note for evaluators:** The backend runs on Render's free tier and may take 30–50 seconds to wake up on first request. This is expected — subsequent responses are instant.
+
+---
+
+## What It Does
+
+| Feature | Description |
+|---------|-------------|
+| Voice Input | Ask questions by speaking in your language |
+| AI Answers | Claude (Anthropic) answers in the **same language** you selected — enforced via language-specific system prompt |
+| 13 Languages | Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Urdu, Punjabi, Odia, Assamese, English |
+| Scam Checker | Paste a suspicious message — AI detects if it's a scam |
+| Remittance Guide | Compares UPI, IMPS, and agent costs for sending money home |
+| Scheme Finder | Explains Jan Dhan, e-Shram, PMSBY, APY eligibility in plain language — all card names, descriptions, and chatbot responses in native script |
+| Signup Flow | Name, phone, occupation, state — with voice input per field |
+| Nearby Finder | Locates nearest bank branch, ATM, or post office — location replies in all 13 languages |
 
 ---
 
 ## Folder Structure
 
 ```
-ArthaAI-Financial-Advisor/
+arthaai-financial-advisor/
 │
-├── prototype/                         # ← HTML prototypes (open in Chrome)
-│   ├── artha-ai-prototype_3.html      # ★ MAIN — Voice + Claude API integrated
-│   ├── arthaai-demo.html              # v1 — React/Babel prototype (no server needed)
-│   └── README.md                      # Prototype guide
+├── README.md                          ← You are here
+├── DESIGN_SYSTEM.md                   ← Design tokens, components, patterns
+├── kpis.md                            ← Success metrics and KPIs
+├── user-journey.md                    ← User personas and journey map
+├── .gitignore
 │
-├── server/                            # ← Node.js API proxy (keeps key server-side)
-│   ├── index.js                       # Express server → Anthropic Claude API
-│   ├── package.json
-│   ├── .env.example                   # Copy to .env and add your API key
-│   └── README.md                      # Server setup guide
+├── prototype/                         ← Frontend (static HTML/CSS/JS)
+│   ├── artha-ai-prototype_3.html      ★ MAIN MVP — open this in Chrome
+│   └── README.md                      ← Prototype usage guide
 │
-├── docs/                              # ← Product documentation
-│   ├── service-blueprint-v1.html      # Service blueprint with satisfaction curve
-│   ├── screen-flow-journey-mapping-v1.html  # 11-screen journey map
-│   ├── claude-api-integration.md      # API integration technical spec
-│   ├── voice-api-setup.md             # Voice + CORS setup guide
-│   ├── user-journey.md                # User personas and journey
-│   ├── kpis.md                        # Success metrics and KPIs
-│   └── DESIGN_SYSTEM.md              # Design tokens, components, typography
+├── server/                            ← Backend (Node.js/Express proxy)
+│   ├── index.js                       ← Express server → Anthropic Claude API
+│   ├── package.json                   ← Dependencies
+│   ├── .env.example                   ← Copy to .env and add API key
+│   └── README.md                      ← Server setup and deployment guide
 │
-├── prd/                               # ← Product Requirements Documents
-│   └── ArthaAI-PRD-v2.md             # PRD v2 — full feature specification
+├── docs/                              ← Product and technical documentation
+│   ├── DEPLOYMENT.md                  ← How to deploy (Render + GitHub Pages)
+│   ├── claude-api-integration.md      ← AI integration technical spec
+│   ├── service-blueprint-v1.html      ← Service blueprint with satisfaction curve
+│   └── screen-flow-journey-mapping-v1.html  ← 11-screen user journey map
 │
-├── RUNBOOK.md                        # ← Non-technical reviewer guide
-└── README.md                          # ← You are here
+├── prd/                               ← Product Requirements Documents
+│   └── README.md                      ← PRD index
+│
+└── _archive/                          ← Superseded files (kept for reference)
+    └── README.md                      ← Archive index
 ```
 
 ---
@@ -60,149 +73,66 @@ ArthaAI-Financial-Advisor/
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
-| **Frontend** | Vanilla HTML/CSS/JS — zero build step, runs directly in browser |
-| **Voice Input (STT)** | Web Speech API — `SpeechRecognition` (Chrome/Edge) |
-| **Voice Output (TTS)** | Web Speech API — `speechSynthesis`, gender-aware voice selection |
-| **AI Backend** | Anthropic Claude (`claude-haiku-4-5`) via Node.js proxy |
-| **API Proxy** | Node.js + Express — keeps API key server-side |
-| **Languages** | 12 Indian languages with BCP-47 voice codes |
-| **Design** | Dark theme, `--lime` accent, Sora + Inter fonts |
+|-------|-----------|
+| Frontend | Vanilla HTML5, CSS3, JavaScript (ES6+) — single file |
+| Voice Input | Web Speech API (`SpeechRecognition`) |
+| Text-to-Speech | Web Speech API (`SpeechSynthesis`) |
+| AI Backend | Anthropic Claude API (`claude-haiku-4-5-20251001`) |
+| Proxy Server | Node.js + Express |
+| Frontend Hosting | GitHub Pages |
+| Backend Hosting | Render.com (free tier) |
 
 ---
 
-## Server Setup
+## Running Locally
 
-The prototype connects to a local Node.js proxy that forwards requests to the Anthropic Claude API. This keeps your API key off the client.
+### Option A — Quickest (no AI, opens direct)
+```
+Open prototype/artha-ai-prototype_3.html directly in Chrome
+```
+Voice and UI work. AI responses will fail without the server.
 
-### 1. Install dependencies
-
+### Option B — Full stack (AI enabled)
 ```bash
+# 1. Start the server
 cd server
 npm install
-```
-
-### 2. Set your API key
-
-```bash
 cp .env.example .env
-# Open .env and paste your Anthropic API key
-```
-
-### 3. Fix CORS for local file access
-
-Open `server/index.js` and update the `cors()` call:
-
-```javascript
-app.use(cors({
-  origin: function(origin, callback) {
-    // Allow file:// (null origin), localhost, and Postman
-    if (!origin || origin === 'null' || /^http:\/\/localhost(:\d+)?$/.test(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('CORS blocked'));
-    }
-  }
-}));
-```
-
-### 4. Start the server
-
-```bash
+# Edit .env — add your ANTHROPIC_API_KEY
 node index.js
-# → ArthaAI server running on port 3001
+
+# 2. Open the prototype
+# Open prototype/artha-ai-prototype_3.html in Chrome
+# Or serve via HTTP to avoid mic permission issues:
+npx serve prototype
 ```
 
-### 5. Open the prototype
-
-**Best (no repeated mic prompts):**
-```bash
-# In the prototype/ folder:
-npx serve .
-# Open http://localhost:3000/artha-ai-prototype_3.html
-```
-
-**Quick (direct file open):**
-Open `prototype/artha-ai-prototype_3.html` directly in Chrome — the CORS fix in step 3 is required.
+See `server/README.md` for full server setup. See `docs/DEPLOYMENT.md` for production deployment.
 
 ---
 
-## Key Features
+## Project Context
 
-| Feature | Implementation |
-|---|---|
-| 🎤 Voice Q&A | Web Speech API STT → Claude Haiku → TTS response |
-| 🌐 12 Languages | BCP-47 locale codes, `lang` state persists throughout session |
-| 👤 Gender-aware TTS | Profile gender → male/female voice selection |
-| 🛡️ Scam Checker | Claude AI analyses suspicious messages, speaks result |
-| 📱 Per-field mic | Name mic fills name only; phone mic validates 10 digits |
-| 💸 Remittance Compare | Live slider compares agent vs UPI cost savings |
-| 📊 Wage Tracker | Log daily earnings by voice or tap |
-| 🏛️ Scheme Finder | Filter by income + home state → eligible schemes |
+**Course:** AI Product Management — BITSoM 2026
+**Problem:** 500M+ informal workers in India cannot access financial guidance due to language and literacy barriers
+**Solution:** Voice-first AI advisor that works in 13 languages, explains financial concepts simply, and detects scams
+**AI Model:** Anthropic Claude (Haiku) — chosen for speed, cost, and multilingual capability
+**MVP Status:** Fully deployed. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for architecture.
 
 ---
 
-## AI Integration
+## Recent Changes
 
-```
-User speaks → Web Speech API (STT)
-                    ↓
-            localhost:3001/api/chat   ← Node proxy (index.js)
-                    ↓
-        Anthropic Claude API (claude-haiku-4-5)
-                    ↓
-          Response (markdown/emoji stripped)
-                    ↓
-         Web Speech API (TTS) → User hears answer
-```
-
-The system prompt is built dynamically per user:
-- **Language** — respond only in user's selected language
-- **Persona** — occupation + home state shape the answer context
-- **Scope** — bank accounts, remittance, government schemes only
-- **Safety** — never ask for OTP/PIN; redirect off-topic queries
+| Date | What Changed |
+|------|-------------|
+| 2026-08-05 | Full i18n for all 13 languages — scheme/savings card names, chatbot title/subtitle/greeting, context chips for ta/gu/ur/kn/or/ml/pa |
+| 2026-08-05 | **Fix:** AI chatbot now always responds in the user's selected language — removed false-positive location detection for financial terms like "बैंकिंग"; all 13 languages now covered in location reply functions |
 
 ---
 
-## Screens
+## Security Notes
 
-| # | Screen | Voice Feature |
-|---|---|---|
-| 1 | Language Select | Mic FAB → select language by voice |
-| 2 | Welcome / Auth | Mic FAB → open AI assistant |
-| 3 | Sign Up | Per-field mics → fill name & validate phone |
-| 4 | OTP Verify | Voice OTP entry |
-| 5 | Home Dashboard | Mic FAB → AI assistant |
-| 6 | Learn & Tools | Voice explain + Scam AI checker |
-| — | AI Assistant Panel | Full voice Q&A with Claude, suggested chips |
-
----
-
-## Assessment Notes (Bitsom Masai)
-
-This submission demonstrates:
-
-1. **AI Product Management** — PRD v2 with problem statement, personas, KPIs, AI/ML risk assessment (`prd/`)
-2. **Prototype Design** — Full 6-screen interactive prototype with real API integration (`prototype/`)
-3. **Service Design** — Service blueprint, user journey map, outcomes & behaviours (`docs/`)
-4. **Technical Depth** — Working Claude API integration with proxy server, CORS handling, gender-aware TTS (`server/`)
-5. **User Research** — Migrant worker personas, financial exclusion pain points, delight moments (`docs/user-journey.md`)
-
----
-
-## Languages Supported
-
-English · हिंदी · தமிழ் · తెలుగు · বাংলা · മലയാളം · ಕನ್ನಡ · मराठी · ગુજરાતી · ਪੰਜਾਬੀ · ଓଡ଼ିଆ · اردو
-
----
-
-## Team
-
-| Role | Contribution |
-|---|---|
-| AI Product Manager | PRD, strategy, KPIs, service blueprint, AI integration spec |
-| Prototype Developer | UI/UX design, HTML prototype, voice API wiring |
-
----
-
-*Built for Bitsom Masai Capstone 2026 — ArthaAI Financial Advisor*
+- The Anthropic API key is **never** in the frontend code
+- The key lives only in `server/.env` (gitignored) or as a Render environment variable
+- `.env` is excluded from git via `.gitignore`
+- Evaluators must supply their own key — see `server/.env.example`

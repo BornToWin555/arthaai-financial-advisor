@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArthaAI — Wireframe: Language-Aware Screens</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #E8E7E0; margin: 0; padding: 24px; }
+  h1 { text-align: center; font-size: 18px; color: #2d2d2d; margin-bottom: 6px; }
+  .subtitle { text-align: center; font-size: 12px; color: #888; margin-bottom: 28px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+  .phone { width: 280px; background: #F0EFE9; border-radius: 36px; border: 8px solid #C8C6BE; box-shadow: 0 20px 50px rgba(0,0,0,0.18); overflow: hidden; flex-shrink: 0; }
+  .phone-label { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6B7566; margin-bottom: 8px; }
+  .status-bar { background: #F0EFE9; padding: 10px 16px 6px; display: flex; justify-content: space-between; font-size: 10px; color: #555; }
+  .screen { background: #fff; min-height: 520px; }
+
+  /* Govt Schemes screen */
+  .screen-header { background: #F0EFE9; padding: 12px 16px 10px; border-bottom: 1px solid #E0DED6; }
+  .screen-back { font-size: 10px; color: #7A9A10; margin-bottom: 2px; }
+  .screen-title { font-size: 18px; font-weight: 800; color: #1A1E17; }
+  .screen-sub { font-size: 11px; color: #6B7566; margin-top: 2px; }
+  .screen-body { padding: 12px; }
+
+  .scheme-card { background: #fff; border: 1px solid #E5E2DA; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+  .scheme-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .scheme-icon { font-size: 22px; }
+  .scheme-name { font-size: 13px; font-weight: 700; color: #1A1E17; }
+  .scheme-badge { font-size: 9px; background: rgba(122,154,16,0.12); color: #7A9A10; border: 1px solid rgba(122,154,16,0.3); border-radius: 20px; padding: 2px 7px; margin-left: auto; white-space: nowrap; }
+  .scheme-desc { font-size: 11px; color: #6B7566; line-height: 1.45; margin-bottom: 8px; }
+  .tap-btn { font-size: 11px; color: #7A9A10; font-weight: 600; }
+
+  /* Chatbot sheet */
+  .sheet-overlay { background: rgba(0,0,0,0.3); height: 8px; }
+  .sheet { background: #fff; border-radius: 18px 18px 0 0; padding: 16px; }
+  .sheet-handle { width: 36px; height: 4px; background: #D8D6CE; border-radius: 2px; margin: 0 auto 14px; }
+  .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .sheet-title { font-size: 15px; font-weight: 800; color: #1A1E17; }
+  .sheet-sub { font-size: 11px; color: #6B7566; margin-top: 2px; }
+  .sheet-close { font-size: 16px; color: #9BA397; }
+  .greeting-box { background: #F5F4EF; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #1A1E17; line-height: 1.5; margin-bottom: 10px; }
+  .chip { background: #fff; border: 1.5px solid #C9E436; border-radius: 8px; padding: 8px 10px; font-size: 11px; color: #1A1E17; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .chip-num { width: 20px; height: 20px; background: #C9E436; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #16210A; flex-shrink: 0; }
+  .input-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; border: 1px solid #E5E2DA; border-radius: 24px; padding: 8px 12px; font-size: 11px; color: #9BA397; }
+  .mic-btn { font-size: 14px; }
+
+  .lang-tag { display: inline-block; background: #1A1E17; color: #C9E436; font-size: 10px; font-weight: 700; border-radius: 6px; padding: 2px 8px; margin-bottom: 12px; }
+
+  /* Savings screen variant */
+  .savings-card { background: #fff; border: 1px solid #E5E2DA; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); display: flex; gap: 10px; align-items: flex-start; }
+  .savings-icon { font-size: 24px; }
+  .savings-content { flex: 1; }
+  .savings-name { font-size: 13px; font-weight: 700; color: #1A1E17; margin-bottom: 3px; }
+  .savings-desc { font-size: 10px; color: #6B7566; line-height: 1.4; margin-bottom: 6px; }
+
+  .section-divider { text-align: center; font-size: 10px; color: #9BA397; margin: 16px 0 8px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<h1>ArthaAI — Language-Aware Screens Wireframe</h1>
+<p class="subtitle">Govt Schemes & Savings screens with full i18n · All text renders in selected language</p>
+
+<div class="grid">
+
+  <!-- MARATHI: Govt Schemes -->
+  <div>
+    <div class="phone-label">मराठी (Marathi) — Govt Schemes</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:26 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— टूल्स</div>
+          <div class="screen-title">सरकारी योजना</div>
+          <div class="screen-sub">तुमच्या प्रोफाइलनुसार</div>
+        </div>
+        <div class="screen-body">
+          <span class="lang-tag">mr · Marathi</span>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🏦</span>
+              <span class="scheme-name">पीएम जन धन योजना</span>
+              <span class="scheme-badge">तुमच्यासाठी योग्य</span>
+            </div>
+            <div class="scheme-desc">किमान शिल्लक नसलेले मोफत बँक खाते, सोबत ₹2 लाखांचा अपघात विमा.</div>
+            <div class="tap-btn">ArthaAI ला विचारा →</div>
+          </div>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🪪</span>
+              <span class="scheme-name">ई-श्रम कार्ड</span>
+              <span class="scheme-badge">तुमच्यासाठी योग्य</span>
+            </div>
+            <div class="scheme-desc">असंघटित क्षेत्रातील कामगारांसाठी ₹2 लाखांचे अपघात संरक्षण.</div>
+            <div class="tap-btn">ArthaAI ला विचारा →</div>
+          </div>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🏥</span>
+              <span class="scheme-name">PMJAY (आयुष्मान भारत)</span>
+            </div>
+            <div class="scheme-desc">पात्र कुटुंबांसाठी वर्षाला ₹5 लाखांपर्यंत मोफत रुग्णालय उपचार.</div>
+            <div class="tap-btn">ArthaAI ला विचारा →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARATHI: Chatbot sheet for Jan Dhan -->
+  <div>
+    <div class="phone-label">मराठी — Chatbot (Jan Dhan tapped)</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:26 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header" style="opacity:0.4">
+          <div class="screen-back">— टूल्स</div>
+          <div class="screen-title">सरकारी योजना</div>
+          <div class="screen-sub">तुमच्या प्रोफाइलनुसार</div>
+        </div>
+        <div style="padding: 6px 12px; background:#f0efe9; opacity:0.5; font-size:11px;">
+          <div style="background:#fff;border:1px solid #E5E2DA;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center;">
+            <span>🏦</span><strong>पीएम जन धन योजना</strong>
+          </div>
+        </div>
+        <div class="sheet-overlay"></div>
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-title">जन धन योजनेबद्दल विचारा</div>
+              <div class="sheet-sub">मोफत बँक खाते + ₹2 लाख अपघात विमा</div>
+            </div>
+            <span class="sheet-close">✕</span>
+          </div>
+          <div class="greeting-box">नमस्ते! जन धन योजनेत मी तुम्हाला मदत करू शकतो. खाली एक पर्याय निवडा किंवा तुमचा प्रश्न टाइप करा:</div>
+          <div class="chip"><span class="chip-num">1</span>जन धन खाते कसे उघडायचे?</div>
+          <div class="chip"><span class="chip-num">2</span>जन धन खात्यासाठी कोणती कागदपत्रे लागतात?</div>
+          <div class="chip"><span class="chip-num">3</span>जन धन खात्याचे काय फायदे आहेत?</div>
+          <div class="input-bar"><span class="mic-btn">🎤</span><span>इथे मराठीत लिहा...</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARATHI: Savings screen -->
+  <div>
+    <div class="phone-label">मराठी — Savings & Investment</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:27 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— टूल्स</div>
+          <div class="screen-title">बचत आणि गुंतवणूक</div>
+          <div class="screen-sub">तुमची बचत वाढवण्यास मदत करणारी माहिती</div>
+        </div>
+        <div class="screen-body">
+          <span class="lang-tag">mr · Marathi</span>
+          <div class="savings-card">
+            <span class="savings-icon">🏤</span>
+            <div class="savings-content">
+              <div class="savings-name">पोस्ट ऑफिस आवर्ती ठेव</div>
+              <div class="savings-desc">दर महिन्याला एक ठराविक छोटी रक्कम जमा करा, सरकार समर्थित.</div>
+              <div class="tap-btn">ArthaAI ला विचारा →</div>
+            </div>
+          </div>
+          <div class="savings-card">
+            <span class="savings-icon">🌱</span>
+            <div class="savings-content">
+              <div class="savings-name">सार्वजनिक भविष्य निर्वाह निधी (PPF)</div>
+              <div class="savings-desc">सरकार समर्थित दीर्घकालीन करमुक्त बचत खाते.</div>
+              <div class="tap-btn">ArthaAI ला विचारा →</div>
+            </div>
+          </div>
+          <div class="savings-card">
+            <span class="savings-icon">👧</span>
+            <div class="savings-content">
+              <div class="savings-name">सुकन्या समृद्धी योजना</div>
+              <div class="savings-desc">मुलीच्या भविष्यासाठी बचत करणाऱ्या पालकांसाठी सरकारी योजना.</div>
+              <div class="tap-btn">ArthaAI ला विचारा →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARATHI: Chatbot sheet for Post Office RD -->
+  <div>
+    <div class="phone-label">मराठी — Chatbot (Post Office RD tapped)</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:27 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header" style="opacity:0.4">
+          <div class="screen-back">— टूल्स</div>
+          <div class="screen-title">बचत आणि गुंतवणूक</div>
+        </div>
+        <div style="padding: 6px 12px; background:#f0efe9; opacity:0.5; font-size:11px;">
+          <div style="background:#fff;border:1px solid #E5E2DA;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center;">
+            <span>🏤</span><strong>पोस्ट ऑफिस आवर्ती ठेव</strong>
+          </div>
+        </div>
+        <div class="sheet-overlay"></div>
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div>
+              <div class="sheet-title">पोस्ट ऑफिस आवर्ती ठेवीबद्दल विचारा</div>
+              <div class="sheet-sub">दर महिन्याला एक ठराविक रक्कम जमा करा</div>
+            </div>
+            <span class="sheet-close">✕</span>
+          </div>
+          <div class="greeting-box">नमस्ते! पोस्ट ऑफिस आवर्ती ठेवीबद्दल मी तुम्हाला मदत करू शकतो. खाली एक पर्याय निवडा किंवा तुमचा प्रश्न टाइप करा:</div>
+          <div class="chip"><span class="chip-num">1</span>पोस्ट ऑफिस RD खाते कसे उघडायचे?</div>
+          <div class="chip"><span class="chip-num">2</span>पोस्ट ऑफिस RD व्याज दर किती आहे?</div>
+          <div class="chip"><span class="chip-num">3</span>RD मध्ये किमान ठेव किती असते?</div>
+          <div class="input-bar"><span class="mic-btn">🎤</span><span>इथे मराठीत लिहा...</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BENGALI: Govt Schemes -->
+  <div>
+    <div class="phone-label">বাংলা (Bengali) — Govt Schemes</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:28 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— টুলস</div>
+          <div class="screen-title">সরকারি প্রকল্প</div>
+          <div class="screen-sub">আপনার প্রোফাইল অনুযায়ী</div>
+        </div>
+        <div class="screen-body">
+          <span class="lang-tag">bn · Bengali</span>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🏦</span>
+              <span class="scheme-name">পিএম জন ধন যোজনা</span>
+              <span class="scheme-badge">আপনার জন্য উপযুক্ত</span>
+            </div>
+            <div class="scheme-desc">কোনো ন্যূনতম ব্যালেন্স ছাড়া বিনামূল্যে ব্যাংক অ্যাকাউন্ট, সাথে ₹2 লাখ দুর্ঘটনা বীমা.</div>
+            <div class="tap-btn">ArthaAI কে জিজ্ঞাসা করুন →</div>
+          </div>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🪪</span>
+              <span class="scheme-name">ই-শ্রম কার্ড</span>
+              <span class="scheme-badge">আপনার জন্য উপযুক্ত</span>
+            </div>
+            <div class="scheme-desc">অসংগঠিত খাতের শ্রমিকদের জন্য ₹2 লাখ দুর্ঘটনা কভার.</div>
+            <div class="tap-btn">ArthaAI কে জিজ্ঞাসা করুন →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSAMESE: Govt Schemes -->
+  <div>
+    <div class="phone-label">অসমীয়া (Assamese) — Govt Schemes</div>
+    <div class="phone">
+      <div class="status-bar"><span>12:29 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— টুলছ</div>
+          <div class="screen-title">চৰকাৰী আঁচনি</div>
+          <div class="screen-sub">আপোনাৰ প্ৰ'ফাইলৰ সৈতে মিল</div>
+        </div>
+        <div class="screen-body">
+          <span class="lang-tag">as · Assamese</span>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🏦</span>
+              <span class="scheme-name">পিএম জন ধন যোজনা</span>
+              <span class="scheme-badge">আপোনাৰ বাবে উপযুক্ত</span>
+            </div>
+            <div class="scheme-desc">নূন্যতম ব্যালেন্স নথকা বিনামূলীয়া বেংক একাউণ্ট, লগতে ₹2 লাখৰ দুৰ্ঘটনা বীমা.</div>
+            <div class="tap-btn">ArthaAIক সোধক →</div>
+          </div>
+          <div class="scheme-card">
+            <div class="scheme-card-top">
+              <span class="scheme-icon">🪪</span>
+              <span class="scheme-name">ই-শ্ৰম কাৰ্ড</span>
+              <span class="scheme-badge">আপোনাৰ বাবে উপযুক্ত</span>
+            </div>
+            <div class="scheme-desc">অসংগঠিত খণ্ডৰ শ্ৰমিকৰ বাবে ₹2 লাখৰ দুৰ্ঘটনা কভাৰ.</div>
+            <div class="tap-btn">ArthaAIক সোধক →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section-divider">✅ All 3 missing languages (mr, bn, as) now have: scheme names · savings names · "Tap to ask" · chatbot title/subtitle/greeting · context chips — all in native script</div>
+
+<div style="max-width:720px;margin:24px auto 0;background:#fff;border-radius:14px;padding:20px;font-size:12px;color:#444;line-height:1.7;">
+  <strong>What was fixed (Session 1):</strong><br>
+  <b>Marathi (mr)</b> — Added <code>tap_to_ask</code>, 5 scheme names, 3 savings names, chatbot title/sub/greeting for all 8 scheme+saving contexts, and 8×3 context chips in Marathi<br>
+  <b>Bengali (bn)</b> — Same full set added in Bengali<br>
+  <b>Assamese (as)</b> — Same full set added in Assamese<br><br>
+  <strong>How it works:</strong> The <code>t(key)</code> function reads from the active language's STRINGS block. Card names use <code>t(s.nameKey)</code>, the "tap" label uses <code>t("tap_to_ask")</code>, and chatbot titles/greetings use <code>t("ask_scheme_jandhan_title")</code> etc. Context chips use <code>getChips(routeKey, lang)</code> from <code>CONTEXT_CHIPS_I18N</code>.
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SESSION 2 FIX — AI chatbot response language enforcement    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<div class="section-divider" style="margin-top:40px;">── Session 2 fix: AI chatbot now responds in selected language ──</div>
+
+<div class="grid" style="margin-top:16px;">
+
+  <!-- BEFORE: Hindi query triggers English location response (bug) -->
+  <div>
+    <div class="phone-label" style="color:#c0392b;">❌ BEFORE — Hindi query → English response (bug)</div>
+    <div class="phone" style="border-color:#e74c3c;">
+      <div class="status-bar"><span>12:30 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— एडवाइज़र</div>
+          <div class="screen-title" style="font-size:15px;">नेट बैंकिंग के बारे में पूछें</div>
+        </div>
+        <div class="sheet" style="margin-top:8px;">
+          <div class="sheet-handle"></div>
+          <div class="greeting-box" style="background:#fff3cd;border:1px solid #ffc107;">
+            <strong>User typed:</strong> नेट बैंकिंग के बारे में अन्य सहायता?
+          </div>
+          <div class="greeting-box" style="background:#fde8e8;border:1px solid #e74c3c;color:#c0392b;">
+            <strong>AI replied (English — WRONG):</strong><br>
+            "The nearest बैंक शाखा I found is a nearby location. Please share your city name for a more specific result. You can also search Google Maps for 'बैंक शाखा near me'..."
+          </div>
+          <div style="font-size:10px;color:#c0392b;margin-top:6px;">
+            Root cause: regex matched "बैंक" inside "बैंकिंग" → routed to location handler → English fallback
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AFTER: Hindi query → proper Hindi AI response (fixed) -->
+  <div>
+    <div class="phone-label" style="color:#27ae60;">✅ AFTER — Hindi query → Hindi AI response (fixed)</div>
+    <div class="phone" style="border-color:#27ae60;">
+      <div class="status-bar"><span>12:30 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— एडवाइज़र</div>
+          <div class="screen-title" style="font-size:15px;">नेट बैंकिंग के बारे में पूछें</div>
+        </div>
+        <div class="sheet" style="margin-top:8px;">
+          <div class="sheet-handle"></div>
+          <div class="greeting-box" style="background:#fff3cd;border:1px solid #ffc107;">
+            <strong>User typed:</strong> नेट बैंकिंग के बारे में अन्य सहायता?
+          </div>
+          <div class="greeting-box" style="background:#eafaf1;border:1px solid #27ae60;color:#1a5632;">
+            <strong>AI replied (Hindi — CORRECT):</strong><br>
+            नेट बैंकिंग के लिए आप अपने बैंक की वेबसाइट या मोबाइल ऐप खोलें। लॉगिन के लिए आपका खाता नंबर और पासवर्ड चाहिए। किसी समस्या पर बैंक की हेल्पलाइन पर कॉल करें।
+          </div>
+          <div style="font-size:10px;color:#27ae60;margin-top:6px;">
+            Fix: removed "बैंक" from locationRequest regex — "बैंकिंग" no longer triggers location path
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Location queries still work correctly -->
+  <div>
+    <div class="phone-label" style="color:#2980b9;">✅ Location queries still work correctly</div>
+    <div class="phone" style="border-color:#2980b9;">
+      <div class="status-bar"><span>12:31 AM</span><span>▐▐▐ 🔋</span></div>
+      <div class="screen">
+        <div class="screen-header">
+          <div class="screen-back">— नियर बाय</div>
+          <div class="screen-title" style="font-size:15px;">बैंक शाखा खोजें</div>
+        </div>
+        <div class="sheet" style="margin-top:8px;">
+          <div class="sheet-handle"></div>
+          <div class="greeting-box" style="background:#fff3cd;border:1px solid #ffc107;">
+            <strong>User typed:</strong> दिल्ली में बैंक शाखा कहाँ है?
+          </div>
+          <div class="greeting-box" style="background:#eaf4fb;border:1px solid #2980b9;color:#1a3a5c;">
+            <strong>Location handler reply (Hindi):</strong><br>
+            सबसे निकट बैंक शाखा Delhi GPO Post Office है। पता: Connaught Place, New Delhi 110001।
+          </div>
+          <div style="font-size:10px;color:#2980b9;margin-top:6px;">
+            "शाखा" still in regex → location handler correctly triggers → Hindi response returned
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:880px;margin:24px auto 0;background:#fff;border-radius:14px;padding:20px;font-size:12px;color:#444;line-height:1.7;">
+  <strong>Session 2 — What was fixed (2026-08-05):</strong><br><br>
+  <b>Root cause:</b> <code>बैंक</code> was in the <code>locationRequest</code> regex in <code>server/index.js</code>. The word "बैंकिंग" (net banking) contains "बैंक" as a substring, so any Hindi message containing "banking" was routed to the demo location handler instead of Claude. The location handler's <code>default</code> city fallback returned English text.<br><br>
+  <b>Fix 1 — Regex tightened:</b> Removed <code>बैंक</code>, <code>बँक</code>, <code>पोस्ट</code>, <code>find</code>, <code>office</code> from the <code>locationRequest</code> regex. Location queries still trigger correctly via <code>शाखा</code> (branch), city names, and explicit terms like "nearest", "address".<br><br>
+  <b>Fix 2 — Missing languages added:</b> <code>buildDemoLocationReply()</code> now has all 13 languages (previously gu/ur/kn/or/pa/as fell back to English). Same for <code>buildLocationFallback()</code> and <code>formatNearbyReply()</code>.<br><br>
+  <b>Fix 3 — "Other options:" localized:</b> The <code>formatNearbyReply()</code> "Other options:" label is now in the user's language for all 13 languages.<br><br>
+  <b>Files changed:</b> <code>server/index.js</code> (committed to <code>server/index.js</code> in GitHub repo, commit <code>f56cb77</code>). Render redeploy required.
+</div>
+
+</body>
+</html>

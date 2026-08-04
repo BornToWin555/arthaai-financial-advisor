@@ -338,6 +338,8 @@ app.use(cors({
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
 | AI chat shows error toast | Render server cold-started | Wait 30–50s, retry. Pre-warm by opening `/health` before demo. |
+| **Chatbot replies in English despite non-English language selected** | **Old server code running on Render** | **Trigger a manual redeploy on Render: Dashboard → arthaai-server → Manual Deploy → Deploy latest commit** |
+| Chatbot routes banking questions to location handler | Overly broad `locationRequest` regex in `server/index.js` | Ensure commit `f56cb77` or later is deployed — it removes `बैंक`/`बँक` from the regex |
 | `MODULE_NOT_FOUND` on Render | Package missing from `server/package.json` | Add the package to `dependencies`, push — Render reinstalls |
 | Push rejected: `non-fast-forward` | Remote has newer commits | `git pull origin main --no-rebase` then push again |
 | `fatal: bad object refs/heads/desktop.ini` | Windows desktop.ini in `.git/refs/heads/` | Delete file as Administrator (see Step 7) |
@@ -384,4 +386,26 @@ git mv old/path.ext new/path.ext
 
 # Fix Windows desktop.ini git corruption (PowerShell as Admin)
 Remove-Item -Force -Path ".git\refs\heads\desktop.ini"
+
+# Fix a git index.lock left by a crashed process (PowerShell as Admin)
+Remove-Item -Force -Path ".git\index.lock"
+
+# Server code lives in server/ — update and push it:
+git add server/index.js
+git commit -m "fix: description of server change"
+git push origin main
+# → Render auto-deploys if connected; or: Render Dashboard → Manual Deploy
+
+# Emergency: restore prototype if a force-push from server/ folder overwrote GitHub
+# (Run from the ArthaAI-Financial-Advisor folder, not from ArthaAI-server)
+git push --force origin main
 ```
+
+---
+
+## Deployment History
+
+| Date | Commit | What Changed |
+|------|--------|-------------|
+| 2026-08-05 | `5bd8c74` | Full i18n for all 13 languages — scheme/savings names, chatbot keys, context chips (ta/gu/ur/kn/or/ml/pa) |
+| 2026-08-05 | `f56cb77` | Fix: AI chatbot language response — tightened `locationRequest` regex, added all 13 languages to location reply functions |
