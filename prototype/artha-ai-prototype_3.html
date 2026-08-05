@@ -2184,6 +2184,7 @@ function clearSignupForm(){
 }
 
 function goTo(screenName){
+  stopSpeaking(); /* always stop TTS when navigating away from any screen */
   if(screenName === "signup") clearSignupForm();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   const el = document.getElementById("screen-"+screenName);
@@ -3183,6 +3184,7 @@ function startListening(onResult, onEnd, speechLangOverride){
 
 /* ---------- WEB SPEECH API: TEXT-TO-SPEECH ---------- */
 let voicesCache = [];
+let ttsSpeakId = 0; /* incremented on every speak() call — used to cancel chunk chains */
 function loadVoices(){ voicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
 if(window.speechSynthesis){
   loadVoices();
@@ -3236,8 +3238,15 @@ function ttsChunks(text, maxLen){
   return out.filter(function(c){return c.length>0;});
 }
 
+/* Stop all TTS immediately — cancels current chunk AND prevents remaining chunks from playing */
+function stopSpeaking(){
+  ttsSpeakId++;                                    /* invalidates every active nextChunk() closure */
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
 function speak(text, lang){
   if(!window.speechSynthesis || !text) return;
+  const myId = ++ttsSpeakId;                       /* this call's unique token */
   window.speechSynthesis.cancel();
   window.speechSynthesis.resume();
   if(!voicesCache.length) loadVoices();
@@ -3284,6 +3293,7 @@ function speak(text, lang){
   const chunks = ttsChunks(clean, 180);
   let idx = 0;
   function nextChunk(){
+    if(myId !== ttsSpeakId) return;               /* cancelled — stop the chain */
     if(idx >= chunks.length) return;
     const u = new SpeechSynthesisUtterance(chunks[idx++]);
     u.lang = activeLang;
@@ -3292,7 +3302,9 @@ function speak(text, lang){
     u.onerror = function(e){
       if(e.error && e.error !== "interrupted" && e.error !== "cancelled")
         console.warn("ArthaAI TTS error:", e.error, "| lang:", activeLang);
-      setTimeout(nextChunk, 80); /* continue on error — don't drop remaining chunks */
+      /* Only continue chain if not cancelled (interrupted = cancel was called) */
+      if(e.error !== "interrupted" && e.error !== "cancelled")
+        setTimeout(nextChunk, 80);
     };
     window.speechSynthesis.speak(u);
   }
@@ -3413,7 +3425,7 @@ function openVoiceSheet(routeKey){
 function closeVoiceSheet(){
   const sheetEl = document.getElementById("voiceSheet");
   sheetEl.classList.remove("open");
-  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  stopSpeaking(); /* cancel current chunk + prevent remaining chunks from playing */
   /* Always reset mic state on close so button is never stuck yellow */
   resetSheetMic();
   /* Restore FAB if this is a screen that should show it */
