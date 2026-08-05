@@ -142,7 +142,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
    SPLASH SCREEN
    ============================================================ */
 #screen-splash{
-  background:#16210A;
+  background:
+    radial-gradient(circle at 22% 8%, rgba(201,228,54,0.13), transparent 48%),
+    radial-gradient(circle at 80% 88%, rgba(122,154,16,0.09), transparent 42%),
+    #F0EFE9;
   align-items:center;
   justify-content:center;
   gap:0;
@@ -153,8 +156,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
 /* ambient glow behind logo */
 .splash-glow{
   position:absolute;
-  width:340px;height:340px;border-radius:50%;
-  background:radial-gradient(circle,rgba(60,160,20,0.13) 0%,transparent 68%);
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(140,180,0,0.08) 0%,transparent 65%);
   pointer-events:none;
 }
 /* logo block enter */
@@ -171,11 +174,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
 .splash-wordmark{
   font-family:var(--font-display);
   font-weight:900;font-size:30px;letter-spacing:0.18em;
-  background:linear-gradient(90deg,#c0c0c0 0%,#fff 38%,#8bc34a 68%,#4caf50 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  background-clip:text;
   line-height:1;
   animation:splashFadeUp 0.5s ease 0.55s both;
+  display:flex;align-items:center;gap:0;
+}
+.splash-wordmark .wm-arth{
+  background:linear-gradient(180deg,#9a9a9a 0%,#c0c0c0 35%,#707070 75%,#9a9a9a 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.splash-wordmark .wm-aai{
+  background:linear-gradient(180deg,#28a800 0%,#177000 55%,#0a4400 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
 }
 /* language flash area */
 .splash-flash-area{
@@ -209,7 +218,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
   font-family:var(--font-mono);
   font-size:10px;letter-spacing:0.14em;
   text-transform:uppercase;
-  color:rgba(201,228,54,0.45);
+  color:rgba(50,90,10,0.38);
   text-align:center;
 }
 /* progress bar */
@@ -729,73 +738,113 @@ select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Cs
     <section class="screen active" id="screen-splash" data-screen="splash">
       <!-- ambient glow -->
       <div class="splash-glow"></div>
-      <!-- logo + wordmark + flash -->
+      <!-- logo + wordmark -->
       <div class="splash-logo-wrap">
-        <!-- ArthaAI Logo: silver metallic A + green orbital disc + ₹ + bar chart + arrow -->
-        <svg width="138" height="138" viewBox="0 0 138 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- ArthaAI Logo HD: chrome A + silver ring + vivid green disc + ₹ + lime bar chart + arrow -->
+        <svg width="155" height="155" viewBox="0 0 200 195" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="spSilverL" x1="38" y1="10" x2="76" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e6e6e6"/>
-              <stop offset="30%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#8c8c8c"/>
+            <!-- Chrome A — left leg (darker silver, readable on light bg) -->
+            <linearGradient id="spAL" x1="30" y1="12" x2="95" y2="175" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#c8c8c8"/>
+              <stop offset="15%"  stop-color="#e8e8e8"/>
+              <stop offset="38%"  stop-color="#b0b0b0"/>
+              <stop offset="60%"  stop-color="#888888"/>
+              <stop offset="82%"  stop-color="#b8b8b8"/>
+              <stop offset="100%" stop-color="#a0a0a0"/>
             </linearGradient>
-            <linearGradient id="spSilverR" x1="100" y1="10" x2="62" y2="108" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#d4d4d4"/>
-              <stop offset="30%" stop-color="#eeeeee"/>
-              <stop offset="100%" stop-color="#7a7a7a"/>
+            <!-- Chrome A — right leg -->
+            <linearGradient id="spAR" x1="170" y1="12" x2="105" y2="175" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#b0b0b0"/>
+              <stop offset="15%"  stop-color="#d0d0d0"/>
+              <stop offset="38%"  stop-color="#a0a0a0"/>
+              <stop offset="60%"  stop-color="#707070"/>
+              <stop offset="82%"  stop-color="#9a9a9a"/>
+              <stop offset="100%" stop-color="#888888"/>
             </linearGradient>
-            <linearGradient id="spRing" x1="12" y1="68" x2="126" y2="96" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#aaaaaa"/>
-              <stop offset="42%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#707070"/>
+            <!-- Chrome ring — polished silver multi-stop -->
+            <linearGradient id="spRG" x1="12" y1="110" x2="188" y2="138" gradientUnits="userSpaceOnUse">
+              <stop offset="0%"   stop-color="#787878"/>
+              <stop offset="14%"  stop-color="#cccccc"/>
+              <stop offset="28%"  stop-color="#f2f2f2"/>
+              <stop offset="42%"  stop-color="#ffffff"/>
+              <stop offset="56%"  stop-color="#ebebeb"/>
+              <stop offset="72%"  stop-color="#b0b0b0"/>
+              <stop offset="88%"  stop-color="#d2d2d2"/>
+              <stop offset="100%" stop-color="#969696"/>
             </linearGradient>
-            <linearGradient id="spDisc" x1="22" y1="78" x2="116" y2="94" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1a5c04"/>
-              <stop offset="52%" stop-color="#2a8a09"/>
-              <stop offset="100%" stop-color="#133d02"/>
+            <!-- Vivid green oval — glossy 3D radial -->
+            <radialGradient id="spGO" cx="34%" cy="24%" r="74%">
+              <stop offset="0%"   stop-color="#62e820"/>
+              <stop offset="22%"  stop-color="#28c400"/>
+              <stop offset="52%"  stop-color="#168e00"/>
+              <stop offset="100%" stop-color="#064800"/>
+            </radialGradient>
+            <!-- Gloss sheen on oval top -->
+            <linearGradient id="spGS" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop offset="0%"   stop-color="rgba(255,255,255,0.52)"/>
+              <stop offset="55%"  stop-color="rgba(255,255,255,0.10)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
             </linearGradient>
-            <linearGradient id="spBar" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-              <stop offset="0%" stop-color="#C9E436"/>
-              <stop offset="100%" stop-color="#3cb010"/>
+            <!-- Bars — richer green for light bg -->
+            <linearGradient id="spBR" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop offset="0%"   stop-color="#b8e800"/>
+              <stop offset="38%"  stop-color="#70b000"/>
+              <stop offset="100%" stop-color="#3d7200"/>
             </linearGradient>
-            <filter id="spGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="2" result="b"/>
+            <!-- Drop shadow on A legs -->
+            <filter id="spSh" x="-18%" y="-18%" width="136%" height="136%">
+              <feDropShadow dx="2" dy="5" stdDeviation="5" flood-color="rgba(0,0,0,0.32)"/>
+            </filter>
+            <!-- Subtle glow on bars -->
+            <filter id="spBG" x="-35%" y="-35%" width="170%" height="170%">
+              <feGaussianBlur stdDeviation="1.3" result="b"/>
               <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <!-- Left leg of A -->
-          <polygon points="38,112 69,14 79,30 54,112" fill="url(#spSilverL)" opacity="0.97"/>
-          <!-- Right leg of A -->
-          <polygon points="100,112 69,14 59,30 84,112" fill="url(#spSilverR)" opacity="0.90"/>
-          <!-- Silver crossbar highlight -->
-          <rect x="50" y="62" width="38" height="5" rx="2.5" fill="rgba(220,220,220,0.22)"/>
-          <!-- Silver orbital ring -->
-          <ellipse cx="70" cy="88" rx="50" ry="18" stroke="url(#spRing)" stroke-width="4.5" fill="none" opacity="0.82"/>
-          <!-- Green disc -->
-          <ellipse cx="70" cy="88" rx="44" ry="15" fill="url(#spDisc)"/>
-          <!-- Rupee ₹ symbol -->
-          <text x="28" y="97" font-size="19" font-weight="900" fill="white" font-family="system-ui,sans-serif" opacity="0.94">₹</text>
-          <!-- Growing bar chart (3 bars, right side) -->
-          <rect x="78" y="83" width="6" height="11" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
-          <rect x="87" y="77" width="6" height="17" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
-          <rect x="96" y="70" width="6" height="24" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
-          <!-- Upward arrow -->
-          <polyline points="96,67 108,55 108,63" stroke="#C9E436" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <line x1="92" y1="71" x2="108" y2="55" stroke="#C9E436" stroke-width="2.8" stroke-linecap="round"/>
+
+          <!-- ── CHROME A: left leg ── -->
+          <polygon points="100,12 20,174 57,174 108,34" fill="url(#spAL)" filter="url(#spSh)"/>
+          <!-- Left leg center-ridge highlight -->
+          <line x1="100" y1="14" x2="57" y2="172" stroke="rgba(255,255,255,0.48)" stroke-width="1.8" stroke-linecap="round"/>
+
+          <!-- ── CHROME A: right leg ── -->
+          <polygon points="100,12 180,174 143,174 92,34" fill="url(#spAR)" filter="url(#spSh)"/>
+          <!-- Right leg inner highlight -->
+          <line x1="100" y1="14" x2="143" y2="172" stroke="rgba(255,255,255,0.20)" stroke-width="1.2" stroke-linecap="round"/>
+
+          <!-- ── CHROME RING — back arc (behind oval) ── -->
+          <ellipse cx="100" cy="120" rx="76" ry="27" stroke="url(#spRG)" stroke-width="11" fill="none" opacity="0.50"/>
+
+          <!-- ── GREEN GLOSSY OVAL ── -->
+          <ellipse cx="100" cy="120" rx="67" ry="24" fill="url(#spGO)"/>
+          <!-- Gloss sheen top -->
+          <ellipse cx="88" cy="110" rx="46" ry="12" fill="url(#spGS)" opacity="0.72"/>
+          <!-- Depth shadow bottom -->
+          <ellipse cx="112" cy="133" rx="38" ry="8" fill="rgba(0,55,0,0.32)"/>
+
+          <!-- ── CHROME RING — front arc (over oval, creates 3D wrap) ── -->
+          <path d="M24,120 A76,27 0 0 1 176,120" stroke="url(#spRG)" stroke-width="11" fill="none"/>
+          <!-- Ring outer-edge shine line -->
+          <path d="M26,117 A76,27 0 0 1 174,117" stroke="rgba(255,255,255,0.40)" stroke-width="2" fill="none"/>
+
+          <!-- ── RUPEE ₹ ── -->
+          <text x="48" y="130" font-size="30" font-weight="900" fill="white"
+                font-family="system-ui,-apple-system,sans-serif" text-anchor="middle" opacity="0.97">₹</text>
+
+          <!-- ── BAR CHART — 4 bars, growing left to right ── -->
+          <rect x="114" y="114" width="8.5" height="12" rx="1.8" fill="url(#spBR)" filter="url(#spBG)"/>
+          <rect x="125" y="107" width="8.5" height="19" rx="1.8" fill="url(#spBR)" filter="url(#spBG)"/>
+          <rect x="136" y="98"  width="8.5" height="28" rx="1.8" fill="url(#spBR)" filter="url(#spBG)"/>
+          <rect x="147" y="88"  width="8.5" height="38" rx="1.8" fill="url(#spBR)" filter="url(#spBG)"/>
+
+          <!-- ── GROWTH ARROW — curves up-right from tallest bar ── -->
+          <path d="M148,83 C154,70 162,60 170,50" stroke="#5aaa00" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          <path d="M162,46 L170,50 L166,60" stroke="#5aaa00" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         </svg>
-        <!-- Wordmark -->
-        <div class="splash-wordmark">ARTHAAI</div>
-        <!-- Language flash area: brand name in each script -->
-        <div class="splash-flash-area">
-          <div class="splash-flash-text" id="splashFlashText"></div>
-          <div class="splash-flash-lang" id="splashFlashLang"></div>
-        </div>
+        <!-- Wordmark: ARTH (silver) + AAI (green) — matches real logo -->
+        <div class="splash-wordmark"><span class="wm-arth">ARTH</span><span class="wm-aai">AAI</span></div>
         <!-- Static English tagline -->
         <div class="splash-tagline-en">Financial Guidance, In Your Voice</div>
-      </div>
-      <!-- progress bar -->
-      <div class="splash-progress-wrap">
-        <div class="splash-progress-fill" id="splashProgress"></div>
       </div>
     </section>
 
@@ -3829,50 +3878,12 @@ function init(){
   renderLanguageGrid();
   bindEvents();
   applyTranslations();
-  /* Splash: flash all 13 language subtitles (~145ms each ≈ 2s), then fade to language screen */
+  /* Splash: show logo for 2 seconds then fade to language screen */
   goTo("splash");
-  (function runSplashFlash(){
-    var SPLASH_LANGS=[
-      {code:"hi",label:"HI · हिंदी",   text:"आर्था एआई"},
-      {code:"ta",label:"TA · தமிழ்",   text:"ஆர்தா ஏஐ"},
-      {code:"te",label:"TE · తెలుగు",  text:"ఆర్థా ఏఐ"},
-      {code:"bn",label:"BN · বাংলা",   text:"আর্থা এআই"},
-      {code:"mr",label:"MR · मराठी",   text:"आर्था एआय"},
-      {code:"gu",label:"GU · ગુજરાતી", text:"આર્થા એઆઇ"},
-      {code:"kn",label:"KN · ಕನ್ನಡ",   text:"ಆರ್ಥಾ ಎಐ"},
-      {code:"ml",label:"ML · മലയാളം",  text:"ആർഥാ എഐ"},
-      {code:"ur",label:"UR · اردو",    text:"آرتھا اے آئی"},
-      {code:"pa",label:"PA · ਪੰਜਾਬੀ",  text:"ਆਰਥਾ ਏਆਈ"},
-      {code:"or",label:"OR · ଓଡ଼ିଆ",   text:"ଆର୍ଥା ଏଆଇ"},
-      {code:"as",label:"AS · অসমীয়া", text:"আৰ্থা এআই"}
-    ];
-    var textEl=document.getElementById("splashFlashText");
-    var langEl=document.getElementById("splashFlashLang");
-    var progEl=document.getElementById("splashProgress");
-    var EACH_MS=148, idx=0;
-    function step(){
-      if(idx>=SPLASH_LANGS.length){
-        /* all done — wait a beat then fade out */
-        setTimeout(function(){
-          document.getElementById("screen-splash").classList.add("splash-exit");
-          setTimeout(function(){goTo("language");},460);
-        },180);
-        return;
-      }
-      var l=SPLASH_LANGS[idx];
-      textEl.style.opacity="0"; langEl.style.opacity="0";
-      setTimeout(function(){
-        textEl.textContent=l.text;
-        langEl.textContent=l.label;
-        textEl.style.direction=(l.code==="ur")?"rtl":"ltr";
-        textEl.style.opacity="1"; langEl.style.opacity="1";
-        if(progEl) progEl.style.width=((idx+1)/SPLASH_LANGS.length*100)+"%";
-        idx++;
-        setTimeout(step, EACH_MS);
-      },42);
-    }
-    step();
-  })();
+  setTimeout(function(){
+    document.getElementById("screen-splash").classList.add("splash-exit");
+    setTimeout(function(){goTo("language");},460);
+  },2000);
   updateClock();
   setInterval(updateClock, 30000);
   /* Request mic permission early so browser caches it — avoids repeated
