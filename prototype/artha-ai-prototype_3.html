@@ -227,6 +227,49 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
 }
 
 /* ============================================================
+   TRIAL / WELCOME SCREEN
+   ============================================================ */
+#screen-trial{
+  background:#16210A;
+  align-items:center;
+  justify-content:center;
+  padding:32px 24px 28px;
+}
+.trial-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:340px;z-index:2;
+}
+.trial-emoji{font-size:40px;margin-bottom:16px;animation:splashLogoIn 0.55s cubic-bezier(0.34,1.5,0.64,1) both;}
+.trial-headline{
+  font-family:var(--font-display);font-weight:900;font-size:26px;
+  color:#C9E436;text-align:center;line-height:1.2;
+  margin-bottom:10px;
+  animation:splashFadeUp 0.4s ease 0.1s both;
+}
+.trial-sub{
+  font-family:var(--font-body);font-size:13px;
+  color:rgba(201,228,54,0.6);text-align:center;line-height:1.6;
+  margin-bottom:28px;
+  animation:splashFadeUp 0.4s ease 0.18s both;
+}
+#btnTrialStart{
+  animation:splashFadeUp 0.4s ease 0.26s both;
+  width:100%;margin-bottom:12px;
+}
+#btnTrialSkip{
+  animation:splashFadeUp 0.4s ease 0.32s both;
+  color:rgba(201,228,54,0.35);font-size:13px;
+  background:none;border:none;padding:4px;cursor:pointer;
+  font-family:var(--font-body);
+}
+#btnTrialSkip:hover{color:rgba(201,228,54,0.6);}
+.trial-footer{
+  font-size:10px;color:rgba(201,228,54,0.25);
+  text-align:center;margin-top:10px;line-height:1.5;
+  animation:splashFadeUp 0.4s ease 0.38s both;
+}
+
+/* ============================================================
    TYPE
    ============================================================ */
 .eyebrow{
@@ -871,6 +914,18 @@ select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Cs
         <div class="flex-1"></div>
         <button class="btn btn-primary" id="btnVerifyOtp" style="max-width:280px" data-i18n="btn_verify">Verify</button>
         <button class="link-btn" id="btnResendOtp" data-i18n="btn_resend">Resend code</button>
+      </div>
+    </section>
+
+    <!-- S4b — TRIAL / WELCOME OFFER (post-OTP, pre-home) -->
+    <section class="screen" id="screen-trial" data-screen="trial">
+      <div class="trial-wrap">
+        <div class="trial-emoji">🎉</div>
+        <div class="trial-headline" id="trialHeadline"></div>
+        <div class="trial-sub" id="trialSub"></div>
+        <button class="btn btn-primary" id="btnTrialStart"></button>
+        <button id="btnTrialSkip"></button>
+        <div class="trial-footer" id="trialFooter"></div>
       </div>
     </section>
 
@@ -3594,6 +3649,35 @@ async function callClaudeAPI(userMessage, lang, occupation, homeState){
    6. INIT
    ============================================================ */
 
+/* ---------- TRIAL SCREEN STRINGS (all 13 languages) ---------- */
+const TRIAL_STRINGS={
+  en:{headline:"You're in!<br/>30 Days Free",sub:"No payment needed.<br/>Explore everything ArthaAI offers.",cta:"Start Free Trial",skip:"Skip for now →",footer:"₹19/month after trial · Cancel anytime",dir:"ltr"},
+  hi:{headline:"आप आ गए!<br/>30 दिन मुफ़्त",sub:"कोई भुगतान नहीं।<br/>ArthaAI की सभी सुविधाएं आज़माएं।",cta:"मुफ़्त ट्रायल शुरू करें",skip:"अभी छोड़ें →",footer:"ट्रायल के बाद ₹19/महीना · कभी भी रद्द करें",dir:"ltr"},
+  ta:{headline:"இணைந்தீர்கள்!<br/>30 நாள் இலவசம்",sub:"கட்டணம் தேவையில்லை.<br/>ArthaAI சேவைகளை முழுமையாக பயன்படுத்துங்கள்.",cta:"இலவச சோதனை தொடங்கு",skip:"இப்போது தவிர்க்கவும் →",footer:"சோதனைக்குப் பிறகு ₹19/மாதம் · எப்போதும் ரத்து செய்யலாம்",dir:"ltr"},
+  te:{headline:"మీరు చేరారు!<br/>30 రోజులు ఉచితం",sub:"చెల్లింపు అవసరం లేదు.<br/>ArthaAI సేవలన్నీ ఉపయోగించండి.",cta:"ఉచిత ట్రయల్ ప్రారంభించండి",skip:"ఇప్పుడు దాటవేయి →",footer:"ట్రయల్ తర్వాత ₹19/నెల · ఎప్పుడైనా రద్దు చేయండి",dir:"ltr"},
+  bn:{headline:"আপনি এলেন!<br/>৩০ দিন বিনামূল্যে",sub:"কোনো পেমেন্ট নেই।<br/>ArthaAI-এর সব সুবিধা উপভোগ করুন।",cta:"বিনামূল্যে ট্রায়াল শুরু করুন",skip:"এখন এড়িয়ে যান →",footer:"ট্রায়ালের পরে ₹19/মাস · যেকোনো সময় বাতিল করুন",dir:"ltr"},
+  mr:{headline:"तुम्ही आलात!<br/>३० दिवस मोफत",sub:"कोणताही भरणा नाही.<br/>ArthaAI च्या सर्व सुविधा वापरा.",cta:"मोफत ट्रायल सुरू करा",skip:"आत्ता सोडा →",footer:"ट्रायलनंतर ₹19/महिना · कधीही रद्द करा",dir:"ltr"},
+  gu:{headline:"તમે જોડાયા!<br/>૩૦ દિવસ મફત",sub:"કોઈ ચુકવણી નહીં.<br/>ArthaAI ની બધી સેવાઓ વાપરો.",cta:"મફત ટ્રાયલ શરૂ કરો",skip:"હમણાં છોડો →",footer:"ટ્રાયલ પછી ₹19/મહિનો · ગમે ત્યારે રદ કરો",dir:"ltr"},
+  kn:{headline:"ನೀವು ಸೇರಿದ್ದೀರಿ!<br/>30 ದಿನ ಉಚಿತ",sub:"ಯಾವುದೇ ಪಾವತಿ ಇಲ್ಲ.<br/>ArthaAI ಸೇವೆಗಳನ್ನು ಸಂಪೂರ್ಣ ಬಳಸಿ.",cta:"ಉಚಿತ ಟ್ರಯಲ್ ಪ್ರಾರಂಭಿಸಿ",skip:"ಈಗ ಬಿಟ್ಟುಬಿಡಿ →",footer:"ಟ್ರಯಲ್ ನಂತರ ₹19/ತಿಂಗಳು · ಯಾವಾಗಲಾದರೂ ರದ್ದು ಮಾಡಿ",dir:"ltr"},
+  ml:{headline:"നിങ്ങൾ ചേർന്നു!<br/>30 ദിവസം സൗജന്യം",sub:"ഒരു പേയ്‌മെന്റും ആവശ്യമില്ല.<br/>ArthaAI സേവനങ്ങൾ പൂർണ്ണമായി ഉപയോഗിക്കൂ.",cta:"സൗജന്യ ട്രയൽ ആരംഭിക്കൂ",skip:"ഇപ്പോൾ ഒഴിവാക്കൂ →",footer:"ട്രയലിന് ശേഷം ₹19/മാസം · എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം",dir:"ltr"},
+  ur:{headline:"آپ شامل ہو گئے!<br/>30 دن مفت",sub:"کوئی ادائیگی نہیں۔<br/>ArthaAI کی تمام سہولتیں آزمائیں۔",cta:"مفت ٹرائل شروع کریں",skip:"← ابھی چھوڑیں",footer:"ٹرائل کے بعد ₹19/مہینہ · کبھی بھی منسوخ کریں",dir:"rtl"},
+  pa:{headline:"ਤੁਸੀਂ ਆ ਗਏ!<br/>30 ਦਿਨ ਮੁਫ਼ਤ",sub:"ਕੋਈ ਭੁਗਤਾਨ ਨਹੀਂ।<br/>ArthaAI ਦੀਆਂ ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ ਵਰਤੋ.",cta:"ਮੁਫ਼ਤ ਟਰਾਇਲ ਸ਼ੁਰੂ ਕਰੋ",skip:"ਹੁਣ ਛੱਡੋ →",footer:"ਟਰਾਇਲ ਤੋਂ ਬਾਅਦ ₹19/ਮਹੀਨਾ · ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ",dir:"ltr"},
+  or:{headline:"ଆପଣ ଯୋଗ ଦେଲେ!<br/>୩୦ ଦିନ ବିନାମୂଲ୍ୟ",sub:"କୌଣସି ଦେୟ ନାହିଁ।<br/>ArthaAI ର ସମସ୍ତ ସୁବିଧା ବ୍ୟବହାର କରନ୍ତୁ.",cta:"ବିନାମୂଲ୍ୟ ଟ୍ରାୟଲ ଆରମ୍ଭ କରନ୍ତୁ",skip:"ଏବେ ଛାଡ଼ନ୍ତୁ →",footer:"ଟ୍ରାୟଲ ପରେ ₹19/ମାସ · ଯେକୌଣସି ସମୟରେ ବାତିଲ କରନ୍ତୁ",dir:"ltr"},
+  as:{headline:"আপুনি যোগ দিলে!<br/>৩০ দিন বিনামূলীয়া",sub:"কোনো পেমেন্ট নাই।<br/>ArthaAI ৰ সকলো সেৱা ব্যৱহাৰ কৰক.",cta:"বিনামূলীয়া ট্ৰায়েল আৰম্ভ কৰক",skip:"এতিয়া এৰক →",footer:"ট্ৰায়েলৰ পিছত ₹19/মাহ · যিকোনো সময়ত বাতিল কৰক",dir:"ltr"}
+};
+
+function renderTrialScreen(){
+  const lang = state.lang || "en";
+  const s = TRIAL_STRINGS[lang] || TRIAL_STRINGS.en;
+  document.getElementById("trialHeadline").innerHTML = s.headline;
+  document.getElementById("trialSub").innerHTML     = s.sub;
+  document.getElementById("btnTrialStart").textContent = s.cta;
+  document.getElementById("btnTrialSkip").textContent  = s.skip;
+  document.getElementById("trialFooter").textContent   = s.footer;
+  const wrap = document.querySelector(".trial-wrap");
+  if(wrap) wrap.style.direction = s.dir;
+}
+
 function bindEvents(){
   document.getElementById("btnLangContinue").addEventListener("click", ()=>{
     if(!languageChosen) return;
@@ -3697,10 +3781,14 @@ function bindEvents(){
       renderHome();
       renderSchemes();
       renderProfile();
-      goTo("home");
+      renderTrialScreen();
+      goTo("trial");
     }, 1300);
   });
   document.getElementById("btnResendOtp").addEventListener("click", ()=>showToast(t("otp_demo_hint")));
+  /* Trial screen — both buttons go to home */
+  document.getElementById("btnTrialStart").addEventListener("click", ()=>goTo("home"));
+  document.getElementById("btnTrialSkip").addEventListener("click",  ()=>goTo("home"));
 
   /* The following buttons are handled by inline onclick attributes in HTML —
      no addEventListener needed here (double-binding causes double-fire bugs):
