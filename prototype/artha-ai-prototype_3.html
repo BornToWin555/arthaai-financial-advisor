@@ -139,6 +139,94 @@ button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visibl
 .screen-pad-tight{padding:18px 20px 24px;flex:1;display:flex;flex-direction:column;}
 
 /* ============================================================
+   SPLASH SCREEN
+   ============================================================ */
+#screen-splash{
+  background:#16210A;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  overflow:hidden;
+  transition:opacity 0.45s ease;
+}
+#screen-splash.splash-exit{opacity:0;pointer-events:none;}
+/* ambient glow behind logo */
+.splash-glow{
+  position:absolute;
+  width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(60,160,20,0.13) 0%,transparent 68%);
+  pointer-events:none;
+}
+/* logo block enter */
+.splash-logo-wrap{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  animation:splashLogoIn 0.75s cubic-bezier(0.34,1.38,0.64,1) 0.1s both;
+}
+@keyframes splashLogoIn{
+  from{opacity:0;transform:scale(0.72) translateY(16px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+/* ARTHAAI wordmark */
+.splash-wordmark{
+  font-family:var(--font-display);
+  font-weight:900;font-size:30px;letter-spacing:0.18em;
+  background:linear-gradient(90deg,#c0c0c0 0%,#fff 38%,#8bc34a 68%,#4caf50 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1;
+  animation:splashFadeUp 0.5s ease 0.55s both;
+}
+/* language flash area */
+.splash-flash-area{
+  margin-top:12px;
+  height:44px;
+  width:310px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  animation:splashFadeUp 0.5s ease 0.65s both;
+}
+@keyframes splashFadeUp{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.splash-flash-text{
+  font-family:var(--font-display);
+  font-size:22px;font-weight:700;
+  color:rgba(200,240,120,0.95);
+  text-align:center;line-height:1.2;
+  min-height:28px;
+  letter-spacing:0.04em;
+  transition:opacity 0.04s linear;
+}
+.splash-flash-lang{
+  font-family:var(--font-mono);
+  font-size:9px;letter-spacing:0.16em;
+  color:rgba(140,200,60,0.38);
+  transition:opacity 0.04s linear;
+}
+.splash-tagline-en{
+  margin-top:10px;
+  font-family:var(--font-mono);
+  font-size:10px;letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:rgba(201,228,54,0.45);
+  text-align:center;
+}
+/* progress bar */
+.splash-progress-wrap{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  width:136px;height:2px;
+  background:rgba(255,255,255,0.07);border-radius:2px;
+  overflow:hidden;z-index:3;
+}
+.splash-progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#2e7a08,#C9E436);
+  border-radius:2px;
+  transition:width 0.11s linear;
+}
+
+/* ============================================================
    TYPE
    ============================================================ */
 .eyebrow{
@@ -594,8 +682,82 @@ select.field-input{appearance:none;background-image:url("data:image/svg+xml,%3Cs
 
   <div class="screen-area" id="screenArea">
 
+    <!-- S0 — SPLASH / HERO -->
+    <section class="screen active" id="screen-splash" data-screen="splash">
+      <!-- ambient glow -->
+      <div class="splash-glow"></div>
+      <!-- logo + wordmark + flash -->
+      <div class="splash-logo-wrap">
+        <!-- ArthaAI Logo: silver metallic A + green orbital disc + ₹ + bar chart + arrow -->
+        <svg width="138" height="138" viewBox="0 0 138 138" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="spSilverL" x1="38" y1="10" x2="76" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e6e6e6"/>
+              <stop offset="30%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#8c8c8c"/>
+            </linearGradient>
+            <linearGradient id="spSilverR" x1="100" y1="10" x2="62" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#d4d4d4"/>
+              <stop offset="30%" stop-color="#eeeeee"/>
+              <stop offset="100%" stop-color="#7a7a7a"/>
+            </linearGradient>
+            <linearGradient id="spRing" x1="12" y1="68" x2="126" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#aaaaaa"/>
+              <stop offset="42%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#707070"/>
+            </linearGradient>
+            <linearGradient id="spDisc" x1="22" y1="78" x2="116" y2="94" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1a5c04"/>
+              <stop offset="52%" stop-color="#2a8a09"/>
+              <stop offset="100%" stop-color="#133d02"/>
+            </linearGradient>
+            <linearGradient id="spBar" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop offset="0%" stop-color="#C9E436"/>
+              <stop offset="100%" stop-color="#3cb010"/>
+            </linearGradient>
+            <filter id="spGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Left leg of A -->
+          <polygon points="38,112 69,14 79,30 54,112" fill="url(#spSilverL)" opacity="0.97"/>
+          <!-- Right leg of A -->
+          <polygon points="100,112 69,14 59,30 84,112" fill="url(#spSilverR)" opacity="0.90"/>
+          <!-- Silver crossbar highlight -->
+          <rect x="50" y="62" width="38" height="5" rx="2.5" fill="rgba(220,220,220,0.22)"/>
+          <!-- Silver orbital ring -->
+          <ellipse cx="70" cy="88" rx="50" ry="18" stroke="url(#spRing)" stroke-width="4.5" fill="none" opacity="0.82"/>
+          <!-- Green disc -->
+          <ellipse cx="70" cy="88" rx="44" ry="15" fill="url(#spDisc)"/>
+          <!-- Rupee ₹ symbol -->
+          <text x="28" y="97" font-size="19" font-weight="900" fill="white" font-family="system-ui,sans-serif" opacity="0.94">₹</text>
+          <!-- Growing bar chart (3 bars, right side) -->
+          <rect x="78" y="83" width="6" height="11" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
+          <rect x="87" y="77" width="6" height="17" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
+          <rect x="96" y="70" width="6" height="24" rx="1.8" fill="url(#spBar)" filter="url(#spGlow)"/>
+          <!-- Upward arrow -->
+          <polyline points="96,67 108,55 108,63" stroke="#C9E436" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <line x1="92" y1="71" x2="108" y2="55" stroke="#C9E436" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <!-- Wordmark -->
+        <div class="splash-wordmark">ARTHAAI</div>
+        <!-- Language flash area: brand name in each script -->
+        <div class="splash-flash-area">
+          <div class="splash-flash-text" id="splashFlashText"></div>
+          <div class="splash-flash-lang" id="splashFlashLang"></div>
+        </div>
+        <!-- Static English tagline -->
+        <div class="splash-tagline-en">Financial Guidance, In Your Voice</div>
+      </div>
+      <!-- progress bar -->
+      <div class="splash-progress-wrap">
+        <div class="splash-progress-fill" id="splashProgress"></div>
+      </div>
+    </section>
+
     <!-- S1 — LANGUAGE SELECT -->
-    <section class="screen active" id="screen-language" data-screen="language">
+    <section class="screen" id="screen-language" data-screen="language">
       <div class="screen-pad">
         <div class="eyebrow">STEP 1 OF 4</div>
         <h1 class="screen-title">Choose your language</h1>
@@ -3579,7 +3741,50 @@ function init(){
   renderLanguageGrid();
   bindEvents();
   applyTranslations();
-  goTo("language");
+  /* Splash: flash all 13 language subtitles (~145ms each ≈ 2s), then fade to language screen */
+  goTo("splash");
+  (function runSplashFlash(){
+    var SPLASH_LANGS=[
+      {code:"hi",label:"HI · हिंदी",   text:"आर्था एआई"},
+      {code:"ta",label:"TA · தமிழ்",   text:"ஆர்தா ஏஐ"},
+      {code:"te",label:"TE · తెలుగు",  text:"ఆర్థా ఏఐ"},
+      {code:"bn",label:"BN · বাংলা",   text:"আর্থা এআই"},
+      {code:"mr",label:"MR · मराठी",   text:"आर्था एआय"},
+      {code:"gu",label:"GU · ગુજરાતી", text:"આર્થા એઆઇ"},
+      {code:"kn",label:"KN · ಕನ್ನಡ",   text:"ಆರ್ಥಾ ಎಐ"},
+      {code:"ml",label:"ML · മലയാളം",  text:"ആർഥാ എഐ"},
+      {code:"ur",label:"UR · اردو",    text:"آرتھا اے آئی"},
+      {code:"pa",label:"PA · ਪੰਜਾਬੀ",  text:"ਆਰਥਾ ਏਆਈ"},
+      {code:"or",label:"OR · ଓଡ଼ିଆ",   text:"ଆର୍ଥା ଏଆଇ"},
+      {code:"as",label:"AS · অসমীয়া", text:"আৰ্থা এআই"}
+    ];
+    var textEl=document.getElementById("splashFlashText");
+    var langEl=document.getElementById("splashFlashLang");
+    var progEl=document.getElementById("splashProgress");
+    var EACH_MS=148, idx=0;
+    function step(){
+      if(idx>=SPLASH_LANGS.length){
+        /* all done — wait a beat then fade out */
+        setTimeout(function(){
+          document.getElementById("screen-splash").classList.add("splash-exit");
+          setTimeout(function(){goTo("language");},460);
+        },180);
+        return;
+      }
+      var l=SPLASH_LANGS[idx];
+      textEl.style.opacity="0"; langEl.style.opacity="0";
+      setTimeout(function(){
+        textEl.textContent=l.text;
+        langEl.textContent=l.label;
+        textEl.style.direction=(l.code==="ur")?"rtl":"ltr";
+        textEl.style.opacity="1"; langEl.style.opacity="1";
+        if(progEl) progEl.style.width=((idx+1)/SPLASH_LANGS.length*100)+"%";
+        idx++;
+        setTimeout(step, EACH_MS);
+      },42);
+    }
+    step();
+  })();
   updateClock();
   setInterval(updateClock, 30000);
   /* Request mic permission early so browser caches it — avoids repeated
