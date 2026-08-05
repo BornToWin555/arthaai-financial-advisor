@@ -3204,22 +3204,44 @@ function unlockSpeechSynthesis(){
   } catch(e){}
 }
 
-/* Chrome bug: speechSynthesis silently stops after ~15s.
-   Keepalive: pause+resume every 5s while speaking. */
-setInterval(()=>{
-  if(window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused){
-    window.speechSynthesis.pause();
-    window.speechSynthesis.resume();
+/* Mobile-safe TTS: split response into sentence chunks and chain via onend.
+   Fixes Android Chrome (~15s cutoff) and iOS truncation on long AI answers.
+   NOTE: pause+resume keepalive removed — it stops speech on Android instead of pausing. */
+
+/* Split text into chunks ≤ maxLen chars at sentence boundaries */
+function ttsChunks(text, maxLen){
+  /* Split on sentence-ending punctuation — compatible with all mobile browsers */
+  var parts = text.replace(/([.!?।\n]+)\s*/g, "$1|||").split("|||");
+  var out = [], buf = "";
+  for(var i=0;i<parts.length;i++){
+    var s = parts[i].trim();
+    if(!s) continue;
+    if(buf.length + s.length + 1 <= maxLen){
+      buf = buf ? buf + " " + s : s;
+    } else {
+      if(buf) out.push(buf);
+      if(s.length > maxLen){
+        /* Hard-split over-long sentence by words */
+        var words = s.split(" "), wb = "";
+        for(var j=0;j<words.length;j++){
+          var w = words[j];
+          if(wb.length + w.length + 1 <= maxLen){ wb = wb ? wb+" "+w : w; }
+          else { if(wb) out.push(wb); wb = w; }
+        }
+        buf = wb;
+      } else { buf = s; }
+    }
   }
-}, 5000);
+  if(buf) out.push(buf);
+  return out.filter(function(c){return c.length>0;});
+}
 
 function speak(text, lang){
   if(!window.speechSynthesis || !text) return;
   window.speechSynthesis.cancel();
-  /* Resume in case synthesis was paused by keepalive or previous call */
   window.speechSynthesis.resume();
-  /* Refresh voice list — some browsers populate it lazily after page load */
   if(!voicesCache.length) loadVoices();
+
   const langMeta = LANGUAGES.find(l=>l.code===lang);
   const speechLang = langMeta ? langMeta.speech : "en-IN";
   /* Strip markdown/emoji so TTS doesn't read symbols aloud */
@@ -3239,8 +3261,7 @@ function speak(text, lang){
   /* Partial match — e.g. "ta" matches "ta-IN" */
   if(!voice) voice = voicesCache.find(v=>v.lang && v.lang.split("-")[0]===speechLang.split("-")[0]);
 
-  /* --- Fallback: if no native voice found and voices ARE loaded, use en-IN ---
-     Covers Chrome desktop where only English/Hindi voices are typically installed.
+  /* --- Fallback: no native voice found — use en-IN ---
      Shows a one-time toast per language so user knows why audio is in English. */
   let activeLang = speechLang;
   const voicesLoaded = voicesCache.length > 0;
@@ -3259,18 +3280,23 @@ function speak(text, lang){
     }
   }
 
-  const utter = new SpeechSynthesisUtterance(clean);
-  utter.lang = activeLang;
-  if(voice) utter.voice = voice;
-
-  /* Graceful error logging — don't crash on cancelled/interrupted */
-  utter.onerror = (e)=>{
-    if(e.error && e.error !== "interrupted" && e.error !== "cancelled"){
-      console.warn("ArthaAI TTS error:", e.error, "| lang:", activeLang);
-    }
-  };
-
-  window.speechSynthesis.speak(utter);
+  /* --- Chunk-based sequential playback — works on Android + iOS --- */
+  const chunks = ttsChunks(clean, 180);
+  let idx = 0;
+  function nextChunk(){
+    if(idx >= chunks.length) return;
+    const u = new SpeechSynthesisUtterance(chunks[idx++]);
+    u.lang = activeLang;
+    if(voice) u.voice = voice;
+    u.onend = function(){ setTimeout(nextChunk, 80); };
+    u.onerror = function(e){
+      if(e.error && e.error !== "interrupted" && e.error !== "cancelled")
+        console.warn("ArthaAI TTS error:", e.error, "| lang:", activeLang);
+      setTimeout(nextChunk, 80); /* continue on error — don't drop remaining chunks */
+    };
+    window.speechSynthesis.speak(u);
+  }
+  nextChunk();
 }
 
 /* ---------- VOICE SHEET (S6) ---------- */
