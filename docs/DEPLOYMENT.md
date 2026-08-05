@@ -337,6 +337,9 @@ app.use(cors({
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
+| Splash shows old bar-chart icon instead of logo | Cached old HTML file | Hard refresh `Ctrl+Shift+R` or wait 2–3 min for GitHub Pages CDN |
+| Trial screen text shows in English despite other language selected | `state.lang` not set before `renderTrialScreen()` — shouldn't happen in normal flow | Check OTP handler calls `renderTrialScreen()` after `state.user.signedUp = true` |
+| Trial screen appears blank | `TRIAL_STRINGS` missing the user's lang code | Falls back to `en` automatically — check `TRIAL_STRINGS` in prototype JS |
 | AI chat shows error toast | Render server cold-started | Wait 30–50s, retry. Pre-warm by opening `/health` before demo. |
 | **Chatbot replies in English despite non-English language selected** | **Old server code running on Render** | **Trigger a manual redeploy on Render: Dashboard → arthaai-server → Manual Deploy → Deploy latest commit** |
 | Chatbot routes banking questions to location handler | Overly broad `locationRequest` regex in `server/index.js` | Ensure commit `f56cb77` or later is deployed — it removes `बैंक`/`बँक` from the regex |
@@ -409,3 +412,5 @@ git push --force origin main
 |------|--------|-------------|
 | 2026-08-05 | `5bd8c74` | Full i18n for all 13 languages — scheme/savings names, chatbot keys, context chips (ta/gu/ur/kn/or/ml/pa) |
 | 2026-08-05 | `f56cb77` | Fix: AI chatbot language response — tightened `locationRequest` regex, added all 13 languages to location reply functions |
+| 2026-08-05 | *(pending push)* | Splash redesign — ArthaAI SVG logo, 12-language flash, `--lime-ink` (#16210A) background |
+| 2026-08-05 | *(pending push)* | Trial screen — post-OTP welcome offer in all 13 languages via `TRIAL_STRINGS`, ₹19/month after 30-day free trial |

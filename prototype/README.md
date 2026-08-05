@@ -27,10 +27,12 @@ npx serve .
 
 ---
 
-## Screens (S1–S11)
+## Screens (S0–S12)
 
 | Screen | ID | Description |
 |--------|----|-------------|
+| Splash / Hero | `splash` | ArthaAI SVG logo + 12-language brand-name flash (~148ms each) → fades to language select |
+| Trial Offer | `trial` | Post-OTP welcome screen — "30 Days Free / ₹19/month" in user's selected language |
 | Language Selection | `language` | Pick from 13 Indian languages |
 | Sign Up | `signup` | Name (voice), phone, gender, occupation, state |
 | OTP Verify | `otp` | Demo OTP — enter any 6 digits |
@@ -88,6 +90,8 @@ npx serve .
 - `clearSignupForm()` called on every visit to signup to prevent stale fields
 - Every `/api/chat` call sends `{ message, lang, occupation, homeState }` — the server uses `lang` to build a language-specific system prompt enforcing response language
 - The server `locationRequest` regex is intentionally narrow: only explicit location signals (शाखा, nearest, address, city names) trigger the location path — generic financial terms like "बैंकिंग" do not
+- **Splash:** `runSplashFlash()` IIFE in `init()` cycles 12 language entries from an inline array at ~148ms each, then fades to `screen-language`. `"splash"` is not in `NAV_SCREENS` so bottom nav stays hidden
+- **Trial screen:** `TRIAL_STRINGS` is a standalone JS object (independent of `STRINGS`) with all 13 languages. `renderTrialScreen()` populates the DOM from `TRIAL_STRINGS[state.lang]`. Urdu sets `direction:rtl` on the wrapper. Both CTA buttons call `goTo("home")`. `"trial"` is not in `NAV_SCREENS`
 
 ---
 
@@ -97,3 +101,5 @@ npx serve .
 |------|---------|--------|
 | 2026-08-05 | v3 | Full i18n for all 13 languages: scheme/savings card names, tap-to-ask, chatbot title/subtitle/greeting, context chips |
 | 2026-08-05 | v3.1 | Fix: AI chatbot now responds in selected language — tightened server locationRequest regex; added all 13 languages to location reply functions |
+| 2026-08-05 | v3.2 | Splash redesign — real ArthaAI SVG logo (silver A + green ₹ disc + bar chart), 12-language brand-name flash, `--lime-ink` background |
+| 2026-08-05 | v3.3 | Trial screen — new `screen-trial` (post-OTP), 30-day free trial offer in all 13 languages via `TRIAL_STRINGS`, ₹19/month after trial |

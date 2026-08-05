@@ -31,6 +31,8 @@
 | Scheme Finder | Explains Jan Dhan, e-Shram, PMSBY, APY eligibility in plain language — all card names, descriptions, and chatbot responses in native script |
 | Signup Flow | Name, phone, occupation, state — with voice input per field |
 | Nearby Finder | Locates nearest bank branch, ATM, or post office — location replies in all 13 languages |
+| Splash Screen | ArthaAI SVG logo (silver A + green ₹ disc + bar chart) with 12-language brand-name flash animation on app open |
+| Trial Offer | Post-OTP welcome screen — "30 Days Free / ₹19 per month" in user's selected language (all 13 supported) |
 
 ---
 
@@ -127,6 +129,8 @@ See `server/README.md` for full server setup. See `docs/DEPLOYMENT.md` for produ
 |------|-------------|
 | 2026-08-05 | Full i18n for all 13 languages — scheme/savings card names, chatbot title/subtitle/greeting, context chips for ta/gu/ur/kn/or/ml/pa |
 | 2026-08-05 | **Fix:** AI chatbot now always responds in the user's selected language — removed false-positive location detection for financial terms like "बैंकिंग"; all 13 languages now covered in location reply functions |
+| 2026-08-05 | **Splash redesign:** Real ArthaAI SVG logo (silver A, green ₹ disc, bar chart+arrow), 12-language brand-name flash (~148ms each), `--lime-ink` design-system background |
+| 2026-08-05 | **Trial screen:** Post-OTP welcome offer screen in all 13 languages — "30 Days Free, ₹19/month after trial" — language-aware via `TRIAL_STRINGS` object |
 
 ---
 
